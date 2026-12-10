@@ -1,7 +1,7 @@
 ---
 date: 2025-09-04
 modified: 2026-12-10
-description: Configure Debian 13 APT repositories and safely update installed packages.
+description: Configure Debian 13 APT repositories and update installed packages.
 tags:
 - Tech
 - Scripting
@@ -19,7 +19,7 @@ cat /etc/os-release
 
 Do not mix Debian releases or use these repositories on Ubuntu or Kali. For an upgrade from Debian 12, follow the [Debian 13 release notes](https://www.debian.org/releases/trixie/release-notes/upgrading.en.html).
 
-Debian recommends the deb822 `.sources` format for trixie. Back up your existing APT configuration and inspect both `/etc/apt/sources.list` and `/etc/apt/sources.list.d/` before editing. Update existing Debian entries rather than adding duplicate repositories; keep third-party sources separate.
+Debian recommends the deb822 `.sources` format for trixie. APT reads both `/etc/apt/sources.list` and `/etc/apt/sources.list.d/`; the same repository can otherwise be configured twice. Third-party repositories can use separate files.
 
 ``` sh
 sudo nano /etc/apt/sources.list.d/debian.sources
@@ -43,7 +43,7 @@ Signed-By: /usr/share/keyrings/debian-archive-keyring.gpg
 
 `contrib` and `non-free` are optional; use `main non-free-firmware` if you do not need them. To download source packages, change `Types: deb` to `Types: deb deb-src` in both stanzas.
 
-The keyring is supplied by `debian-archive-keyring`, and HTTPS requires `ca-certificates`. Do not bypass signature verification if either repository reports a signing error.
+The keyring is supplied by `debian-archive-keyring`, and HTTPS requires `ca-certificates`. Signing errors can indicate a missing keyring or a repository configuration problem.
 
 The older `.list` format is still supported. On Debian 13, `sudo apt modernize-sources` can convert existing entries; review the resulting files and backups instead of maintaining both formats for the same repositories.
 
@@ -61,7 +61,7 @@ apt list --upgradable
 sudo apt full-upgrade
 ```
 
-Only continue once `apt update` completes without repository errors. `full-upgrade` may remove packages to resolve dependencies, so inspect its proposal before confirming. Back up important data before major updates.
+`apt update` refreshes package indexes; repository errors can leave them outdated. `full-upgrade` may remove packages to resolve dependencies and displays the proposed changes before confirmation.
 
 After a successful upgrade, review packages proposed for removal before cleaning up:
 

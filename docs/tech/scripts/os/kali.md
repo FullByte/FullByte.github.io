@@ -32,7 +32,7 @@ whoami
 
 ## Update OS
 
-If `apt update` reports the missing 2025 archive signing key, follow the [official keyring recovery instructions](https://www.kali.org/blog/new-kali-archive-signing-key/). Do not disable signature verification or use the deprecated `apt-key` command:
+If `apt update` reports the missing 2025 archive signing key, follow the [official keyring recovery instructions](https://www.kali.org/blog/new-kali-archive-signing-key/). These replace the deprecated `apt-key` approach:
 
 ``` sh
 sudo wget https://archive.kali.org/archive-keyring.gpg -O /usr/share/keyrings/kali-archive-keyring.gpg
@@ -88,7 +88,7 @@ sudo timedatectl set-ntp on
 
 ## Enlarge Disk
 
-Back up the VM and expand its virtual disk first. The following applies only to a plain ext4 partition such as `/dev/sda1`, with contiguous free space immediately after it. LVM, encrypted volumes and other filesystems require different steps.
+Expand the VM's virtual disk first. The following applies only to a plain ext4 partition such as `/dev/sda1`, with contiguous free space immediately after it. LVM, encrypted volumes and other filesystems require different steps.
 
 ``` sh
 df -h
@@ -185,9 +185,9 @@ Add a profile in Windows Terminal for seamless mode with sound. Use a unique GUI
 
 ### Enable RDP for Azure
 
-Allow SSH (22) and RDP (3389) only from trusted client IP addresses. Prefer Azure Bastion, a VPN or just-in-time access instead of public RDP.
+SSH uses port 22 and RDP uses port 3389.
 
-The following Azure CLI command opens port 3389 broadly by default. Do not use it unchanged on an internet-facing VM; restrict the network security group's source addresses:
+The following Azure CLI command opens port 3389 to all source addresses by default. Source-address filtering is configured in the network security group:
 
 ``` sh
 az vm open-port --resource-group myResourceGroup --name myVM --port 3389
@@ -218,7 +218,7 @@ Error
   filesystem on /dev/sda1 requires a manual fsck
 ```
 
-Repair only an **unmounted** filesystem, from initramfs or a recovery environment. Back up important data first where possible. Interactive repair lets you review each proposed change; `-y` would accept all repairs automatically and can cause data loss.
+Run filesystem repair from initramfs or a recovery environment with the filesystem **unmounted**. Interactive repair prompts for each proposed change; `-y` accepts all repairs automatically.
 
 ``` sh
 fsck -f /dev/sda1

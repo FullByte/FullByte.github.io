@@ -26,7 +26,7 @@ winget install --id Microsoft.PowerShell --exact --source winget
 - Latest Version: <https://aka.ms/powershell-release?tag=stable>
 - Details: <https://learn.microsoft.com/en-us/powershell/scripting/install/install-powershell-on-windows>
 
-For servers or managed deployments, choose the installer described in the official instructions. Do not enable PowerShell remoting as an incidental installation option.
+For servers or managed deployments, choose the installer described in the official instructions.
 
 ### 2. Manage Modules
 
@@ -37,7 +37,7 @@ Get-Module -ListAvailable PowerShellGet, Microsoft.PowerShell.PSResourceGet
 Get-PSRepository
 ```
 
-The examples below use PowerShellGet's `Install-Module` and `Update-Module`. Recent PowerShell 7 releases also include PSResourceGet (`Install-PSResource`, `Update-PSResource`); do not mix their management commands blindly. A separate NuGet package source is not required to install modules from PSGallery.
+The examples below use PowerShellGet's `Install-Module` and `Update-Module`. Recent PowerShell 7 releases also include PSResourceGet (`Install-PSResource`, `Update-PSResource`), which has its own module-management commands. A separate NuGet package source is not required to install modules from PSGallery.
 
 ### 3. Install Modules
 
@@ -49,7 +49,7 @@ Install-Module -Name Microsoft.Graph -Repository PSGallery -Scope CurrentUser
 Install-Module -Name PSScriptAnalyzer -Repository PSGallery -Scope CurrentUser
 ```
 
-`Az` manages Azure resources. Microsoft Graph PowerShell replaces the deprecated `AzureAD` module for Microsoft Entra ID and other Graph services; its commands are not drop-in replacements. Review requested permissions before authenticating.
+`Az` manages Azure resources. Microsoft Graph PowerShell replaces the deprecated `AzureAD` module for Microsoft Entra ID and other Graph services; its commands are not drop-in replacements.
 
 - [Azure PowerShell installation](https://learn.microsoft.com/en-us/powershell/azure/install-azure-powershell)
 - [Migration to Microsoft Graph PowerShell](https://learn.microsoft.com/en-us/powershell/microsoftgraph/migration-steps)
@@ -86,7 +86,7 @@ Run the shell block as a script, not in a session where `exit` or `set -e` would
 
 ## Review Older Module Versions
 
-Updates can leave multiple module versions installed. Keep versions needed by existing scripts; do not assume every older version is safe to remove.
+Updates can leave multiple module versions installed. Scripts may depend on a specific version.
 
 **1. Update Az.Modules:**
 

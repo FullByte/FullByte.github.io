@@ -123,7 +123,7 @@ while ($true) {
 
 WinSAT information
 
-Run `WinSAT formal` from an elevated Windows shell where the tool is available. It performs benchmarks; do not run it casually on a busy production machine. XML contents depend on the tests completed.
+Run `WinSAT formal` from an elevated Windows shell where the tool is available. It performs benchmarks; XML contents depend on the tests completed.
 
 ``` ps1
 # Get WinSAT Data (XML)
@@ -150,7 +150,7 @@ if ($DefenderStatus -ne "Running") {
 Get-MpComputerStatus
 ```
 
-Firmware-embedded Windows product key, if present (not all activation methods store one here). Treat the output as sensitive:
+Firmware-embedded Windows product key, if present (not all activation methods store one here):
 
 ``` ps1
 (Get-CimInstance -ClassName SoftwareLicensingService).OA3xOriginalProductKey
@@ -213,7 +213,7 @@ ForEach ($Item in Get-ChildItem "$Env:ProgramData\Microsoft\Windows\Start Menu\P
 
 ### Enable Remote Desktop
 
-Requires administrator privileges and a Windows edition that can host RDP. Keep Network Level Authentication enabled and restrict incoming RDP to trusted sources:
+Requires administrator privileges and a Windows edition that can host RDP. This example enables Network Level Authentication and limits the firewall rules to `LocalSubnet`:
 
 ``` ps1
 Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name fDenyTSConnections -Value 0
@@ -248,7 +248,7 @@ finally { $graphic.Dispose(); $bitmap.Dispose() }
 
 ## Encryption
 
-Encrypt or decrypt a **text file** with CMS and a document-encryption certificate on Windows. Keep a secure backup of the certificate's private key. Encrypted output is separate from the original; these cmdlets are not a binary-file encryption utility.
+Encrypt or decrypt a **text file** with CMS and a document-encryption certificate on Windows. Decryption requires the certificate's private key. Encrypted output is separate from the original; these cmdlets are not a binary-file encryption utility.
 
 ``` ps1
 $pfxPath = "$HOME\document-encryption.pfx"
@@ -315,7 +315,7 @@ $sp.Speak("Time for the $((Get-Date).DayOfWeek) shuffle")
 
 ## Web
 
-Download images referenced by HTML `<img src>` elements. This does not execute JavaScript or process `srcset`/CSS images. Respect the site's permissions and usage limits; replace the example URL:
+Download images referenced by HTML `<img src>` elements. This does not execute JavaScript or process `srcset`/CSS images. Replace the example URL:
 
 ``` ps1
 $url = [System.Uri]"https://example.org"
@@ -479,7 +479,7 @@ Get-WebBinding -Name 'Example' | Select-Object protocol, bindingInformation, ssl
 
 ## Files and System Diagnostics
 
-- Inspect disks before initializing or formatting: ```Get-Disk | Select-Object Number, FriendlyName, SerialNumber, PartitionStyle, Size``` (never pipe every raw disk into a destructive formatting command)
+- List disks and their partition styles: ```Get-Disk | Select-Object Number, FriendlyName, SerialNumber, PartitionStyle, Size```
 - Check for a local TCP listener on port 8080: ```Get-NetTCPConnection -LocalPort 8080 -State Listen```
 - Get all "svchost" process-ids: ```Get-Process "svchost" | select -expand id```
 - View open connections for a given service: ```get-nettcpconnection | select local*,remote*,state,@{Name="Process";Expression={(Get-Process -Id $_.OwningProcess).ProcessName}} | Where-Object {$_.Process -eq "svchost"} | Format-Table```
@@ -506,7 +506,7 @@ Get-WebBinding -Name 'Example' | Select-Object protocol, bindingInformation, ssl
 
 ### Map a WebDAV Share
 
-Windows requires the WebClient service and a trusted HTTPS endpoint. Use a UNC WebDAV path, not a URL or slash-separated share:
+Windows requires the WebClient service. Use a UNC WebDAV path, not a URL or slash-separated share:
 
 ``` ps1
 (Invoke-WebRequest https://webdav.example.org/ -Method Options -UseBasicParsing).Headers.DAV
@@ -516,7 +516,7 @@ New-PSDrive -Name S -PSProvider FileSystem -Root $WebDAVShare -Credential (Get-C
 
 ### Network Profile
 
-Inspect profiles, then change only a trusted network to Private. This can enable less restrictive firewall rules; do not mark every connection as trusted:
+List network profiles, then change the profile for a specific interface to Private:
 
 ``` ps1
 Get-NetConnectionProfile

@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
-modified: 2025-11-04
-description: Ubuntu is an ancient african word, meaning "I can't configure Debian".[^1]
+modified: 2026-12-10
+description: Ubuntu and Debian release references, server setup, SSH, firewall rules, updates, backups and WebDAV mounts.
 tags:
 - Tech
 - Scripting
@@ -11,21 +11,66 @@ tags:
 
 Ubuntu is an ancient african word, meaning "I can't configure Debian".[^1]
 
-The following is tested and used on Ubuntu 22.04.
+[^1]: <https://www.urbandictionary.com/define.php?term=ubuntu>
 
-| Ubuntu Version | Code Name        | Debian Version | Code Name |
-|----------------|------------------|----------------|-----------|
-| 24.04 LTS      | Noble Numbat     | Debian 13      | Trixie    |
-| 22.04 LTS      | Jammy Jellyfish  | Debian 11      | Bullseye  |
-| 20.04 LTS      | Focal Fossa      | Debian 10      | Buster    |
-| 18.04 LTS      | Bionic Beaver    | Debian 9       | Stretch   |
-| 16.04 LTS      | Xenial Xerus     | Debian 8       | Jessie    |
-| 14.04 LTS      | Trusty Tahr      | Debian 7       | Wheezy    |
-| 12.04 LTS      | Precise Pangolin | Debian 6       | Squeeze   |
+These notes were originally used on Ubuntu 22.04. Check your release before applying package or service configuration:
+
+``` sh
+cat /etc/os-release
+```
+
+## Release Reference
+
+Ubuntu is derived from Debian, primarily by importing and modifying packages from **Debian unstable (Sid)** during development. It is not built from one numbered Debian stable release. The Debian columns below show **which Debian release was stable when that Ubuntu version first shipped**, as a historical lookup, not a base-version or package-compatibility guarantee.
+
+### Ubuntu Versions and Contemporary Debian Releases
+
+Support status checked on **2026-12-10**. Older versions remain here for reference:
+
+| Ubuntu Version | Ubuntu Code Name | Debian Stable at Ubuntu Release | Debian Code Name | Ubuntu Status |
+|----------------|------------------|---------------------------------|------------------|---------------|
+| 26.10 | Stonking Stingray | Debian 13 | Trixie | Latest interim release; supported until July 2027 |
+| 26.04 LTS | Resolute Raccoon | Debian 13 | Trixie | Latest LTS; standard support until May 2031 |
+| 25.10 | Questing Quokka | Debian 13 | Trixie | Deprecated / end of life |
+| 25.04 | Plucky Puffin | Debian 12 | Bookworm | Deprecated / end of life |
+| 24.10 | Oracular Oriole | Debian 12 | Bookworm | Deprecated / end of life |
+| 24.04 LTS | Noble Numbat | Debian 12 | Bookworm | Standard support until May 2029 |
+| 23.10 | Mantic Minotaur | Debian 12 | Bookworm | Deprecated / end of life |
+| 23.04 | Lunar Lobster | Debian 11 | Bullseye | Deprecated / end of life |
+| 22.10 | Kinetic Kudu | Debian 11 | Bullseye | Deprecated / end of life |
+| 22.04 LTS | Jammy Jellyfish | Debian 11 | Bullseye | Standard support until May 2027 |
+| 20.04 LTS | Focal Fossa | Debian 10 | Buster | Standard support ended; Ubuntu Pro/ESM until May 2030 |
+| 18.04 LTS | Bionic Beaver | Debian 9 | Stretch | Standard support ended; Ubuntu Pro/ESM until May 2028 |
+| 16.04 LTS | Xenial Xerus | Debian 8 | Jessie | Deprecated for standard/ESM use; paid Legacy coverage available |
+| 14.04 LTS | Trusty Tahr | Debian 7 | Wheezy | Deprecated for standard/ESM use; paid Legacy coverage available |
+| 12.04 LTS | Precise Pangolin | Debian 6 | Squeeze | Deprecated / end of life |
+
+For example, Ubuntu 24.04 shipped while Debian 12 Bookworm was stable and Debian 13 Trixie was still in development. Calling it simply "based on Debian 13" would be misleading. To identify a particular package's Debian origin, inspect its changelog and Ubuntu changes rather than relying on this table.
+
+### Debian Version Lookup
+
+This table gives Debian's own release status, independently of the Ubuntu status above. The latest stable point release at the time of this check is **Debian 13.8**, released on 2026-11-21.
+
+| Debian Version | Code Name | Status as of 2026-12-10 |
+|----------------|-----------|------------------------|
+| 15 | Duke | Future release; codename announced, not released |
+| 14 | Forky | Testing; not yet a stable release |
+| 13 | Trixie | Current stable; regular support until August 2028, LTS until June 2030 |
+| 12 | Bookworm | Oldstable; LTS until June 2028 |
+| 11 | Bullseye | Deprecated / archived; regular and LTS support ended, third-party paid ELTS available |
+| 10 | Buster | Deprecated / archived; regular and LTS support ended, third-party paid ELTS available |
+| 9 | Stretch | Deprecated / archived; regular and LTS support ended, third-party paid ELTS available |
+| 8 | Jessie | Deprecated / end of life |
+| 7 | Wheezy | Deprecated / end of life |
+| 6 | Squeeze | Deprecated / end of life |
+
+**Sid** always names Debian unstable; it is not a numbered stable release.
+
+Sources: [Ubuntu releases](https://ubuntu.com/project/docs/release-team/list-of-releases/), [Ubuntu support lifecycle](https://ubuntu.com/about/release-cycle), [Ubuntu's Debian merges and syncs](https://ubuntu.com/project/docs/how-ubuntu-is-made/processes/merges-and-syncs/), and [Debian releases](https://www.debian.org/releases/).
 
 ## New VPS
 
-Some basics config for any new machine for a new virtual private server (e.g. from Azure, AWS, GCP, Hetzner, ...)
+Basic configuration for a new Ubuntu virtual private server. Keep your provider's recovery console available while changing SSH or firewall settings.
 
 ### Tools
 
@@ -36,10 +81,6 @@ This is an overview of all tools used:
 | OS & Packages   | apt, systemctl          | Built-in    | Debian/Ubuntu    |
 | Firewall        | UFW                     | Open-source | Canonical        |
 | SSH             | OpenSSH                 | Open-source | BSD-style        |
-| Web Server      | Nginx                   | Open-source | 2-clause BSD     |
-| SSL             | Certbot / Let’s Encrypt | Open-source | EFF / ISRG       |
-| Runtime         | Node.js / npm           | Open-source | MIT              |
-| Process Manager | PM2                     | Open-source | AGPL             |
 | Monitoring      | htop / iotop            | Open-source | GPL              |
 | Backups         | tar / cron              | Built-in    | GNU              |
 | Updates         | unattended-upgrades     | Open-source | Debian           |
@@ -52,23 +93,19 @@ Read this as a basic setup and security checklist (there is always more that can
 Connect to your new server and apply updates:
 
 ``` sh
-ssh root@vps-ip
-apt update && apt upgrade -y
+ssh myusername@vps-ip
+sudo apt update && sudo apt upgrade
 uname -a
 cat /etc/os-release
 ```
 
-Change the root password
+Use the account supplied by your provider. If only root access is supplied, use it to create a sudo-enabled user, then switch to that account. Do not enable root password login merely to follow this guide.
+
+Create a user with administrative access through `sudo`:
 
 ``` sh
-passwd
-```
-
-Create a secondary (unprivileged) user, give it sudo access:
-
-``` sh
-adduser myusername
-usermod -aG sudo myusername
+sudo adduser myusername
+sudo usermod -aG sudo myusername
 groups myusername       # myusername : myusername sudo
 su - myusername
 sudo whoami             # root
@@ -77,11 +114,12 @@ sudo whoami             # root
 Configure time synchronization:
 
 ``` sh
-sudo apt install ntp
 sudo timedatectl set-timezone Europe/Berlin   # adjust accordingly
 sudo timedatectl set-ntp true
 timedatectl status
 ```
+
+Use the time-sync service already installed, such as `systemd-timesyncd` or chrony; do not install a competing NTP service unnecessarily.
 
 Enforce journald limits by editing `/etc/systemd/journald.conf` and set:
 
@@ -90,6 +128,8 @@ SystemMaxUse=500M
 SystemMaxFileSize=100M
 MaxRetentionSec=30day
 ```
+
+Apply the changes with `sudo systemctl restart systemd-journald`. Retention limits remove older log data; choose values appropriate to your operational requirements.
 
 #### SSH
 
@@ -109,48 +149,30 @@ nano ~/.ssh/authorized_keys   # paste your public key here
 chmod 600 ~/.ssh/authorized_keys
 ```
 
-Test SSH login:
+Test key-only SSH login from a new terminal on your local machine, keeping the original server session open:
 
 ``` sh
-ssh myusername@vps-ip
+ssh -o PreferredAuthentications=publickey -o PasswordAuthentication=no myusername@vps-ip
 ```
 
-Edit SSH settings: `sudo nano /etc/ssh/sshd_config` and ensure the following lines are set (uncomment or add if needed):
+Inspect `/etc/ssh/sshd_config` and its included files first. On Ubuntu, included snippets are read early, and the first obtained value usually wins. Create `/etc/ssh/sshd_config.d/00-local-hardening.conf` with:
 
 ``` txt
 PasswordAuthentication no
+KbdInteractiveAuthentication no
 PubkeyAuthentication yes
-```
-
-Also check if `/etc/ssh/sshd_config.d/50-cloud-init.conf` exists and add:
-
-``` txt
-PasswordAuthentication no
-```
-
-Test and restart the SSH daemon:
-
-```sh
-sudo sshd -t
-sudo systemctl restart ssh
-sudo systemctl status ssh
-```
-
-Disable Root Login
-
-Edit `/etc/ssh/sshd_config` again and add or edit this line:
-
-``` txt
 PermitRootLogin no
 ```
 
-Restart SSH:
+Do not assume editing the main file overrides cloud-init snippets or `Match` blocks. Validate syntax and inspect the effective configuration:
 
-``` sh
-sudo systemctl restart ssh
+```sh
+sudo sshd -t
+sudo sshd -T | grep -E '^(passwordauthentication|kbdinteractiveauthentication|pubkeyauthentication|permitrootlogin) '
+sudo systemctl reload ssh
 ```
 
-Test in a new terminal (should fail):
+Retest the regular user's key login in a new terminal before closing the original session. Root SSH login should fail:
 
 ``` sh
 ssh root@vps-ip
@@ -161,6 +183,7 @@ ssh root@vps-ip
 Initial Setup
 
 ```sh
+sudo apt install ufw
 sudo ufw status
 sudo ufw default deny incoming
 sudo ufw default allow outgoing
@@ -168,6 +191,8 @@ sudo ufw allow 22/tcp      # Allow SSH (default)
 sudo ufw allow 80/tcp      # Allow HTTP
 sudo ufw allow 443/tcp     # Allow HTTPS
 ```
+
+Open HTTP/HTTPS only if you actually host those services. Provider-level firewall rules must allow the same ports.
 
 Enable UFW and verify:
 
@@ -177,6 +202,8 @@ sudo ufw status verbose
 ```
 
 Change SSH Port:
+
+Changing the port is optional and is not a substitute for key authentication. Port 666 is only an example; choose an unused port. On socket-activated Ubuntu installations, `ssh.socket` may control the listener; inspect it before changing ports and confirm the actual listener with `sudo ss -ltnp`.
 
 ``` sh
 sudo ufw allow 666/tcp
@@ -207,7 +234,6 @@ Once confirmed, remove the old SSH port rule:
 
 ``` sh
 sudo ufw delete allow 22/tcp
-sudo systemctl restart ssh
 ```
 
 Verify the final rules:
@@ -240,9 +266,19 @@ Add SSH-specific protection by editing `/etc/fail2ban/jail.local` and set:
 ``` txt
 [sshd]
 enabled = true
-port = 666   # or your custom SSH port
+# Match your SSH port:
+port = 666
+backend = systemd
 maxretry = 3
 bantime = 1h
+```
+
+Validate and reload the jail after editing:
+
+``` sh
+sudo fail2ban-client -t
+sudo systemctl restart fail2ban
+sudo fail2ban-client status sshd
 ```
 
 #### Hostname
@@ -251,8 +287,10 @@ Help identify machines in SSH sessions and logs:
 
 ``` sh
 sudo hostnamectl set-hostname my-vps
-echo "127.0.1.1 my-vps" | sudo tee -a /etc/hosts
+sudo nano /etc/hosts
 ```
+
+Update the existing `127.0.1.1` entry to the new hostname instead of appending conflicting entries. Check whether your provider manages this file through cloud-init.
 
 #### Updates
 
@@ -274,7 +312,7 @@ Edit this file `sudo nano /etc/apt/apt.conf.d/50unattended-upgrades` and uncomme
 "${distro_id}:${distro_codename}-security";
 ```
 
-As well as consider a reboot window e.g.:
+Consider a reboot window only if scheduled downtime is acceptable:
 
 ```txt
 Unattended-Upgrade::Automatic-Reboot "true";
@@ -284,7 +322,7 @@ Unattended-Upgrade::Automatic-Reboot-Time "04:00";
 Test the unattended upgrades:
 
 ``` sh
-sudo unattended-upgrades --dry-run
+sudo unattended-upgrade --dry-run --debug
 sudo systemctl status unattended-upgrades
 ```
 
@@ -292,17 +330,31 @@ sudo systemctl status unattended-upgrades
 
 Schedule automatic backups and maintenance tasks.
 
-backup.sh script:
+Store backups outside the directory being archived to avoid backing up the backups themselves. Example `/usr/local/sbin/backup-home.sh`:
 
 ``` sh
-tar -czf ~/backups/backup_$(date +%F).tar.gz /home/myusername
+#!/bin/sh
+set -eu
+backup_dir=/var/backups/myusername
+mkdir -p "$backup_dir"
+chmod 700 "$backup_dir"
+tar -czf "$backup_dir/backup_$(date +%F).tar.gz" -C /home myusername
 ```
 
-Open `crontab -e`  and run backup daily at 4 AM
+Run this script as root so it can read all files and write to `/var/backups`. Make it executable and root-owned before scheduling it in `sudo crontab -e`.
+
+``` sh
+sudo chown root:root /usr/local/sbin/backup-home.sh
+sudo chmod 700 /usr/local/sbin/backup-home.sh
+```
+
+Run the backup daily at 03:00, outside the example 04:00 reboot window:
 
 ``` txt
-0 4 * * * /home/myusername/backup.sh
+0 3 * * * /usr/local/sbin/backup-home.sh
 ```
+
+The root cron job runs `/usr/local/sbin/backup-home.sh`; the ownership and permissions above make it root-managed.
 
 #### Audit
 
@@ -320,19 +372,21 @@ sudo lynis audit system
 - [ ] Root login is blocked
 - [ ] Firewall is active and configured
 - [ ] Automatic updates working
-- [ ] Application runs in production mode
-- [ ] SSL certificate valid
-- [ ] Backups are being created
+- [ ] Hosted services, if any, are configured for production
+- [ ] HTTPS certificates, if applicable, are valid
+- [ ] Off-server backups exist and a restore has been tested
 
 ## Config System
 
 Update and clean up:
 
 ``` sh
-sudo apt update && sudo apt -y upgrade && sudo apt -y autoremove && sudo apt -y autoclean
+sudo apt update && sudo apt upgrade && sudo apt autoremove && sudo apt autoclean
 ```
 
 ### Add/Remove User
+
+Run account-administration commands as root or with `sudo`. `userdel -r` also removes the user's home directory. Locking a password does not prevent SSH-key authentication.
 
 ``` sh
 adduser <user> # Add user
@@ -343,15 +397,14 @@ gpasswd -d <user> <group> # Remove user from group
 passwd -l <user> # Lock the  User account
 killall -9 -u <user> # Kill all running processes of the User
 crontab -r -u <user> # Delete the user's cron jobs
-lprm <user> # Delete printer jobs run
 userdel -r <user> # Delete/ remove user account and files
 ```
 
 ### Keyboard layout
 
 ``` sh
-dpkg-reconfigure keyboard-configuration
-service keyboard-setup restart
+sudo dpkg-reconfigure keyboard-configuration
+sudo service keyboard-setup restart
 ```
 
 ### New password
@@ -362,12 +415,13 @@ passwd
 
 ## Mount WebDAV share
 
-I am using an filerun server on which I enabled ount WebDAV share.
+I use a FileRun server with WebDAV enabled. Replace the example URL, account and mount path with your own values.
 
 Install `davfs2` and mount the drive e.g. to `/mnt/dav/`
 
 ``` sh
 sudo apt-get install davfs2
+sudo mkdir -p /mnt/dav
 sudo mount -t davfs -o noexec https://filerun.0xfab1.net/remote.php/webdav/ /mnt/dav/
 ```
 
@@ -377,7 +431,7 @@ Use `umount` to unmount the WebDAV share:
 sudo umount /mnt/dav
 ```
 
-Alternativly use fstab to make this process more convenient:
+Alternatively, use fstab to make mounting more convenient:
 
 Run this command and make sure to allow unprivileged users to mount WebDAV resources:
 
@@ -385,7 +439,7 @@ Run this command and make sure to allow unprivileged users to mount WebDAV resou
 sudo dpkg-reconfigure davfs2
 ```
 
-Addtionally, make sure your user is member of the davfs2 group
+Additionally, make sure your user is a member of the davfs2 group, then sign out and back in:
 
 ``` sh
 sudo usermod -a -G davfs2 fab1
@@ -403,34 +457,12 @@ Edit `/etc/davfs2/secrets` and add username and password:
 /mnt/dav fab1 password
 ```
 
+Use your actual account and set the secrets file's permissions with `sudo chmod 600 /etc/davfs2/secrets`.
+
 Run this command to mount the WebDAV share to `/mnt/dav`
 
 ``` sh
-sudo mount /mnt/dav
-```
-
-## Create the boot script
-
-Example script that install updates to ubuntu automatically
-
-The script "bootupdate.sh":
-
-``` sh
-#!/bin/bash
-sudo apt update && apt -y full-upgrade && apt -y autoremove
-exit 0
-```
-
-Move "bootupdate.sh" to init.d
-
-``` sh
-mv bootupdate.sh /etc/init.d/bootupdate.sh
-```
-
-Add script to boot sequente
-
-``` sh
-update-rc.d bootupdate.sh start 2
+mount /mnt/dav
 ```
 
 ## Install stuff
@@ -441,106 +473,31 @@ Download latest deb release and install it
 sudo apt-get install ./name.deb
 ```
 
-[^1]: <https://www.urbandictionary.com/define.php?term=ubuntu>
-
 ## Firefox
 
-Some services like Disney+ do not support linux. Change the useragent string and make sure to be in "desktop mode" when browsing sites like this. A valid useragent is e.g.:
-
-`Mozilla/5.0 (Windows NT 10.0; Win64; x64) Firefox/106.0`
+Streaming-site support on Linux varies by provider. In Firefox, check that DRM-controlled content is enabled and Widevine is available. Spoofing an old Windows user-agent does not provide missing DRM support; consult the provider's supported-browser guidance.
 
 ## Regolith
 
-[Regolith](https://regolith-desktop.com/) runs i3: a popular, fast, and configurable tiling window manager which is great for fast keyboard-driven workflows. Regolith integrates i3 with other desktop components such as i3bar, rofication, gnome-flashback, and ilia to provide a complete desktop interface.
+[Regolith](https://regolith-desktop.com/) provides a keyboard-driven tiling desktop. Its X11 session uses i3; its Wayland session uses Sway.
 
-``` sh
-wget -qO - https://regolith-desktop.org/regolith.key | \
-gpg --dearmor | sudo tee /usr/share/keyrings/regolith-archive-keyring.gpg > /dev/null
-echo deb "[arch=amd64 signed-by=/usr/share/keyrings/regolith-archive-keyring.gpg] \
-https://regolith-desktop.org/release-ubuntu-jammy-amd64 jammy main" | \
-sudo tee /etc/apt/sources.list.d/regolith.list
-sudo apt update
-sudo apt install regolith-desktop
-sudo apt upgrade
-sudo shutdown -r now
-```
+Follow the [installation instructions for your Ubuntu release and architecture](https://regolith-desktop.com/docs/using-regolith/install/). The repository URL and session packages have changed since the older Jammy example, so do not copy that repository onto a newer release.
 
 ## Errors when updating
 
-Restore the default repositories
-
-Create a directory where we can run our commands:
+Start with the exact error rather than replacing every repository:
 
 ``` sh
-sudo mkdir ~/answer
-```
-
-Download the sources.list for Ubuntu 20.04 focal.
-
-``` sh
-cd ~/answer/
-```
-
-Create a `sources.list` with this content:
-
-```txt
-deb http://archive.ubuntu.com/ubuntu/ focal main restricted universe multiverse
-deb-src http://archive.ubuntu.com/ubuntu/ focal main restricted universe multiverse
-
-deb http://archive.ubuntu.com/ubuntu/ focal-updates main restricted universe multiverse
-deb-src http://archive.ubuntu.com/ubuntu/ focal-updates main restricted universe multiverse
-
-deb http://archive.ubuntu.com/ubuntu/ focal-security main restricted universe multiverse
-deb-src http://archive.ubuntu.com/ubuntu/ focal-security main restricted universe multiverse
-
-deb http://archive.ubuntu.com/ubuntu/ focal-backports main restricted universe multiverse
-deb-src http://archive.ubuntu.com/ubuntu/ focal-backports main restricted universe multiverse
-
-deb http://archive.canonical.com/ubuntu focal partner
-deb-src http://archive.canonical.com/ubuntu focal partner
-```
-
-Optionally, change the sources.list to match your version:
-
-``` sh
-sudo sed -i "s/focal/$(lsb_release -c -s)/" ~/answer/sources.list
-```
-
-Backup your current sources.list and replace the sources.list:
-
-``` sh
-sudo mv /etc/apt/sources.list /etc/apt/sources.list.bak
-sudo mv ~/answer/sources.list /etc/apt/
-```
-
-Run apt update:
-
-``` sh
+cat /etc/os-release
 sudo apt update
+ls -l /etc/apt/sources.list /etc/apt/sources.list.d/
 ```
 
-By default, the directory which contains all the PPA files is empty. If after restoring the repositories, you're still facing errors then you need to remove all the PPA files too.
+Ubuntu 24.04 and newer installations commonly use `/etc/apt/sources.list.d/ubuntu.sources` (deb822 format); older installations may use `/etc/apt/sources.list`. A missing legacy file is not itself an error.
 
-Move the directory containing the PPA files to the ~/answer directory:
+1. Back up the affected source file before editing it.
+2. Check that its suite matches your installed release, including the corresponding `-updates` and `-security` suites. Do not switch release codenames as a generic repair.
+3. For a failing PPA or third-party repository, disable only its entry (`Enabled: no` in a `.sources` stanza, or comment its `.list` line), then retry `sudo apt update`.
+4. Investigate DNS, connectivity, system time or signing-key errors as appropriate. Do not disable signature verification.
 
-``` sh
-sudo mv /etc/apt/sources.list.d/ ~/answer 
-```
-
-Recreate the directory:
-
-``` sh
-sudo mkdir /etc/apt/sources.list.d
-```
-
-Run apt update:
-
-``` sh
-sudo apt update 
-```
-
-Remove the ~/answer directory:
-
-``` sh
-sudo rm -r ~/answer
-```
+`/etc/apt/sources.list.d/` can contain essential official Ubuntu and vendor repositories, not just PPAs. Moving or deleting the entire directory can disable security updates.

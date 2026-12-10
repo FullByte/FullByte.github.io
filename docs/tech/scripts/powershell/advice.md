@@ -132,7 +132,7 @@ Follow the Microsoft best-practice guidelines for code documentation in PowerShe
 
 ## Signing Script
 
-Signing helps verify a script's origin and integrity. Execution policy is not a security boundary, and a signature does not prove a script is safe. These certificate-store examples are Windows-specific.
+Signing verifies a script's origin and integrity. These certificate-store examples are Windows-specific.
 
 **Getting started**
 
@@ -151,7 +151,7 @@ Export-Certificate -Cert $SigningCert -FilePath "D:\cert.cer"
 
 **Import the private key and deliberately trust the public certificate**
 
-Keep the PFX and password private. Trusting a self-signed certificate is suitable only for a controlled environment after verifying its identity; never add an unknown certificate to a trusted root store. Import the public `.cer`, not the private-key `.pfx`, into trust stores:
+The PFX contains the private key; the `.cer` contains the public certificate. Importing the `.cer` into the following stores establishes trust for the current user:
 
 ``` ps1
 Import-PfxCertificate -FilePath "D:\cert.pfx" -CertStoreLocation "Cert:\CurrentUser\My" -Password $Password
@@ -182,9 +182,9 @@ Get-ChildItem Cert:\CurrentUser\TrustedPublisher\ | Where-Object { $_.Thumbprint
 
 ## Encrypt Files with PowerShell and Certificates
 
-CMS document encryption requires an encryption certificate with the document-encryption EKU, not merely a code-signing certificate or arbitrary key-usage flags. Keep a protected backup of its private key; losing it means losing access to encrypted content.
+CMS document encryption requires an encryption certificate with the document-encryption EKU, not merely a code-signing certificate or arbitrary key-usage flags. Decryption requires the corresponding private key.
 
-See the [text-file encryption example](index.md#encryption) for certificate creation, PFX export and separate encrypted output. Do not overwrite the source file during encryption. CMS cmdlets handle text content and are not a general-purpose binary-file encryption tool.
+See the [text-file encryption example](index.md#encryption) for certificate creation, PFX export and separate encrypted output. CMS cmdlets handle text content and are not a general-purpose binary-file encryption tool.
 
 ## Parallel tasks and throttle limit
 

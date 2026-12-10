@@ -20,6 +20,4 @@ Scripts and command-line examples I use for administration and development:
 - [Ruby](ruby/index.md)
 - [Web development](web/basics.md)
 
-Review paths, permissions and destructive operations before running a snippet.
-
 ![xkcd: Is It Worth the Time?](_is_it_worth_the_time.webp)

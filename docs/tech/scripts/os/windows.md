@@ -161,7 +161,7 @@ For a more detailed system info dump, run [winPEAS](https://raw.githubuserconten
 
 Use ```diskpart``` to clean the disk (requires Admin)
 
-**Warning:** `clean` removes the selected disk's partition information. Confirm its identity and back up its data before continuing; disk 2 is only an example.
+`clean` removes the selected disk's partition information; disk 2 is only an example.
 
 ```bat
 diskpart
@@ -318,8 +318,6 @@ Windows Base Install (depending on the release you are using) comes with more or
 
 - Sophia Script for Windows: <https://github.com/farag2/Sophia-Script-for-Windows>
 
-Be careful with these tools and scripts; ideally copy those parts of the script you want and create your own.
-
 Preview removal of Appx packages for the current user. Removing all packages can break apps you rely on, including Store functionality; prefer selecting specific packages. This does not remove provisioned packages for future users:
 
 ```ps1
@@ -379,7 +377,7 @@ bootrec.exe /fixboot
 bootrec.exe /rebuildbcd
 ```
 
-Check the affected filesystem from the recovery Command Prompt. Drive letters may differ there; replace `C:` with the Windows volume. Back up important data first:
+Check the affected filesystem from the recovery Command Prompt. Drive letters may differ there; replace `C:` with the Windows volume:
 
 ```cmd
 chkdsk C: /f /r
