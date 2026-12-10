@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
-modified: 2025-07-28
-description: Sigal is a simple static gallery generator.
+modified: 2026-12-10
+description: Build static galleries and MkDocs sites, with current and historical hosting examples.
 tags:
 - Tech
 - Scripting
@@ -11,11 +11,15 @@ tags:
 
 ## Generators
 
-### Signal (Image Gallery)
+### Sigal (Image Gallery)
 
-[Sigal](http://sigal.saimon.org) is a simple static **gallery** generator.
+[Sigal](https://sigal.readthedocs.io/en/latest/) is a simple static gallery generator.
 
-Getting started
+Install it:
+
+``` sh
+python -m pip install sigal
+```
 
 Create the config file:
 
@@ -23,37 +27,42 @@ Create the config file:
 sigal init
 ```
 
-Edit the config file...
+Edit `sigal.conf.py` to set the source and destination directories.
 
-Then run the build command
+Alternatively, pass the directories to the build command:
 
 ``` sh
-sigal build
+sigal build ./source ./gallery
 ```
+
+The default destination is `_build/` when no destination is configured or supplied. `sigal serve` previews the generated gallery.
 
 ### thumbsup (Video and Image Gallery)
 
-[Thumbsup](https://github.com/thumbsup/thumbsup) is a Video and Image Gallery but i prefer Signal for images. Thumbsup works great with videos. Read the [documentation](https://thumbsup.github.io/docs/) for details. To get started:
+[thumbsup](https://github.com/thumbsup/thumbsup) generates photo and video galleries. I prefer Sigal for images; thumbsup works well with videos. Read the [documentation](https://thumbsup.github.io/docs/) for details.
 
 **Requirements**
 
-Option 1: Install on machine
+Option 1: Install on the host. In addition to Node.js/npm, thumbsup needs GraphicsMagick and ExifTool. FFmpeg is needed for video processing; other formats may need additional tools.
 
 ``` sh
-# Install Nodejs and NPM
-# Install GraphicsMagick
 npm install -g thumbsup
 ```
 
-Option 2: Run Docker
+Option 2: Use the Docker image, which includes the media tools. This example is for Bash on Linux/macOS and assumes `source` and `gallery` are existing directories:
 
 ``` sh
-docker run -t -v /Volumes/photos:/input:ro -v "$(pwd)/website:/output" -u $(id -u):$(id -g) ghcr.io/thumbsup/thumbsup thumbsup --input /input --output /output
+docker run --rm -t \
+  -v "$(pwd)/source:/input:ro" \
+  -v "$(pwd)/gallery:/output" \
+  -u "$(id -u):$(id -g)" \
+  ghcr.io/thumbsup/thumbsup \
+  thumbsup --input /input --output /output
 ```
 
 **New Gallery**
 
-Create a new Gallery in subfolder `gallery` from subfolder `source`:
+Create a gallery in `gallery` from the media in `source`:
 
 ``` sh
 thumbsup --input ./source --output ./gallery
@@ -61,57 +70,61 @@ thumbsup --input ./source --output ./gallery
 
 ### MkDocs
 
-[MkDocs](https://github.com/MkDocs/MkDocs/) is a great way to host a simple, static website. This website uses [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/). Material for MkDocs is a theme for MkDocs, a static site generator geared towards (technical) project documentation.
+[MkDocs](https://www.mkdocs.org/) builds static HTML from Markdown. This website uses the [Material for MkDocs](https://squidfunk.github.io/mkdocs-material/) theme.
 
-Use docker or python to quickly create and host a static website:
+Use Docker or Python for a local preview. Building the static files and deploying them are separate steps.
 
-#### Host MkDocs locally with docker
+#### Preview MkDocs with Docker
+
+From a project directory containing `mkdocs.yml`, run the official Material image:
 
 ``` sh
-git clone https://github.com/FullByte/FullByte.github.io.git # clone repo
-cd FullByte.github.io # Go to main folder
-docker run --rm -it -p 8000:8000 -v ${PWD}:/docs squidfunk/MkDocs-material # run the container
+docker run --rm -it -p 8000:8000 \
+  -v "$(pwd):/docs" squidfunk/mkdocs-material
 ```
 
-#### Serve MkDocs locally with python
+Open `http://localhost:8000/`. The image contains selected plugins, not every project's dependencies. For this repository's complete plugin set, use the requirements-based Python setup below.
 
-Run this once to install all requirements:
+#### Preview This Repository with Python
+
+With Python installed, clone the repository and install its dependencies:
 
 ``` sh
-choco install -y python
+git clone https://github.com/FullByte/FullByte.github.io.git
+cd FullByte.github.io
 python -m pip install --upgrade pip
-pip install MkDocs
-pip install MkDocs-material
+python -m pip install -r requirements.txt
 ```
 
-Run this in the folder of the MkDocs.yml file to host the MkDocs page:
+From the directory containing `mkdocs.yml`:
 
 ``` sh
-MkDocs serve
+python -m mkdocs serve
 ```
 
-#### Create page
+For this repository, `python site_manager.py serve` also runs the site's development setup.
+
+#### Customize Templates
 
 Overriding template blocks: <https://www.mkdocs.org/user-guide/customizing-your-theme/#using-the-theme-custom_dir>
 
 #### Extensions
 
-[MkDocs](https://github.com/MkDocs/MkDocs/) is a great way to host a simple, static website. This website uses [Material for MkDocs](https://github.com/squidfunk/MkDocs-material). Material for MkDocs is a theme for MkDocs, a static site generator geared towards (technical) project documentation.
-
 Further plugins:
 
-- [MkDocs-minify-plugin](https://github.com/byrnereese/MkDocs-minify-plugin): `pip install MkDocs-minify-plugin`
-- [MkDocs-redirects](https://github.com/datarobot/MkDocs-redirects): `pip install MkDocs-redirects`
+- [mkdocs-minify-plugin](https://github.com/byrnereese/mkdocs-minify-plugin): `python -m pip install mkdocs-minify-plugin`
+- [mkdocs-redirects](https://github.com/mkdocs/mkdocs-redirects): `python -m pip install mkdocs-redirects`
+
+Installing a plugin makes it available; enable it separately under `plugins` in `mkdocs.yml`.
 
 #### Examples
 
-Checkable List
+Checkable list. Configure `pymdownx.tasklist` once, with both options:
 
 ``` yaml
 markdown_extensions:
   - pymdownx.tasklist:
       custom_checkbox: true
-  - pymdownx.tasklist:
       clickable_checkbox: true
 ```
 
@@ -126,95 +139,117 @@ markdown_extensions:
 
 === "Markdown"
 
-  ```md
-  * [x] Lorem ipsum dolor sit amet, consectetur adipiscing elit
-  * [ ] Vestibulum convallis sit amet nisi a tincidunt
-    * [x] In scelerisque nibh non dolor mollis congue sed et metus
-    * [ ] Praesent sed risus massa
-  * [ ] Aenean pretium efficitur erat, donec pharetra, ligula non scelerisque
-  ```
+    ```md
+    * [x] Lorem ipsum dolor sit amet, consectetur adipiscing elit
+    * [ ] Vestibulum convallis sit amet nisi a tincidunt
+        * [x] In hac habitasse platea dictumst
+        * [x] In scelerisque nibh non dolor mollis congue sed et metus
+        * [ ] Praesent sed risus massa
+    * [ ] Aenean pretium efficitur erat, donec pharetra, ligula non scelerisque
+    ```
+
+Interactive checkbox changes are browser state; they do not update the source Markdown file.
 
 Lazy load a picture:
 
 ![Placeholder](https://dummyimage.com/600x400/eee/aaa){ loading=lazy }
 
-```sh
-pip install mkdocs
-pip install mkdocs-material
-```
-Use PHP to create a static HTML website with [this code](https://github.com/cadars/portable-php/).
+### Portable PHP
 
-Clone the repo and add content to `content/`, then run ```php portable.php > index.html```
+Use PHP to generate a static HTML website with [portable-php](https://github.com/cadars/portable-php/).
 
-## Deploy
+Clone the repository, add content to `content/`, then run `php portable.php > index.html`. PHP runs during generation; the generated HTML can be served without PHP.
 
-Run this in the folder of the mkdocs.yml file to host the MkDocs page:
+## Deployment
+
+For MkDocs, build the static output with `python -m mkdocs build`. The generated files are placed in `site/` by default; `mkdocs serve` previews content but does not publish it.
+
+### GitHub Pages
+
+This repository currently deploys to GitHub Pages through GitHub Actions. The manual MkDocs command is `python -m mkdocs gh-deploy`, which builds and publishes to the `gh-pages` branch by default.
 
 ### Surge
 
 [Surge.sh](https://surge.sh/) is a simple, single-command web publishing service to publish HTML, CSS, and JS for free, without leaving the command line.
 
-```sh
-mkdocs serve
+These are the steps I used for a MkDocs site on Surge. Build first, then upload the output directory (PowerShell example):
+
+``` powershell
+python -m mkdocs build
+npm install --global surge
+surge .\site surge.0xfab1.net
 ```
- 
-These are the steps I took to host my site mkdocs based site on [surge.sh](https://surge.sh/).
 
-Install: ```npm install --global surge``` (requires Node.js)
-Deploy: ```surge E:\Website\0xfab1.net\site surge.0xfab1.net```
+### Heroku (Historical PHP Hosting Recipe)
 
-### Heroku
+[Heroku](https://heroku.com) runs applications rather than providing a dedicated static-site service. This historical recipe serves MkDocs output through its PHP buildpack.
 
-[Heroku](https://heroku.com) is not recommended for simple, static websites with HTML, CSS and JS. Heroku is there to host apps, not static websites.
+The former `free` dyno plan was [removed in November 2022](https://devcenter.heroku.com/changelog-items/2502). The configuration below uses `basic` instead.
 
-These are the steps I took to host my site mkdocs based site on [Heroku](https://heroku.com) anyway:
-
-Create the follwing files in your main mkdocs directory, then run the deploy process:
+Build the site, then create the PHP deployment files inside the output directory. Keep them out of the source root, where they can affect buildpack detection for other hosts:
 
 ``` sh
+python -m mkdocs build
+cd site
 echo '{}' > composer.json
-echo '{ "formation": { "web": { "size": "free" } } }' > app.json
+echo '{ "formation": { "web": { "size": "basic" } } }' > app.json
 echo '<?php include_once("index.html"); ?>' > index.php
+echo 'web: vendor/bin/heroku-php-apache2' > Procfile
 ```
 
-Adding this breaks the build for other hosts as some assume this is a PHP site and interpret the build wrong. For this reason I create the files above in a separate branch named "heroku" with this command `mkdocs gh-deploy -b heroku`. Below is the github action to deploy 0xfab1.net on github and also prepare a branch build for heroku:
+`mkdocs gh-deploy -b heroku` rebuilds the output and would remove files added after a build. To prepare the separate `heroku` branch, publish the completed directory with `ghp-import` (installed with MkDocs). This example deploys GitHub Pages and prepares that branch:
 
 ``` yaml
+name: Publish GitHub Pages and Prepare Heroku
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
 jobs:
   build:
     name: Build and Deploy Website
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Master
-        uses: actions/checkout@v2
-
-      - name: Set up Python 3.10
-        uses: actions/setup-python@v2
+      - name: Checkout main
+        uses: actions/checkout@v4
         with:
-          python-version: '3.10'
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
 
       - name: Install mkdocs dependencies
         run: |
-          python -m pip install --upgrade pip          
-          pip install mkdocs-material
-          pip install mkdocs-minify-plugin
-          pip install mkdocs-rss-plugin
-          pip install mkdocs-video
+          python -m pip install -r requirements.txt
 
       - name: Deploy Github Pages
         run: |
-          git pull
-          mkdocs gh-deploy
-          mkdocs gh-deploy -b heroku
+          python -m mkdocs gh-deploy
+
+      - name: Prepare Heroku output branch
+        run: |
+          python -m mkdocs build
+          echo '{}' > site/composer.json
+          echo '{ "formation": { "web": { "size": "basic" } } }' > site/app.json
+          echo '<?php include_once("index.html"); ?>' > site/index.php
+          echo 'web: vendor/bin/heroku-php-apache2' > site/Procfile
+          python -m ghp_import -n -p -f -b heroku site
 ```
 
-Now run the deploy on the correct branch and it should work :)
+Connect the Heroku application to the `heroku` branch to deploy the prepared output. Publishing the branch itself does not deploy to Heroku.
 
-### Layer0
+### Layer0 / Edgio (Retired, Historical Reference)
 
-These are the steps I took to host my site mkdocs based site on layer0. [Here is the official guide](https://docs.layer0.co/guides/mkdocs).
+Layer0 was later renamed Edgio. The Edgio platform was scheduled to [shut down in January 2025](https://learn.microsoft.com/en-us/azure/frontdoor/migrate-cdn-to-front-door); this recipe is retained as a historical SDK 4.x reference, not a current hosting option.
 
-Add package.json and routes.js to you main mkdocs folder:
+The original integration placed `package.json` and `routes.js` in the main MkDocs directory:
 
 ``` json title="package.json"
 {
@@ -242,7 +277,6 @@ Add package.json and routes.js to you main mkdocs folder:
 import { Router } from '@layer0/core'
 
 const ONE_MINUTE = 60
-const FAR_FUTURE = 60 * 60 * 24 * 365 * 10
 
 const router = new Router()
 
@@ -250,7 +284,7 @@ router.match('/:path*', ({ serveStatic, cache }) => {
   cache({
     browser: false,
     edge: {
-      maxAgeSeconds: FAR_FUTURE,
+      maxAgeSeconds: ONE_MINUTE,
     },
   })
   serveStatic('site/:path*')
@@ -259,71 +293,89 @@ router.match('/:path*', ({ serveStatic, cache }) => {
 export default router
 ```
 
-Init (run once) using Node.js [npx](https://docs.npmjs.com/cli/v7/commands/npx) and [nvm](https://github.com/nvm-sh/nvm):
+The short edge-cache lifetime lets changed HTML become visible after an update; a ten-year cache on every path would keep old content.
+
+Historical initialization using Node.js 14 (now end-of-life) and the matching CLI version:
 
 ``` sh
 nvm use 14
-npx @layer0/cli@latest init --name layer0.0xfab1.net --environment production --origin layer0.0xfab1.net --deploy
+npx @layer0/cli@4.8.5 init --name layer0.0xfab1.net --environment production --origin layer0.0xfab1.net --deploy
 ```
 
-Deploy page (run for every update) using Node.js npx and [nvm](https://github.com/nvm-sh/nvm):
+Historical update command:
 
 ``` sh
 nvm use 14
 npm run build
-npx @layer0/cli@latest deploy --site=layer0.0xfab1.net --environment=production
+npx @layer0/cli@4.8.5 deploy --site=layer0.0xfab1.net --environment=production
 ```
 
-### Azure Static Website
+### Azure Static Web Apps
 
-To build the static site for Azure, I build it on the worker, then use `Azure/static-web-apps-deploy@v1` task to deploy the result.
+Build MkDocs on the GitHub Actions runner, then upload the prebuilt `site/` directory with `Azure/static-web-apps-deploy@v1`. Set `skip_app_build: true` so the action does not try to build it again. See [build configuration](https://learn.microsoft.com/en-us/azure/static-web-apps/build-configuration).
+
+Create the repository secret `AZURE_STATIC_WEB_APPS_API_TOKEN` from the app's deployment token. The example deploys pushes, manual runs and same-repository pull requests; fork pull requests do not receive that secret.
 
 ``` yaml
 name: Build and Deploy Website
 
 on:
   push:
-    branches: [master]
+    branches: [main]
   pull_request:
-    branches: [master]
+    types: [opened, synchronize, reopened, closed]
+    branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
 
 jobs:
   build:
+    if: >-
+      github.event_name == 'push' ||
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' &&
+       github.event.action != 'closed' &&
+       github.event.pull_request.head.repo.full_name == github.repository)
     name: Build and Deploy Website
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Master
-        uses: actions/checkout@v2
-
-      - name: Set up Python 3.10
-        uses: actions/setup-python@v2
+      - name: Checkout main
+        uses: actions/checkout@v4
         with:
-          python-version: '3.10'
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
 
       - name: Install mkdocs dependencies
         run: |
-          pip install --upgrade pip          
-          pip install mkdocs-material
-          pip install mkdocs-minify-plugin
-          pip install mkdocs-rss-plugin
-          pip install mkdocs-video
+          python -m pip install -r requirements.txt
 
       - name: Build 0xfab1.net for Azure
-        run: |          
-          mkdocs build
+        run: python -m mkdocs build
 
       - name: Deploy to Azure
         id: builddeploy
         uses: Azure/static-web-apps-deploy@v1
         with:
-          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_BLACK_FLOWER_0ADBF0903 }}
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
           repo_token: ${{ secrets.GITHUB_TOKEN }} 
           action: "upload"
           app_location: "site/"
+          api_location: ""
+          output_location: ""
+          skip_app_build: true
 
   close_pull_request_job:
-    if: github.event_name == 'pull_request' && github.event.action == 'closed'
+    if: >-
+      github.event_name == 'pull_request' &&
+      github.event.action == 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     name: Close Pull Request Job
     steps:
@@ -331,6 +383,8 @@ jobs:
         id: closepullrequest
         uses: Azure/static-web-apps-deploy@v1
         with:
-          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_BLACK_FLOWER_0ADBF0903 }}
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN }}
           action: "close"
 ```
+
+The `closed` event runs the cleanup job for the pull request's preview environment; the upload job is skipped. None of these examples replace this repository's current GitHub Pages workflow.
