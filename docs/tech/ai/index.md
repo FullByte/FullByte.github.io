@@ -1,7 +1,7 @@
 ---
 date: 2025-01-09
 modified: 2025-01-09
-description: '- Suno - ChatGPT'
+description: ChatGPT privacy and subscription notes, plus Suno music-generation experiments
 tags:
 - Tech
 - AI
@@ -9,5 +9,5 @@ tags:
 
 # AI
 
-- [Suno](suno.md)
-- [ChatGPT](chatGPT.md)
+- [Suno](suno.md): Music generation and odd vocal results.
+- [ChatGPT](chatGPT.md): Training opt-out, privacy requests, and subscriptions.
