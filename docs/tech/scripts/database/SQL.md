@@ -25,16 +25,16 @@ tags:
  "-..________..-"
 ```
 
-## Admin
+## Administration
 
-### Create User
+### Create a Login and Database User
 
 Create a SQL Server login, map it to a user in an existing database, then add that user to `db_owner`. The login authenticates at server level; the user and role membership belong to the selected database. `db_owner` grants full database administration.
 
 ```SQL
 USE master;
 GO
-CREATE LOGIN [YourLoginName] WITH PASSWORD = 'ReplaceWithYourPassword';
+CREATE LOGIN [YourLoginName] WITH PASSWORD = 'ReplaceWithYourPassword!42';
 GO
 USE YourDatabaseName;
 GO
@@ -44,7 +44,7 @@ ALTER ROLE [db_owner] ADD MEMBER [YourLoginName];
 
 `GO` separates batches in tools such as SSMS and `sqlcmd`; it is not a T-SQL statement. A SQL-authenticated login requires SQL Server's mixed authentication mode. `ALTER ROLE ... ADD MEMBER` replaces the deprecated `sp_addrolemember` procedure.
 
-## Commands
+## Queries
 
 ### JOIN
 
@@ -132,7 +132,7 @@ For this sample, the joins return 4 rows for INNER, 5 for LEFT, 5 for RIGHT, 6 f
 
 ### CASE
 
-This example translates `table1.statusID` into a text label:
+Assuming `table1` also has a `statusID` column, this example translates it into a text label:
 
 ```SQL
 SELECT
@@ -174,7 +174,7 @@ The specific behavior and implementation of an UPSERT operation can vary between
 
 ## XML, Identity Columns and System Functions
 
-### Receive XML as query result
+### Return XML from a Query
 
 ```SQL
 SELECT id, name
@@ -182,11 +182,13 @@ FROM dbo.table1
 FOR XML AUTO, TYPE, XMLSCHEMA, ELEMENTS XSINIL;
 ```
 
-`FOR XML` is appended to a `SELECT`. `TYPE` returns an XML value, and `ELEMENTS XSINIL` represents `NULL` columns as elements marked `xsi:nil`.
+`FOR XML` is appended to a `SELECT`. `TYPE` returns an XML value, `XMLSCHEMA` includes an inline XSD schema, and `ELEMENTS XSINIL` represents `NULL` columns as elements marked `xsi:nil`.
 
 ### Insert Explicit Identity Values
 
 For imports or migrations, `IDENTITY_INSERT` allows explicit values in an identity column. Only one table per session can have this setting enabled:
+
+This example assumes `dbo.Example` exists with an identity column `id` and a column `name`:
 
 ```SQL
 SET IDENTITY_INSERT dbo.Example ON;
@@ -194,7 +196,9 @@ INSERT INTO dbo.Example (id, name) VALUES (42, 'Imported row');
 SET IDENTITY_INSERT dbo.Example OFF;
 ```
 
-### Builtin functions
+An inserted identity value above the current counter advances the counter; inserting a smaller value does not reset it.
+
+### Built-in Functions
 
 ```SQL
 SELECT HOST_NAME() AS ClientHostName;
