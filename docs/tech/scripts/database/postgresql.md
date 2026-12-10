@@ -1,7 +1,7 @@
 ---
 date: 2025-07-02
-modified: 2025-07-02
-description: PostgreSQL isn’t just a database—it’s a toolbox, a playground, and sometimes a magical black box of awesome. Whether you’re new to Postgres or a longtime ...
+modified: 2026-12-10
+description: PostgreSQL query features, extensions, concurrency, indexing and offline installation on RHEL.
 tags:
 - Tech
 - Scripting
@@ -9,66 +9,90 @@ tags:
 
 # PostgreSQL
 
-PostgreSQL isn’t just a database—it’s a toolbox, a playground, and sometimes a magical black box of awesome. Whether you’re new to Postgres or a longtime enthusiast, here are some deeper, less-traveled paths worth exploring.
-
-Certainly! Here’s your nerdy, in-depth PostgreSQL blog entry in markdown:
+PostgreSQL has useful features beyond basic SQL. These notes cover extensions, querying, storage and an offline installation recipe. Query examples assume that the named tables and columns already exist.
 
 ## Extensibility: Build Your Own Tools
 
-Postgres is famously extensible. You can define your own:
+### Custom Types, Functions and Operators
 
-* **Custom Data Types**
-  ```sql
-  CREATE TYPE mood AS ENUM ('sad', 'ok', 'happy');
-  ```
-* **Custom Functions & Operators**
-  * Write functions in SQL, PL/pgSQL, Python, Perl, or even C.
-  * Define operators like `++`, `#`, or any symbol you fancy.
-* **Extensions**
-  * Just `CREATE EXTENSION`. Some must-try gems:
-    * `pg_trgm` for super-fast fuzzy string matching.
-    * `hstore` for schema-less key/value storage.
-    * `postgis` for advanced GIS/spatial queries.
+Define an enum:
 
-## Full-Text Search: Search Like Google
+```sql
+CREATE TYPE mood AS ENUM ('sad', 'ok', 'happy');
+```
 
-Postgres includes a search engine for your data.
+Functions can use SQL, PL/pgSQL or C. Python and Perl require their procedural-language extensions. Custom operators such as `#` or `<->` must follow PostgreSQL's [operator naming rules](https://www.postgresql.org/docs/current/sql-createoperator.html); not every symbol or combination is legal.
 
-* **`tsvector`** and **`tsquery`** types enable stemming, ranking, dictionaries, and more.
-* GIN/GiST indexes speed up queries over massive text datasets.
+### Extensions
 
-  ```sql
-  SELECT * FROM articles
-  WHERE to_tsvector('english', content) @@ to_tsquery('python & database');
-  ```
+`CREATE EXTENSION` enables an extension in the current database after its supporting files have been installed on the server:
 
-## JSONB: The Best of Both Worlds
+```sql
+CREATE EXTENSION pg_trgm;
+```
 
-* Store and efficiently query JSON data.
-* GIN indexes make JSONB queries *blazingly* fast.
+- `pg_trgm`: trigram-based similarity searches and indexed `LIKE`/`ILIKE` searches.
+- `hstore`: text key/value pairs.
+- `postgis`: GIS types, spatial queries and indexes; installed separately.
 
-  ```sql
-  SELECT * FROM users WHERE data->'address'->>'city' = 'New York';
-  ```
+### Custom Aggregates
 
-## Window Functions & Analytics
+`CREATE AGGREGATE` combines a state-transition function with optional final processing. Built-in examples include `array_agg()` and `string_agg()`.
 
-Complex analytics, rolling totals, running ranks—Postgres makes it all simple:
+## Querying
+
+### Full-Text Search
+
+`tsvector` stores normalized searchable terms; `tsquery` represents a search expression. Use the same text-search configuration in the index and query:
+
+```sql
+CREATE INDEX articles_content_fts_idx
+ON articles USING GIN (to_tsvector('english', coalesce(content, '')));
+
+SELECT *
+FROM articles
+WHERE to_tsvector('english', coalesce(content, ''))
+      @@ to_tsquery('english', 'python & database');
+```
+
+This matches articles containing both normalized terms. PostgreSQL also supports dictionaries, ranking and GiST indexes for full-text search.
+
+### JSONB
+
+`jsonb` stores parsed JSON. `->` extracts a JSON value; `->>` extracts text:
+
+```sql
+CREATE INDEX users_city_idx ON users ((data->'address'->>'city'));
+
+SELECT *
+FROM users
+WHERE data->'address'->>'city' = 'New York';
+```
+
+This equality query can use the B-tree expression index above. GIN indexes support other JSONB operations, including containment (`@>`); they do not automatically accelerate every extraction expression.
+
+### Window Functions and Analytics
+
+Window functions compute rankings or aggregates without collapsing the input rows:
 
 ```sql
 SELECT
   user_id,
   score,
   RANK() OVER (ORDER BY score DESC) AS ranking,
-  SUM(score) OVER (ORDER BY score) AS running_total
-FROM leaderboard;
+  SUM(score) OVER (
+    ORDER BY score, user_id
+    ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW
+  ) AS running_total
+FROM leaderboard
+ORDER BY score, user_id;
 ```
 
-No subqueries or awkward workarounds needed!
+`RANK()` gives equal scores the same rank and leaves gaps afterward. The running total uses ascending scores, with a unique `user_id` breaking ties. An explicit `ROWS` frame accumulates one row at a time; the default frame can include all peers with the same ordering value.
 
-## CTEs & Recursive Queries
+### CTEs and Recursive Queries
 
-Common Table Expressions (`WITH` queries) are powerful, but recursion takes it further.
+Common Table Expressions (`WITH` queries) name intermediate results. A recursive CTE can follow parent/child relationships:
 
 ```sql
 WITH RECURSIVE family_tree AS (
@@ -78,88 +102,61 @@ WITH RECURSIVE family_tree AS (
   FROM people p
   JOIN family_tree f ON p.parent_id = f.id
 )
-SELECT * FROM family_tree;
+CYCLE id SET is_cycle USING path
+SELECT id, name, parent_id
+FROM family_tree
+WHERE NOT is_cycle;
 ```
 
-Perfect for traversing trees, org charts, and graphs.
+`CYCLE` (PostgreSQL 14+) detects repeated IDs on a path and stops that branch. Filtering `is_cycle` removes the cycle-closing row. If several people are named Alice, this query starts from all of them; select by ID to choose one root.
 
-## Multi-Version Concurrency Control (MVCC)
+### Foreign Data Wrappers
 
-* Readers never block writers; writers never block readers.
-* Each transaction gets a consistent “snapshot” of the data.
-* Old row versions are vacuumed away in the background.
+Foreign Data Wrappers expose external data as foreign tables. `postgres_fdw` connects to other PostgreSQL databases; `file_fdw` reads server-side files. MySQL and HTTP sources require suitable third-party wrappers.
 
-## Foreign Data Wrappers: Query *Everything*
-
-With FDWs, Postgres can treat anything as a table:
-
-* Other Postgres servers
-* MySQL databases
-* Flat files, REST APIs—even Twitter!
+Example for a remote PostgreSQL database; replace the connection values and ensure that the remote `public` schema contains `users`:
 
 ```sql
 CREATE EXTENSION postgres_fdw;
-CREATE SERVER foreign_db ...;
-CREATE USER MAPPING ...;
-IMPORT FOREIGN SCHEMA ... FROM SERVER foreign_db;
+CREATE SERVER foreign_db
+FOREIGN DATA WRAPPER postgres_fdw
+OPTIONS (host 'remote.example.com', dbname 'app', port '5432');
+
+CREATE USER MAPPING FOR CURRENT_USER
+SERVER foreign_db
+OPTIONS (user 'remote_reader', password 'ReplaceWithPassword');
+
+CREATE SCHEMA remote;
+IMPORT FOREIGN SCHEMA public
+FROM SERVER foreign_db INTO remote;
+
+SELECT * FROM remote.users LIMIT 5;
 ```
 
-Now you can `SELECT` across databases as if they were one.
+The mapped remote account needs access to the imported tables. Queries can join local and foreign tables, but network transfer and which operations are executed remotely affect performance.
 
-## Lateral Joins: Top N Per Group, The Easy Way
+### Lateral Joins: Top N Per Group
 
 `LATERAL` lets you use columns from the left table in a subquery on the right.
 
 ```sql
-SELECT user_id, posts.*
-FROM users
+SELECT u.id AS user_id, p.id AS post_id, p.created_at
+FROM users AS u
 LEFT JOIN LATERAL (
-  SELECT * FROM posts WHERE posts.user_id = users.user_id ORDER BY created_at DESC LIMIT 3
-) posts ON true;
+  SELECT id, created_at
+  FROM posts
+  WHERE posts.user_id = u.id
+  ORDER BY created_at DESC NULLS LAST, id DESC
+  LIMIT 3
+) AS p ON true
+ORDER BY u.id, p.created_at DESC NULLS LAST, p.id DESC;
 ```
 
-Handy for “latest 3 posts per user,” and much more.
+This returns up to three posts per user, including users without posts. A unique post ID breaks timestamp ties. `NULLS LAST` keeps posts with unknown timestamps out of the newest positions.
 
-## Table Inheritance
+### Upsert with `ON CONFLICT`
 
-Tables can inherit from other tables—a rarely-used but sometimes handy feature.
-
-```sql
-CREATE TABLE vehicle (id serial, name text);
-CREATE TABLE car (num_wheels int) INHERITS (vehicle);
-```
-
-Queries on `vehicle` can include rows from all child tables.
-
-## Listen/Notify: Real-Time Pub/Sub
-
-Make your database event-driven. Listen for events, trigger actions:
-
-```sql
-NOTIFY mychannel, 'payload info';
-```
-
-Applications can `LISTEN mychannel` and react instantly.
-
-## Transactional DDL
-
-Most RDBMSs won’t roll back a failed schema change. Postgres can.
-
-```sql
-BEGIN;
-ALTER TABLE users ADD COLUMN mood mood;
-ROLLBACK;
-```
-
-No trace left behind.
-
-## Constraint Exclusion & Partitioning
-
-Partition large tables, and Postgres will automatically ignore irrelevant partitions based on your queries. Makes big data feel small.
-
-## Upsert with `ON CONFLICT`
-
-A classic: insert or update in a single query.
+Insert or update in a single statement. The conflict target must be backed by a matching unique constraint or index:
 
 ```sql
 INSERT INTO users(id, name)
@@ -168,37 +165,99 @@ ON CONFLICT (id)
 DO UPDATE SET name = EXCLUDED.name;
 ```
 
-## Rich Index Types
+`EXCLUDED` contains the proposed row. `DO NOTHING` is an alternative when existing rows should remain unchanged.
+
+## Transactions and Notifications
+
+### Multi-Version Concurrency Control (MVCC)
+
+- Ordinary reads use snapshots rather than locking rows against writes. Explicit row locks and schema changes can still cause blocking.
+- At the default READ COMMITTED isolation level, each statement gets a new snapshot. REPEATABLE READ uses a stable transaction snapshot after its first non-transaction-control statement.
+- `VACUUM`, usually run by autovacuum, reclaims dead row versions once no active snapshot needs them. Regular vacuum generally makes space reusable inside the table, rather than returning it to the filesystem.
+
+### Transactional DDL
+
+Many schema changes can be rolled back:
+
+```sql
+BEGIN;
+ALTER TABLE users ADD COLUMN mood mood;
+ROLLBACK;
+```
+
+The added column is removed by `ROLLBACK`; this example uses the enum defined earlier. Not every operation is transactional: `CREATE DATABASE` and `VACUUM`, for example, cannot run inside a transaction block.
+
+### LISTEN/NOTIFY
+
+In the receiving session:
+
+```sql
+LISTEN mychannel;
+```
+
+In another session connected to the same database:
+
+```sql
+NOTIFY mychannel, 'payload info';
+```
+
+Notifications are delivered after the sending transaction commits. A receiving session inside a transaction processes them after that transaction ends. Only currently listening sessions receive notifications; there is no stored history for disconnected clients.
+
+## Storage and Indexing
+
+### Table Inheritance
+
+```sql
+CREATE TABLE vehicle (id serial, name text);
+CREATE TABLE car (num_wheels int) INHERITS (vehicle);
+```
+
+Queries on `vehicle` include child-table rows by default; `SELECT * FROM ONLY vehicle` excludes them. Primary keys, unique constraints, foreign keys and indexes are not inherited, so a parent key does not enforce uniqueness across the hierarchy.
+
+### Constraint Exclusion and Partitioning
+
+Declarative partitioning divides a table by RANGE, LIST or HASH. Partition pruning can skip partitions that cannot match a query's partition-key conditions, at planning or execution time.
+
+Constraint exclusion is a separate, planning-time mechanism based on `CHECK` constraints, often used with inheritance-based partitioning. Neither mechanism removes the need for useful indexes within the remaining partitions.
+
+### Index Types
 
 Beyond B-tree, try:
 
 * **GIN**: great for arrays, JSONB, full-text
 * **GiST**: for geometric/range data
-* **BRIN**: for big, append-only tables
+* **BRIN**: compact summaries for large tables whose indexed values correlate with physical row order, often timestamps in append-oriented data
 * **SP-GiST**, **hash**, and more
 
-## Custom Aggregates
+The operator and query must match the index's operator class. An index type alone does not guarantee a faster query.
 
-Define new aggregate functions (think `array_agg()`, `string_agg()`, or your own custom rollups).
+### Temporal Data and History
 
-## Temporal Tables & Time Travel
+Range types such as `tsrange` and `tstzrange` store periods; `int4range` stores integer intervals, not timestamps. Exclusion constraints can prevent overlapping periods.
 
-Use range types (`tsrange`, `int4range`, etc.) to store periods, or try system-versioned extensions to query your data “as of” any point in time.
+Range types do not automatically retain previous row values. "As of" queries require history tables, application logic, triggers or a suitable temporal extension.
 
-## Row-Level Security (RLS)
+## Access Control and Query Analysis
 
-Restrict access to specific rows per user or app role.
-Control visibility at the row level, not just table level.
+### Row-Level Security (RLS)
 
-## Killer Query Tools
+Enable RLS with `ALTER TABLE ... ENABLE ROW LEVEL SECURITY`, then define policies with `CREATE POLICY`. Policies filter visible rows through `USING` and validate inserted or updated rows through `WITH CHECK`, in addition to normal table permissions.
 
-* `EXPLAIN ANALYZE` exposes query plans, timings, row counts—get nerdy with query tuning!
-* `pg_stat_statements` helps identify and fix slow queries.
-* Tons of metrics for those who love to optimize.
+With RLS enabled and no applicable policy, access is denied by default. Table owners normally bypass policies unless `FORCE ROW LEVEL SECURITY` is enabled; superusers and roles with `BYPASSRLS` still bypass them.
+
+### Query Tools
+
+- `EXPLAIN` shows the estimated plan without running the query.
+- `EXPLAIN (ANALYZE, BUFFERS)` executes the statement and reports actual timings, row counts and buffer usage. For INSERT, UPDATE or DELETE, that includes the data changes.
+- `pg_stat_statements` aggregates statistics for normalized queries. Add it to `shared_preload_libraries`, restart the server, then run `CREATE EXTENSION pg_stat_statements` in the database used to inspect its view.
+
+See the [PostgreSQL documentation](https://www.postgresql.org/docs/current/) for feature details and version-specific behavior.
 
 ## Offline Installation of PostgreSQL 14 on RHEL 9.5
 
-Sometimes, installing PostgreSQL on an **offline server** (such as RHEL 9.5 without internet access) can be tricky. With this approach, you can easily perform an offline installation of PostgreSQL 14 on RHEL 9.x. This method also works for other packages if you need to set up software on machines without internet access.
+Historical reference for PGDG packages on RHEL 9.5 x86_64. PostgreSQL 14 reached end of community support on November 12, 2026; it is deprecated for new installations. See the [versioning policy](https://www.postgresql.org/support/versioning/) for supported releases, including PostgreSQL 19.
+
+Prepare packages on an online system with the same architecture, RHEL minor release and repository content as the offline target. PGDG's current repositories track recent RHEL minor releases; their newest RPMs are not guaranteed to work on an older pinned 9.5 system. Use matching repository snapshots and packages for this historical recipe. For a current installation, obtain the matching setup instructions from [PGDG's Red Hat download page](https://www.postgresql.org/download/linux/redhat/) and update the major-version package names, paths and service name together.
 
 ### Preparation on the Online System
 
@@ -206,18 +265,18 @@ First, run these commands on a system with internet access.
 
 #### Add the PostgreSQL Repository
 
-To ensure your system can find the latest PostgreSQL packages, add the official PostgreSQL repository:
+On a matching RHEL 9 x86_64 system, the PGDG repository package is installed with:
 
 ```bash
-dnf install -y https://download.postgresql.org/pub/repos/yum/reporpms/EL-9-x86_64/pgdg-redhat-repo-latest.noarch.rpm
+sudo dnf install -y https://download.postgresql.org/pub/repos/yum/reporpms/EL-9-x86_64/pgdg-redhat-repo-latest.noarch.rpm
 ```
 
 #### Disable the Default PostgreSQL Module
 
-RHEL’s default PostgreSQL module may only offer older versions. Disable it to avoid conflicts:
+Disable the distribution's PostgreSQL module when using PGDG packages, rather than mixing the two packaging families:
 
 ```bash
-dnf -qy module disable postgresql
+sudo dnf -qy module disable postgresql
 ```
 
 #### Install the DNF Download Plugin
@@ -225,18 +284,20 @@ dnf -qy module disable postgresql
 This plugin will let you download packages (and dependencies) without installing them:
 
 ```bash
-dnf install -y dnf-plugins-core
+sudo dnf install -y dnf-plugins-core
 ```
 
 #### Download PostgreSQL 14 and All Dependencies
 
-Now, download the desired RPMs and all their dependencies:
+Use a dedicated directory so unrelated RPMs are not included. `--alldeps` includes dependencies already installed on the online machine; `--resolve` alone skips them:
 
 ```bash
-dnf download --resolve postgresql14 postgresql14-server
+mkdir -p pg14_rpms
+cd pg14_rpms
+dnf download --resolve --alldeps postgresql14 postgresql14-server
 ```
 
-All the required RPM files will now be in your current directory.
+The downloaded RPMs are placed in the current directory. Download any additional extensions, such as `postgresql14-contrib`, with the same dependency options if needed.
 
 #### Package All RPM Files into an Archive
 
@@ -248,7 +309,7 @@ tar czvf pg14_rpms.tar.gz *.rpm
 
 ### Installation on the Offline Server (RHEL 9.5)
 
-**The next steps are performed on your target system, which has no internet access.**
+Perform the following steps on the offline target.
 
 #### Transfer and Extract the Archive
 
@@ -268,14 +329,14 @@ tar xzvf pg14_rpms.tar.gz
 Now install all the RPMs:
 
 ```bash
-sudo dnf install *.rpm
+sudo dnf --disablerepo='*' install ./*.rpm
 ```
 
-**Tip:** If you run into GPG signature issues or missing dependencies, try `dnf install --nogpgcheck *.rpm`.
+Disabling repositories prevents DNF from fetching metadata or packages over the network. Missing dependencies require adding the matching RPMs to the bundle. GPG verification errors instead require importing the signing keys for the package sources; disabling signature checks does not resolve dependencies.
 
 #### Initialize and Start PostgreSQL
 
-Initialize the PostgreSQL data directory:
+For a new, uninitialized PGDG PostgreSQL 14 cluster, initialize the data directory:
 
 ```bash
 sudo /usr/pgsql-14/bin/postgresql-14-setup initdb
@@ -287,19 +348,11 @@ Enable and start the PostgreSQL service:
 sudo systemctl enable --now postgresql-14
 ```
 
-#### Ensure PostgreSQL Starts Automatically
-
-Make sure PostgreSQL will start automatically on system boot:
+`enable --now` both starts the service and enables it at boot. Check the running server:
 
 ```bash
-sudo systemctl enable postgresql-14
-sudo systemctl start postgresql-14
+sudo systemctl status postgresql-14 --no-pager
+sudo -u postgres /usr/pgsql-14/bin/psql -c 'SELECT version();'
 ```
 
-Alternatively (depending on your system):
-
-```bash
-sudo postgresql-setup --initdb
-sudo systemctl enable postgresql.service
-sudo systemctl start postgresql.service
-```
+The unversioned `postgresql-setup` and `postgresql.service` belong to RHEL's distribution packages, not this PGDG installation.

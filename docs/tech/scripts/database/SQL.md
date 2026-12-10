@@ -1,13 +1,13 @@
 ---
 date: 2023-12-22
-modified: 2024-06-27
-description: This creates a new SQL Server login and a corresponding user in a specific database, and then grants that user full permissions on the database by adding ...
+modified: 2026-12-10
+description: SQL Server login administration, join examples, conditional expressions and built-in functions.
 tags:
 - Tech
 - Scripting
 ---
 
-# MS SQL
+# Microsoft SQL Server
 
 ```txt
    _..------.._
@@ -29,15 +29,20 @@ tags:
 
 ### Create User
 
-This creates a new SQL Server login and a corresponding user in a specific database, and then grants that user full permissions on the database by adding them to the db_owner role:
+Create a SQL Server login, map it to a user in an existing database, then add that user to `db_owner`. The login authenticates at server level; the user and role membership belong to the selected database. `db_owner` grants full database administration.
 
 ```SQL
 USE master;
-CREATE LOGIN YourLoginName WITH PASSWORD = 'YourStrongPassword';
+GO
+CREATE LOGIN [YourLoginName] WITH PASSWORD = 'ReplaceWithYourPassword';
+GO
 USE YourDatabaseName;
-CREATE USER YourLoginName FOR LOGIN YourLoginName;
-EXEC sp_addrolemember 'db_owner', 'YourLoginName';
+GO
+CREATE USER [YourLoginName] FOR LOGIN [YourLoginName];
+ALTER ROLE [db_owner] ADD MEMBER [YourLoginName];
 ```
+
+`GO` separates batches in tools such as SSMS and `sqlcmd`; it is not a T-SQL statement. A SQL-authenticated login requires SQL Server's mixed authentication mode. `ALTER ROLE ... ADD MEMBER` replaces the deprecated `sp_addrolemember` procedure.
 
 ## Commands
 
@@ -53,11 +58,12 @@ Assume table1 has the following columns and data:
 | 1  | Alice   |
 | 2  | Bob     |
 | 3  | Charlie |
+| 4  | Diana   |
 
 And table2 has the following columns and data:
 
 - id (unique identifier)
-- table1_id (foreign key referencing id in table1)
+- table1_id (nullable foreign key referencing id in table1)
 - hobby (hobby of the individual)
 
 | id | table1_id | hobby    |
@@ -66,6 +72,9 @@ And table2 has the following columns and data:
 | 2  | 2         | Swimming |
 | 3  | 3         | Painting |
 | 4  | 3         | Dancing  |
+| 5  | NULL      | Gardening |
+
+Diana has no hobby row, and Gardening is not assigned to anyone. These unmatched rows make the outer joins differ from the inner join.
 
 ![db-joins](_db-joins.webp)
 
@@ -101,7 +110,7 @@ RIGHT JOIN dbo.table2 ON table1.id = table2.table1_id;
 
 #### FULL OUTER JOIN
 
-This join returns rows when there is a match in one of the tables. It combines the result of both LEFT and RIGHT joins.
+This join returns every matching pair plus unmatched rows from either table. Columns from the missing side are `NULL`; matching pairs are not duplicated.
 
 ```SQL
 SELECT table1.id, table1.name, table2.hobby
@@ -119,66 +128,78 @@ FROM dbo.table1
 CROSS JOIN dbo.table2;
 ```
 
+For this sample, the joins return 4 rows for INNER, 5 for LEFT, 5 for RIGHT, 6 for FULL OUTER and 20 for CROSS. Charlie appears twice in matching joins because he has two hobbies. Use `ORDER BY` when a particular result order is needed.
+
 ### CASE
 
-This example translates```[table1].[statusID]``` into a given text value.
+This example translates `table1.statusID` into a text label:
 
 ```SQL
-SELECT [Table] =
-CASE [Table].[statusID]
+SELECT
+CASE t.statusID
     WHEN 0 THEN 'Created'
     WHEN 200 THEN 'Running'
     WHEN 300 THEN 'HALTED'
     WHEN 400 THEN 'Canceled'
     WHEN 500 THEN 'Finished'
     ELSE '-undefined-'
-END
-FROM [dbo].[table1]
+END AS StatusText
+FROM dbo.table1 AS t;
 ```
 
 ### COALESCE
 
 ```SQL
-COALESCE((SELECT [...] option1), (SELECT [...] option2), (SELECT [...] option3))
+SELECT COALESCE(NULL, NULL, 'fallback') AS FirstNonNullValue;
 ```
+
+`COALESCE` returns the first non-`NULL` expression, or `NULL` if every argument is `NULL`. Empty strings are not `NULL`; argument types must be compatible.
 
 ### UPSERT
 
-UPSERT is an operation that inserts new records into the database and updates existing ones. This operation is particularly useful for maintaining data integrity and ensuring efficient data manipulation.
+UPSERT inserts a row when its key is absent and updates a conflicting row when the key already exists. The key normally has a primary-key or unique constraint. Syntax and concurrency behavior depend on the database.
 
-- Check for Existence: The operation first checks if a record with a specified key (usually a primary key or a unique key) already exists in the table.
+- Conflict Detection: The database determines whether the proposed row conflicts with an existing key.
 - Update or Insert:
   - If the record exists: The operation updates the existing record. Typically, this involves modifying one or more fields with new values.
   - If the record does not exist: The operation inserts a new record into the table with the given values.
 
 The specific behavior and implementation of an UPSERT operation can vary between different SQL database systems, but the core concept remains the same. Here are some databases and when they introduced UPSERT, if at all:
 
-- PostgreSQL: Uses the ON CONFLICT clause as part of an INSERT statement. The UPSERT functionality was introduced in PostgreSQL 9.5, which was released in January 2016. It uses the ON CONFLICT clause.
-- MySQL: Offers the INSERT ON DUPLICATE KEY UPDATE statement. MySQL has had a form of UPSERT since version 4.1 through the INSERT ON DUPLICATE KEY UPDATE syntax.
+- PostgreSQL: `INSERT ... ON CONFLICT`, introduced in PostgreSQL 9.5 (January 2016).
+- MySQL: `INSERT ... ON DUPLICATE KEY UPDATE`.
 - SQLite: SQLite supports UPSERT as of version 3.24.0, released in June 2018.
-- SQL Server: Microsoft SQL Server doesn't have a specific UPSERT command but uses the MERGE statement to achieve similar functionality. The MERGE statement was introduced in SQL Server 2008.
+- SQL Server: `MERGE` was introduced in SQL Server 2008. A transactional UPDATE/INSERT pattern is another option; neither is equivalent to an unprotected application-side existence check.
 - Oracle: Oracle Database uses the MERGE statement, like SQL Server, to perform UPSERT operations.
 
-## Random stuff
+## XML, Identity Columns and System Functions
 
 ### Receive XML as query result
 
 ```SQL
-FOR XML AUTO, TYPE, XMLSCHEMA, ELEMENTS XSINIL
+SELECT id, name
+FROM dbo.table1
+FOR XML AUTO, TYPE, XMLSCHEMA, ELEMENTS XSINIL;
 ```
 
-### Enter Ids manually (bad!)
+`FOR XML` is appended to a `SELECT`. `TYPE` returns an XML value, and `ELEMENTS XSINIL` represents `NULL` columns as elements marked `xsi:nil`.
+
+### Insert Explicit Identity Values
+
+For imports or migrations, `IDENTITY_INSERT` allows explicit values in an identity column. Only one table per session can have this setting enabled:
 
 ```SQL
-SET IDENTITY_INSERT [dbo].[Table] ON
-\-- DO STUFF
-SET IDENTITY_INSERT [dbo].[Table] OFF
+SET IDENTITY_INSERT dbo.Example ON;
+INSERT INTO dbo.Example (id, name) VALUES (42, 'Imported row');
+SET IDENTITY_INSERT dbo.Example OFF;
 ```
 
 ### Builtin functions
 
 ```SQL
-SELECT HOST_NAME() -- GET Local System Name
-SELECT GETUTCDATE() -- GET Local Time (UTC - Zone)
-SELECT SUSER_NAME() -- GET SuperUser Name of DB
+SELECT HOST_NAME() AS ClientHostName;
+SELECT GETUTCDATE() AS CurrentUtcTime;
+SELECT SUSER_SNAME() AS CurrentLoginName;
 ```
+
+`HOST_NAME()` is supplied by the client, not the SQL Server machine's hostname. `GETUTCDATE()` returns the server's current UTC time without a timezone offset. `SUSER_SNAME()` returns the current login name, not a "superuser"; `USER_NAME()` returns the current database user.

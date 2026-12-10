@@ -1,7 +1,7 @@
 ---
 date: 2024-09-12
-modified: 2024-09-12
-description: Exploring SQL can be an adventure in its own right, especially when you mix learning with the element of play. I've come across a variety of websites that ...
+modified: 2026-12-10
+description: Database scripting notes, SQL exercises, puzzle games and creative SQL projects.
 tags:
 - Tech
 - Scripting
@@ -11,19 +11,37 @@ tags:
 
 ![files](_files.webp)
 
-## Learning SQL through Gamification
+## Database Notes
 
-Exploring SQL can be an adventure in its own right, especially when you mix learning with the element of play. I've come across a variety of websites that offer a unique twist on learning SQL through gamification. Imagine diving into stories where you're solving mysteries, unraveling puzzles, and unlocking secrets—all while picking up SQL skills. This method has completely changed the game for me, making learning feel more like a leisurely hobby than work. It’s about turning the learning curve into an exciting journey of discovery. I hope this sparks your curiosity and inspires you to dive into the exciting challenges listed below. Enjoy your journey into SQL and have fun along the way!
+- [SQL Server](SQL.md): account administration, joins and query examples.
+- [SQLite](SQLite.md): export query results to Excel.
+- [PostgreSQL](postgresql.md): query features, extensions and offline installation.
+- [NocoDB](nocodb.md): insert records through the REST API.
 
-- [LeetCode Curated SQL 70](https://leetcode.com/problem-list/leetcode-curated-sql-70/?ref=blog.0xfab1.net) is a compilation of 70 practice problems focused on SQL, a language used for querying databases.
-- [Noah’s Rug](https://hanukkah.bluebird.sh/?ref=blog.0xfab1.net) is a set of short data challenges, first released in 2022 as Hanukkah of Data. The same fictional dataset is used for all puzzles. Explore this dataset with the tools of your choice to figure out the answers, light the Hanukkah candles, and find Noah’s missing rug.
-- [PostgreSQL Exercises](https://pgexercises.com/?ref=blog.0xfab1.net) is designed to offer practical, hands-on experience for learning PostgreSQL through a series of questions and explanations based on a single, simple dataset.
-- [The SQL Murder Mystery](https://mystery.knightlab.com/?ref=blog.0xfab1.net) is an interactive game designed to teach SQL concepts and commands through solving a crime. It's targeted at both beginners looking for a unique way to practice SQL and experienced users interested in a fun challenge. Participants are tasked with solving a murder that took place in SQL City by querying a database to uncover clues.
-- [Datastar](https://gitlab.com/leifhka/datastar?ref=blog.0xfab1.net) is an educational text-based space sim written and played in SQL!
-- [SQL Police Department (SQLPD)](https://sqlpd.com/?ref=blog.0xfab1.net) is an interactive learning platform where users can improve their SQL skills by solving fictional crimes. The website offers a unique approach to practicing SQL through engaging, problem-solving exercises. It's designed for users at various levels of expertise in SQL, making it an educational tool that combines learning with an element of fun.
-- [Lost at SQL](https://lost-at-sql.therobinlord.com/?ref=blog.0xfab1.net) is an interactive SQL learning game designed by Robin Lord to help players pick up basic SQL skills through engaging game play. It encourages players to use SQL queries to obtain information, emphasizing the practical applications of SQL in processing large datasets, standardization across industries, and the importance of SQL for data analysis and machine learning preparation. The game aims to make learning SQL an investigative and immersive experience, differentiating from simply using automated tools for query writing.
-- In [SQL Island](https://sql-island.informatik.uni-kl.de/?ref=blog.0xfab1.net) you survived a plane crash and are stuck on SQL Island for the time being. By making progress in the game, you will find a way to escape from this island.
+## Learning SQL through Games and Exercises
 
-You can also try interactive tutorials like <https://sqlbolt.com/> solve challenges at Hackerrank <https://www.hackerrank.com/domains/sql> (and even get certified) or solve generic problems from code golf <https://code.golf/> using SQL (filter for SQL).
+I like learning SQL by solving puzzles. These resources range from query exercises to games built around a fictional dataset:
 
-Finally get inspired by pros like Alex Bolenok aka quassnoi who does crazy things in SQL like[ GPT in 500 lines of SQL](https://explainextended.com/2023/12/31/happy-new-year-15/?ref=blog.0xfab1.net), [solving the Rubik’s Cube in SQL](https://explainextended.com/2022/12/31/happy-new-year-14/?ref=blog.0xfab1.net), [quantum computer emulator in SQL](https://explainextended.com/2021/12/31/happy-new-year-13/?ref=blog.0xfab1.net), [3D picture of the coronavirus in SQL](https://explainextended.com/2020/12/31/happy-new-year-12/?ref=blog.0xfab1.net), [GIF decoder in SQL](https://explainextended.com/2018/12/31/happy-new-year-10/?ref=blog.0xfab1.net), [Settlers of Catan in SQL](https://explainextended.com/2017/12/31/happy-new-year-9/?ref=blog.0xfab1.net), [Conway’s Game of Life in SQL](https://explainextended.com/2015/12/31/happy-new-year-7/?ref=blog.0xfab1.net) and [drawing fractals in SQL](https://explainextended.com/2013/12/31/happy-new-year-5/?ref=blog.0xfab1.net).
+- [LeetCode Curated SQL 70](https://leetcode.com/problem-list/leetcode-curated-sql-70/): the original collection of SQL practice problems.
+- [Noah’s Rug / Hanukkah of Data](https://hanukkah.bluebird.sh/): data puzzles first released in 2022, using the same fictional dataset. Use SQL or another tool to find Noah's missing rug.
+- [PostgreSQL Exercises](https://pgexercises.com/): questions and explanations based on a small dataset.
+- [The SQL Murder Mystery](https://mystery.knightlab.com/): solve a crime by querying a SQLite database.
+- [Datastar](https://gitlab.com/leifhka/datastar): a text-based space simulation played through SQL.
+- [SQL Police Department (SQLPD)](https://sqlpd.com/): SQL exercises framed as fictional investigations.
+- [Lost at SQL](https://lost-at-sql.therobinlord.com/): Robin Lord's SQL learning game.
+- [SQL Island](https://sql-island.informatik.uni-kl.de/): query your way off an island after a plane crash.
+
+For more conventional exercises, try [SQLBolt](https://sqlbolt.com/), [HackerRank SQL](https://www.hackerrank.com/domains/sql) or [Code Golf](https://code.golf/) (filter for SQL). The database dialect varies by site.
+
+## Creative SQL Projects
+
+Alex Bolenok, also known as quassnoi, has written some wonderfully unusual SQL projects:
+
+- [GPT in 500 lines of SQL](https://explainextended.com/2023/12/31/happy-new-year-15/)
+- [Solving the Rubik’s Cube](https://explainextended.com/2022/12/31/happy-new-year-14/)
+- [Quantum computer emulator](https://explainextended.com/2021/12/31/happy-new-year-13/)
+- [3D picture of the coronavirus](https://explainextended.com/2020/12/31/happy-new-year-12/)
+- [GIF decoder](https://explainextended.com/2018/12/31/happy-new-year-10/)
+- [Settlers of Catan](https://explainextended.com/2017/12/31/happy-new-year-9/)
+- [Conway’s Game of Life](https://explainextended.com/2015/12/31/happy-new-year-7/)
+- [Drawing fractals](https://explainextended.com/2013/12/31/happy-new-year-5/)
