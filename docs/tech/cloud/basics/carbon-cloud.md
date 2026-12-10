@@ -1,7 +1,7 @@
 ---
 date: 2025-02-13
 modified: 2025-02-13
-description: 'Create an App registration, add a new client secret and save the following information:'
+description: Run an Azure-backed Cloud Carbon Footprint dashboard on Ubuntu with Node, nginx, HTTPS, and systemd.
 tags:
 - Tech
 - Cloud
@@ -9,159 +9,222 @@ tags:
 
 # Cloud Carbon Footprint
 
+[Cloud Carbon Footprint (CCF)](https://www.cloudcarbonfootprint.org/) estimates energy use and carbon emissions from cloud usage and billing data. Its estimates are not the same as a cloud provider's own carbon report.
+
+This setup uses an Ubuntu VM, the Azure data source, and CCF's client/API development commands. The current `latest` tag requires **Node 24 or newer** and includes **Yarn 4.12.0**.
+
 ## Prepare Azure
 
-Create an App registration, add a new client secret and save the following information:
+Create an app registration, add a client secret, and record:
 
-- Application (client) ID => AZURE_CLIENT_ID
-- Directory (tenant) ID => AZURE_TENANT_ID
-- client secret value (not Secret ID) => AZURE_CLIENT_SECRET
+- Application (client) ID: `AZURE_CLIENT_ID`
+- Directory (tenant) ID: `AZURE_TENANT_ID`
+- Client secret **value**, not its Secret ID: `AZURE_CLIENT_SECRET`
 
-Give this app registration rights in the subscriptions you want to track and add the following roles:
+Assign **Reader** to the application's service principal in each subscription to track. Billing-data access also depends on the subscription's billing agreement and billing-scope permissions; check those if usage-detail requests are denied. **Billing Reader** may be relevant at the billing scope, but **Carbon Optimization Reader** is not required by CCF's Consumption API workflow.
 
-- Reader
-- Billing Reader
-- Carbon Optimization Reader
+See the [CCF Azure setup](https://www.cloudcarbonfootprint.org/docs/azure/) for provider requirements.
 
-Install a VM in Azure and SSH to the machine e.g. using a private key:
+Create an Ubuntu VM and connect using a private key. From a Unix shell, replace `198.51.100.10` with the VM's IP address. The tunnel exposes the VM's dashboard at `http://localhost:3000` on your computer:
 
 ``` sh
 chmod 400 ~/.ssh/ccfkey.pem
-ssh -i ~/.ssh/ccfkey.pem carbonuser@1.1.1.1
+ssh -i ~/.ssh/ccfkey.pem -L 3000:127.0.0.1:3000 carbonuser@198.51.100.10
 ```
 
-## Install dependencies
+## Install Dependencies
+
+Run these commands on the VM. Install nvm before calling it, then select Node 24:
 
 ``` sh
-sudo apt install iptables-persistent nodejs
-nvm install --lts
-curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.1/install.sh | bash
-export NVM_DIR="$([ -z "${XDG_CONFIG_HOME-}" ] && printf %s "${HOME}/.nvm" || printf %s "${XDG_CONFIG_HOME}/nvm")" 
-[ -s "$NVM_DIR/nvm.sh" ] && \. "$NVM_DIR/nvm.sh"
-nvm install --lts
+sudo apt update
+sudo apt install git curl ca-certificates
+export NVM_DIR="$HOME/.nvm"
+mkdir -p "$NVM_DIR"
+curl -fsSL https://raw.githubusercontent.com/nvm-sh/nvm/v0.41.0/install.sh | bash
+. "$NVM_DIR/nvm.sh"
+nvm install 24
+nvm use 24
 corepack enable yarn
 ```
 
-Check installed versions
-
-``` sh
-nvm --version
-yarn --version
-node --version
-npm --version
-```
+Node 24 includes Corepack. Run Yarn from the repository below so it uses the project's configured release.
 
 ## Install CCF
 
 ### Download
 
-Download and unzip the latest release
+Clone the `latest` tag into the directory used by the remaining commands:
 
 ``` sh
-wget https://github.com/cloud-carbon-footprint/cloud-carbon-footprint/archive/refs/tags/latest.tar.gz
-tar -xzvf latest.tar.gz
-cd cloud-carbon-footprint-latest
+git clone --depth 1 --branch latest https://github.com/cloud-carbon-footprint/cloud-carbon-footprint.git ~/cloud-carbon-footprint-latest
+cd ~/cloud-carbon-footprint-latest
+node --version
+yarn --version
 ```
 
-### Config .env
+### Configure Azure
 
-Go to cloud-carbon-footprint folder and update the .env file
+Create the API's environment file as the VM user:
 
 ``` sh
-sudo nano ~/cloud-carbon-footprint-latest/packages/api/.env
+nano ~/cloud-carbon-footprint-latest/packages/api/.env
 ```
 
-with the following content (e.g. for azure)
+Use this Azure configuration, replacing the credential placeholders:
 
-``` txt
-# Azure
+``` dotenv
 AZURE_USE_BILLING_DATA=true
 AZURE_INCLUDE_ESTIMATES=true
-AZURE_CLIENT_ID=<add here>
-AZURE_CLIENT_SECRET=<add here>
-AZURE_TENANT_ID=<add here>
+AZURE_CLIENT_ID=your-client-id
+AZURE_CLIENT_SECRET=your-client-secret-value
+AZURE_TENANT_ID=your-tenant-id
 AZURE_AUTH_MODE=default
 AZURE_CONSUMPTION_CHUNKS_DAYS=0
 AZURE_SUBSCRIPTION_CHUNKS=0
 ```
 
-do the same for:
+All accessible subscriptions are fetched by default. To select particular subscriptions, add `AZURE_SUBSCRIPTIONS=["subscription-id-1","subscription-id-2"]`.
 
-``` sh
-sudo nano ~/cloud-carbon-footprint-latest/packages/cli/.env
+The minimal configuration uses the default local-file cache, so MongoDB is not needed. The API's `.env.template` documents additional settings; copying it unchanged would also enable its example MongoDB configuration. The CLI has a separate `packages/cli/.env`, needed only when running the CLI.
+
+### Configure the Client
+
+Edit `packages/client/src/Config.ts` and replace the `CURRENT_PROVIDERS` array with Azure only, leaving the other configuration fields unchanged:
+
+``` typescript
+CURRENT_PROVIDERS: [{ key: 'azure', name: 'Azure' }],
 ```
 
-Use the `.env.template` as orientation for required variables.
+Create `packages/client/.env` with UI settings:
 
-### Install and run
+``` dotenv
+HOST=127.0.0.1
+REACT_APP_BASE_URL=/api
+```
 
-Install and run cloud carbon footprint
+Azure credentials stay in the API configuration; this client file contains no credentials.
+
+### Install and Run
+
+Install dependencies:
 
 ``` sh
 cd ~/cloud-carbon-footprint-latest
 yarn install
 ```
 
-You need to terminals.
-
-Run this in the first terminal:
+Use two terminals on the VM. In the first:
 
 ``` sh
 cd ~/cloud-carbon-footprint-latest
-npm run start-api
+yarn start-api
 ```
 
-and this in the second terminal:
+In the second, load nvm if this is a fresh shell:
 
 ``` sh
+. "$HOME/.nvm/nvm.sh"
+nvm use 24
 cd ~/cloud-carbon-footprint-latest
-yarn start
+yarn start-client
 ```
 
-The application should now run and be available on Port 3000. Open the URL (e.g. localhost:3000 or your-ip:3000) and check both terminals to see if there are any errors. The first run should take a while and required some refreshes on the web interface for me to start triggering the API to call and deliver data.
+Alternatively, `yarn start` runs both processes in one terminal. Do not combine it with a separate `start-api`, because that starts the API twice.
 
-## Optimize
+The client listens on **3000** and proxies `/api` to the API on **4000**. Open `http://localhost:3000` through the SSH tunnel and inspect the terminals for startup or Azure API errors. The first estimate request can take time while usage data is fetched.
 
-### Redirect to Port 80
-
-Redirect port 3000 to standard http port 80.
-
-``` sh
-sudo iptables -t nat -A PREROUTING -p tcp --dport 80 -j REDIRECT --to-port 3000
-sudo netfilter-persistent save
-```
+## Access and Startup
 
 ### Configure nginx
 
-TODO
+Use nginx rather than a port-80 NAT redirect, so the UI and API share one origin. Stop the development client with `Ctrl+C` in its terminal, then build and copy the static dashboard. Keep the API running:
+
+``` sh
+cd ~/cloud-carbon-footprint-latest
+sudo apt install nginx
+yarn workspace @cloud-carbon-footprint/client build:app &&
+  sudo install -d /var/www/cloud-carbon-footprint &&
+  sudo cp -r packages/client/build/. /var/www/cloud-carbon-footprint/
+sudo nano /etc/nginx/sites-available/cloud-carbon-footprint
+```
+
+Replace `ccf.example.com` with a hostname that resolves to the VM:
+
+``` nginx
+server {
+  listen 80;
+  server_name ccf.example.com;
+  root /var/www/cloud-carbon-footprint;
+  index index.html;
+
+  location /api/ {
+    proxy_pass http://127.0.0.1:4000;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Forwarded-Proto $scheme;
+  }
+
+  location / {
+    try_files $uri $uri/ /index.html;
+  }
+}
+```
+
+The API `proxy_pass` deliberately has no trailing slash: `/api/...` must reach the API with that prefix intact. nginx serves the built client directly, so port 3000 and the client development server are no longer needed.
+
+``` sh
+sudo ln -s /etc/nginx/sites-available/cloud-carbon-footprint /etc/nginx/sites-enabled/cloud-carbon-footprint
+sudo nginx -t && sudo systemctl reload nginx
+```
 
 ### Enable HTTPS
 
-TODO
+The hostname must resolve to the VM, and inbound TCP 80/443 must reach nginx through the VM's network security group and any host firewall.
 
 ``` sh
 sudo apt install certbot python3-certbot-nginx
-sudo certbot --nginx
+sudo certbot --nginx -d ccf.example.com
 sudo certbot renew --dry-run
 ```
 
 ### Autostart
 
-TODO
-
-To automatically start cloud-carbon-footprint do the following:
+Stop the manually started API before starting the service. This unit runs the API with the same development command used above; nginx serves the built client:
 
 ``` sh
 sudo nano /etc/systemd/system/cloud-carbon-footprint-api.service
 ```
 
-And add this content
+Use the following content, adjusting `carbonuser` and the home directory to match the VM user:
+
+``` ini
+[Unit]
+Description=Cloud Carbon Footprint API
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=carbonuser
+WorkingDirectory=/home/carbonuser/cloud-carbon-footprint-latest
+Environment=NVM_DIR=/home/carbonuser/.nvm
+Environment=NODE_ENV=development
+ExecStart=/bin/bash -c '. "$NVM_DIR/nvm.sh" && nvm use 24 && exec yarn start-api'
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+```
+
+Enable it and inspect its logs:
 
 ``` sh
-#!/bin/bash
-# Load nvm so that the proper Node version is available
-export NVM_DIR="/home/youruser/.nvm"
-[ -s "$NVM_DIR/nvm.sh" ] && . "$NVM_DIR/nvm.sh"
-cd cloud-carbon-footprint-latest
-npm run start-api
+sudo systemctl daemon-reload
+sudo systemctl enable --now cloud-carbon-footprint-api.service
+sudo systemctl status cloud-carbon-footprint-api.service
+sudo journalctl -u cloud-carbon-footprint-api.service -n 50 --no-pager
 ```
+
+References: [CCF getting started](https://www.cloudcarbonfootprint.org/docs/getting-started/), [configuration glossary](https://www.cloudcarbonfootprint.org/docs/configurations-glossary/), and [current source](https://github.com/cloud-carbon-footprint/cloud-carbon-footprint/tree/latest).

@@ -1,48 +1,65 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: Replace the tags "key1" with "key2" for all the resource
+description: Replace complete tag sets or merge selected tags on matching Azure resources.
+tags:
+- Tech
+- Cloud
 ---
 
 # Tags
 
-Replace the tags "key1" with "key2" for all the resource
+## Select resources
+
+Sign in and select a subscription as described in [Azure PowerShell](../scripts/az-powershell.md). These examples select storage accounts, a resource type that supports tags, in one resource group:
 
 ```ps1
-$replacedTags= @{"key1"="value1"; "key2"="value2"}
-$resourcelist= Get-AzResource
-foreach($item in $resourcelist){
-    Update-Aztag -ResourceId $item.ResourceId -Tag $replacedTags -Operation Replace
+$resourceList = Get-AzResource -ResourceGroupName "exampleRG" -ResourceType "Microsoft.Storage/storageAccounts" -ErrorAction Stop
+```
+
+Change the group/type to select the resources you intend to update. Not every Azure resource type supports tags. The following operations are alternatives, not a sequence to run together.
+
+## Replace the entire tag set
+
+Set exactly `key1=value1` and `key2=value2`, removing any other existing tags. `Replace` replaces the whole tag set; it does not rename `key1` to `key2`.
+
+```ps1
+$replacedTags = @{"key1"="value1"; "key2"="value2"}
+foreach ($item in $resourceList) {
+    Update-AzTag -ResourceId $item.ResourceId -Tag $replacedTags -Operation Replace -ErrorAction Stop
 }
 ```
 
-Replace a specific tag "key3" with new "value3"
+## Update one tag on matching resources
+
+For resources whose **key1 tag has value1**, add or update `key3=value3` while preserving unrelated tags. Checking keys and values separately can accidentally match a value belonging to a different key.
 
 ```ps1
-$replacedTags= @{"key3"="value3"}
-$resourcelist= Get-AzResource
-
-foreach($item in $resourcelist){
-    
-    $existtags=(Get-AzTag -ResourceId $item.ResourceId)
-    if(($existtags.Properties.TagsProperty.Values -contains 'value1') -and ( $existtags.Properties.TagsProperty.Keys -contains 'key1'))
-    {
-        Update-Aztag -ResourceId $item.ResourceId -Tag $replacedTags -Operation Replace
+$updatedTags = @{"key3"="value3"}
+foreach ($item in $resourceList) {
+    $tags = $item.Tags
+    if ($null -ne $tags -and $tags.ContainsKey("key1") -and $tags["key1"] -eq "value1") {
+        Update-AzTag -ResourceId $item.ResourceId -Tag $updatedTags -Operation Merge -ErrorAction Stop
     }
 }
 ```
 
-Merge specific tags "key2" and "key3"
+## Merge multiple tags
+
+On the same matching resources, add or update `key2` and `key3` without deleting other tags:
 
 ```ps1
-$mergedTags=@{"key2"="value2"; "key3"="value3"}
-$resourcelist= Get-AzResource
-foreach($item in $resourcelist){
-    
-    $existtags=(Get-AzTag -ResourceId $item.ResourceId)
-    if(($existtags.Properties.TagsProperty.Values -contains 'key1') -and ( $existtags.Properties.TagsProperty.Keys -contains 'value1'))
-    {
-        Update-AzTag -ResourceId $item.ResourceId -Tag $mergedTags -Operation Merge
+$mergedTags = @{"key2"="value2"; "key3"="value3"}
+foreach ($item in $resourceList) {
+    $tags = $item.Tags
+    if ($null -ne $tags -and $tags.ContainsKey("key1") -and $tags["key1"] -eq "value1") {
+        Update-AzTag -ResourceId $item.ResourceId -Tag $mergedTags -Operation Merge -ErrorAction Stop
     }
 }
 ```
+
+`Merge` overwrites the values of supplied keys but leaves other keys intact. `Delete` selectively removes supplied tag names or name/value pairs.
+
+Resource group and subscription tags are not inherited automatically; use an [inheritance policy](../design/policies.md) for that behavior.
+
+Reference: <https://learn.microsoft.com/en-us/powershell/module/az.resources/update-aztag>

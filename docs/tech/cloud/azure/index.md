@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: 'DevOps:'
+description: Azure administration portals, architecture resources, learning links, news, and a technical glossary.
 tags:
 - Tech
 - Cloud
@@ -15,42 +15,49 @@ tags:
 
 ## Accounts
 
-DevOps:
+Visual Studio subscriptions and demos:
 
-- Add Alias für DevOps here: <https://my.visualstudio.com/Subscriptions>
+- Visual Studio subscription benefits and alternate accounts for Azure DevOps: <https://my.visualstudio.com/Subscriptions>. [Alternate accounts](https://learn.microsoft.com/en-us/visualstudio/subscriptions/use-connected-identities) are not email aliases.
 - Demos/Solutions: <https://cdx.transform.microsoft.com/>
 - Your Test-Tenant: <https://cdx.transform.microsoft.com/my-tenants>
-- MSDN: <https://my.visualstudio.com>
+- Visual Studio subscriber portal (formerly MSDN subscriptions): <https://my.visualstudio.com>
 
-- Microsoft Azure Portal <https://portal.azure.com>
-- Exchange Online <https://outlook.office.com> or <https://outlook.office365.com>
-- M365 Online <https://portal.office.com>
+### Administration and Apps
 
-- M365 Device Management Portal <https://devicemanagement.microsoft.com>
-- Preview Azure Portal <https://preview.portal.azure.com>
-- Security Only Azure Portal <https://security.microsoft.com>
-- Compliance Only Azure Portal <https://compliance.microsoft.com>
-- Microsoft Teams Portal <https://teams.microsoft.com>
-- Azure Active Directory: <https://aad.portal.azure.com>
+| Portal | Purpose | URL |
+| --- | --- | --- |
+| Azure portal | Azure resources and subscriptions | <https://portal.azure.com> |
+| Azure portal preview | Preview portal experience | <https://preview.portal.azure.com> |
+| Microsoft Entra admin center | Identity and directory administration; formerly Azure AD | <https://entra.microsoft.com> |
+| Microsoft 365 admin center | Tenant, product, and license administration | <https://admin.microsoft.com> |
+| Intune admin center | Device and application management | <https://intune.microsoft.com> |
+| Microsoft Defender portal | Security operations; not an Azure-only portal | <https://security.microsoft.com> |
+| Microsoft Purview portal | Data governance, risk, and compliance | <https://purview.microsoft.com> |
+| Teams admin center | Teams administration | <https://admin.teams.microsoft.com> |
+| Exchange admin center | Exchange Online administration | <https://admin.exchange.microsoft.com> |
+| Outlook on the web | User mail and calendar | <https://outlook.office.com> |
+| Microsoft 365 apps | User application entry point | <https://www.microsoft365.com> |
 
 ## Architecture
 
 - Getting started overview: <https://github.com/ricmmartins/AzureGovernance>
 - Azure governance docs: <https://github.com/microsoft/azuredevopsgenerator/tree/master/azuregovernance/docs>
-- curated guidance from Microsoft Assessments: <https://docs.microsoft.com/en-us/assessments/?mode=pre-assessment>
+- Curated guidance from Microsoft Assessments: <https://learn.microsoft.com/en-us/assessments/?mode=pre-assessment>
 - Azure Migration: <https://azure.microsoft.com/en-us/migration/>
-- Azure security best practices and patterns: <https://docs.microsoft.com/en-us/azure/security/fundamentals/best-practices-and-patterns>
-- Azure Architecture templates: <https://docs.microsoft.com/en-us/azure/architecture/browse/>
-- Templates and scripts for deploying Azure Reference Architectures: <https://github.com/mspnp/reference-architectures>
-- Cloud Design Patterns: <https://docs.microsoft.com/en-us/azure/architecture/patterns/>
-- Azure Architecture Center: <https://github.com/mspnp/architecture-center>
-- Microsoft Cloud Adoption Framework for Azure: <https://docs.microsoft.com/en-us/azure/cloud-adoption-framework/>
-- Cloud Adoption Framework Tools and Templates: <https://docs.microsoft.com/en-us/azure/cloud-adoption-framework/reference/tools-templates>
+- Azure security best practices and patterns: <https://learn.microsoft.com/en-us/azure/security/fundamentals/best-practices-and-patterns>
+- Azure architecture examples: <https://learn.microsoft.com/en-us/azure/architecture/browse/>
+- Templates and scripts for deploying Azure resources: <https://github.com/Azure/azure-quickstart-templates>
+- Cloud Design Patterns: <https://learn.microsoft.com/en-us/azure/architecture/patterns/>
+- Azure Architecture Center: <https://learn.microsoft.com/en-us/azure/architecture/>
+- Microsoft Cloud Adoption Framework for Azure: <https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/>
+- Cloud Adoption Framework tools and templates: <https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/reference/tools-templates>
 - Enterprise-Scale Reference Implementation: <https://github.com/Azure/Enterprise-Scale>
 - Policy Templates: <https://github.com/Azure/Community-Policy>
 - Migration Assistant: <https://azure.microsoft.com/en-us/services/app-service/migration-assistant/>
 
-### Implement these tools within Azure
+Related notes: [CAF and WAF](design/caf-waf.md), [landing zones](design/landing-zone.md), [regions](design/azure-regions.md), [networking](design/network.md), [policies](design/policies.md), and [licensing](design/licensing.md).
+
+### Architecture and Optimization Tools
 
 - Host own ARM Visualizer: <https://github.com/shenglol/arm-visualizer>
 
@@ -74,19 +81,18 @@ Augmenting Azure Advisor Cost Recommendations for Automated Continuous Optimizat
 
 ### Azure Code Templates
 
-- Azure PowerShell cmdlets: <https://github.com/Azure/azure-powershell/tree/master>
-- PowerShell scripts: <https://github.com/Azure/azure-powershell>
+- Azure PowerShell cmdlets and source: <https://github.com/Azure/azure-powershell>
 - ARM-Template Resources (1): <https://github.com/Azure/azure-quickstart-templates>
 - ARM-Template Resources (2): <https://azure.microsoft.com/en-us/resources/templates/>
-- Runbooks: <https://docs.microsoft.com/de-de/azure/automation/manage-runbooks>
+- Runbooks: <https://learn.microsoft.com/en-us/azure/automation/manage-runbooks>
 
 ## Learning Azure
 
 ### Microsoft Learning Material
 
-- Microsoft Learning: <https://docs.microsoft.com/en-us/learn/azure/>
+- Microsoft Learn for Azure: <https://learn.microsoft.com/en-us/training/azure/>
 - Azure Online Training <https://www.microsoft.com/de-de/learning/azure-skills-training.aspx>
-- Certification Overview: <https://docs.microsoft.com/de-de/learn/certifications/browse/>
+- Certification overview: <https://learn.microsoft.com/en-us/credentials/browse/>
 - Azure Online Events: <https://events.microsoft.com/?timeperiod=all&isSharedInLocalViewMode=false&category=Online&product=Cloud%20Platform&product=Developer%20Tools&product=Microsoft%20Azure&language=English>
 - Microsoft OpenHack: <https://openhack.microsoft.com>
 - Getting started with Azure DevOps: <https://azuredevopslabs.com/>
@@ -103,13 +109,13 @@ Augmenting Azure Advisor Cost Recommendations for Automated Continuous Optimizat
 - Whizlabs: <https://www.whizlabs.com/>
 - Mindhub: <https://www.mindhub.com/>
 - Udemy Azure Courses: <https://www.udemy.com/topic/microsoft-azure/>
-- Cloud Security based training: <http://flaws.cloud/> and <http://flaws2.cloud/>
+- AWS-focused cloud security labs: <http://flaws.cloud/> and <http://flaws2.cloud/>
 - CS349D: Cloud Computing Technology: <https://web.stanford.edu/class/cs349d/>
 
 ### Azure Forums
 
 - Azure Knowledge Center: <https://azure.microsoft.com/de-de/resources/knowledge-center/>
-- MSDN Forum: <https://social.msdn.microsoft.com/Forums/en-US/home>
+- Microsoft Q&A (successor to the MSDN forums): <https://learn.microsoft.com/en-us/answers/>
 - Server Fault: <https://serverfault.com/questions/tagged/azure>
 - Stack Overflow: <https://stackoverflow.com/questions/tagged/azure>
 
@@ -135,7 +141,7 @@ Overview of links to regularly check to stay up-to-date on Azure.
 - Azure Blog Brent Stineman: [Website](https://brentdacodemonkey.wordpress.com/) + [RSS Feed](https://brentdacodemonkey.wordpress.com/feed/)
 - Azure Blog "we do azure": [Website](https://wedoazure.ie/) + [RSS Feed](https://wedoazure.ie/feed)
 - Last week in Azure: [Website](https://azure.microsoft.com/en-us/blog/topics/last-week-in-azure/) + [RSS Feed](https://azurecomcdn.azureedge.net/en-us/blog/topics/last-week-in-azure/feed/)
-- Azure Friday: [Video Series](https://azure.microsoft.com/en-us/resources/videos/azure-friday)
+- Azure Friday: [Video series](https://learn.microsoft.com/en-us/shows/azure-friday/)
 - Cloud Expert: [News](http://azurecloud.expert/category/news/) + [RSS Feed](http://azurecloud.expert/feed/)
 - Microsoft Open Source: [Blog](https://cloudblogs.microsoft.com/opensource/) + [RSS Feed](https://cloudblogs.microsoft.com/opensource/feed)
 - Microsoft .NET Blog: [Blog](https://devblogs.microsoft.com/dotnet/) + [RSS Feed](https://devblogs.microsoft.com/dotnet/feed)
@@ -164,14 +170,14 @@ Overview of links to regularly check to stay up-to-date on Azure.
 
 | Term                    | Explanation                                                                                                                                                                                                                                                          |
 |-------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Azure IR                | The Integration Runtime (IR) is the compute infrastructure used by Azure Data Factory and Azure Synapse pipelines to provide data integration capabilities (Data Flow, Data movement, Activity dispatch, SSIS package execution) across different network environments |
-| Blobs                   | Binary large Object: Blobs are files for the cloud                                                                                                                                                                                                                    |
-| Azure Data Lake Storage |                                                                                                                                                                                                                                                                       |
-| Azure Cosmos DB         |                                                                                                                                                                                                                                                                       |
-| Connection String       | includes the authorization information required for your application to access data in an Azure Storage account at runtime using Shared Key authorization                                                                                                             |
-| OLAP                    | is a technology that organizes large business databases and supports complex analysis.                                                                                                                                                                                |
-| OLTP                    | online transaction processing is a database that a business uses to store all its transactions and records.                                                                                                                                                           |
-| SMB                     | The Server Message Block protocol is a network file sharing protocol that allows applications on a computer to read and write to files and to request services from server programs in a computer network                                                             |
-| integer surrogate keys  | Example auto increment numbers (no meaning/attachment)                                                                                                                                                                                                                |
-| Event Hub               | A big data streaming platform and event ingestion service                                                                                                                                                                                                             |
-| NSG                     | Network Security Group is a capability of Azure virtual networks that filters network traffic to and from Azure resources in an Azure virtual network.                                                                                                                |
+| Integration runtime (IR) | Compute infrastructure for data movement and activity dispatch in Data Factory and Synapse pipelines. Capabilities depend on the runtime type. |
+| Blob | Binary large object, stored as an object in Azure Blob Storage. |
+| Azure Data Lake Storage | Gen2 adds hierarchical namespace and directory/file semantics to Blob Storage for analytics workloads. |
+| Azure Cosmos DB | Managed distributed NoSQL database with partitioned data and configurable consistency. |
+| Connection string | Configuration containing service endpoints and, depending on the format, authentication details such as an account key or SAS token. |
+| OLAP | Online analytical processing: aggregations and analysis across large datasets. |
+| OLTP | Online transaction processing: frequent, short operational transactions such as inserts and updates. |
+| SMB | Server Message Block, a network file-sharing protocol. |
+| Integer surrogate key | An artificial identifier with no intrinsic business meaning, often generated by an identity column or sequence. |
+| Azure Event Hubs | An event-ingestion and streaming platform. |
+| NSG | Network security group: stateful network rules applied to subnets or network interfaces. |

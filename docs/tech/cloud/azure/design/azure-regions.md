@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2025-05-14
-description: Understanding Regions is not as easy as one might initally assume. Understanding regions is crucial for a good cloud design and architecture.
+description: Understand Azure regions, location metadata, geography groups, service tags, and historical IP-range snapshots.
 tags:
 - Tech
 - Cloud
@@ -9,23 +9,27 @@ tags:
 
 # Azure Regions
 
-Understanding Regions is not as easy as one might initally assume. Understanding regions is crucial for a good cloud design and architecture.
+Azure regions, geographic groupings, location names, and service tags describe different things. Distinguishing them matters when choosing deployment locations, residency boundaries, and network rules.
 
 Here is a nice [Infrastructure Map](https://infrastructuremap.microsoft.com). According to the [azure global-infrastructure](https://azure.microsoft.com/en-us/global-infrastructure) we have [geography](https://azure.microsoft.com/en-us/global-infrastructure/data-residency) in which there are [regions](https://azure.microsoft.com/en-us/global-infrastructure/services/) which is a set of data centers:
 
-- An Azure **geography** typically contains at least one or more regions, that preserves data residency and compliance boundaries.
+- An Azure **geography** contains one or more regions and represents a data-residency boundary.
 - An Azure **region** has a discrete pricing and service availability and is a set of data centers, deployed within a latency-defined perimeter and connected through a dedicated regional low-latency network.
 - Azure **data centers** are unique physical buildings located all over the globe that house a group of networked computer servers.
 
-Aside from this there are multiple names for a region and location, logical and physical locations, different interpretations of geography and IP-Ranges are categorized in Service Tags.
+**Availability zones** are isolated sets of datacenters within a region. Some regions are paired with another region, but many newer regions are nonpaired. A region pair does not automatically replicate or fail over every service.
+
+Use the [current region list](https://learn.microsoft.com/en-us/azure/reliability/regions-list) and [region overview](https://learn.microsoft.com/en-us/azure/reliability/regions-overview) for availability zones, pairings, and restrictions. The tables below retain historical example output, not a complete current inventory.
 
 ## Geography and Regions
 
-The following command shows us all available regions:
+The following command lists locations for the selected subscription in the active Azure cloud. Results can include physical regions and logical locations; a listed location does not guarantee availability of every service or SKU.
 
-```az account list-locations -o table```
+``` sh
+az account list-locations -o table
+```
 
-??? info "All Regions"
+??? info "Historical location output"
 
     | DisplayName              | Name                | RegionalDisplayName                   |
     | ------------------------ | ------------------- | ------------------------------------- |
@@ -104,11 +108,15 @@ The following command shows us all available regions:
     | UAE Central              | uaecentral          | (Middle East) UAE Central             |
     | Brazil Southeast         | brazilsoutheast     | (South America) Brazil Southeast      |
 
-We can filter all regions of a given geography e.g. Europe:
+Filter physical regions in the API's Europe geography group:
 
-```az account list-locations --query "[? contains(regionalDisplayName,'(Europe)')]" -o table```
+``` sh
+az account list-locations --query "[?metadata.regionType=='Physical' && metadata.geographyGroup=='Europe'].{Name:name,DisplayName:displayName,RegionalDisplayName:regionalDisplayName}" -o table
+```
 
-??? info "Regions in Europe"
+`geographyGroup` is a broad API grouping, not the same as a data-residency geography. For example, France can belong to the Europe group while its official geography is France.
+
+??? info "Historical Europe output"
 
     | Name               | DisplayName          | RegionalDisplayName           |
     | ------------------ | -------------------- | ----------------------------- |
@@ -126,11 +134,15 @@ We can filter all regions of a given geography e.g. Europe:
     | switzerlandwest    | Switzerland West     | (Europe) Switzerland West     |
     | ukwest             | UK West              | (Europe) UK West              |
 
-To get an overview of all locations we can run the following command:
+Project physical-region metadata, including the first reported paired region:
 
-```az account list-locations --query "[?metadata.regionType=='Physical'] .{Geography:metadata.geographyGroup, RegionName:name, PairedRegion:metadata.pairedRegion[0].name, Location:metadata.physicalLocation, lat:metadata.latitude, long:metadata.longitude}" -o table```
+``` sh
+az account list-locations --query "[?metadata.regionType=='Physical'].{Geography:metadata.geographyGroup,RegionName:name,PairedRegion:metadata.pairedRegion[0].name,Location:metadata.physicalLocation,Lat:metadata.latitude,Long:metadata.longitude}" -o table
+```
 
-??? info "All Locations"
+The coordinates and labels are API metadata, not exact datacenter addresses. Historical metadata can differ from current documented pairings: the self-pairs shown below for Australia Central/Central 2 are not the pairings in the current official region list.
+
+??? info "Historical physical-location metadata"
 
     | Geography     | RegionName         | PairedRegion       | Location        | Lat        | Long        |
     | ------------- | ------------------ | ------------------ | --------------- | ---------- | ----------- |
@@ -182,7 +194,7 @@ To get an overview of all locations we can run the following command:
     | Middle East   | uaecentral         | uaenorth           | Abu Dhabi       | 24.466667  | 54.366669   |
     | South America | brazilsoutheast    | brazilsouth        | Rio             | -22.90278  | -43.2075    |
 
-The list-locations result also has "logical" instead of physical entries which seems to include staging regions and/or location categories.
+Logical locations include broad location categories and some staging names. They are not additional ordinary physical deployment regions. EUAP and staging entries also do not imply general availability.
 
 Running this command we only get logical locations:
 
@@ -190,7 +202,7 @@ Running this command we only get logical locations:
 az account list-locations --query "[?metadata.regionType=='Logical']" -o table
 ```
 
-??? info "All logical locations"
+??? info "Historical logical-location output"
 
     | Name                | DisplayName              | RegionalDisplayName                   |
     | ------------------- | ------------------------ | ------------------------------------- |
@@ -222,9 +234,9 @@ az account list-locations --query "[?metadata.regionType=='Logical']" -o table
     | eastasiastage       | East Asia (Stage)        | (Asia Pacific) East Asia (Stage)      |
     | southeastasiastage  | Southeast Asia (Stage)   | (Asia Pacific) Southeast Asia (Stage) |
 
-According to [azure global-infrastructure](https://azure.microsoft.com/en-us/global-infrastructure/geographies/#overview)
+The public [Azure geographies page](https://azure.microsoft.com/en-us/global-infrastructure/geographies/#overview) uses a different classification from the API's broad `geographyGroup` values:
 
-??? info "Geographies Part 1"
+??? info "Historical website geography names"
 
     ``` txt
     Africa
@@ -262,9 +274,19 @@ According to [azure global-infrastructure](https://azure.microsoft.com/en-us/glo
     United States
     ```
 
-The command ```az account list-locations | jq 'map(.metadata.geographyGroup)' | sort | uniq``` returns the following unique list of geographies:
+Using `jq`, extract distinct, non-null API geography groups:
 
-??? info "Geographies Part 2"
+``` sh
+az account list-locations -o json | jq -r '[.[].metadata.geographyGroup | select(. != null)] | unique[]'
+```
+
+PowerShell alternative:
+
+``` ps1
+az account list-locations --query "[].metadata.geographyGroup" -o tsv | Sort-Object -Unique
+```
+
+??? info "Historical raw API geography-group values"
 
     ``` txt
     Africa
@@ -277,23 +299,24 @@ The command ```az account list-locations | jq 'map(.metadata.geographyGroup)' | 
     US
     ```
 
-`null` shows that not all entries have a geographyGroup defined.
+`null` in the historical values indicates missing `geographyGroup` metadata. The extraction commands above omit it.
 
 ## Azure Public IPs
 
-Azure Public IPs where initially categorized by [service tag](https://azservicetags.azurewebsites.net), [service](https://docs.microsoft.com/en-us/azure/virtual-network/service-tags-overview) and region. The list also includes IPv6 Addresses for some services and regions. 
+Azure publishes IP prefixes grouped by [service tags](https://learn.microsoft.com/en-us/azure/virtual-network/service-tags-overview), with regional variants for some services. A service tag is an IP-prefix group, not a region or geography. The JSON snapshots here include both IPv4 and IPv6 entries.
 
-This Documentation shows how to [Allowed IP addresses and domain URLs](https://docs.microsoft.com/en-us/azure/devops/organizations/security/allow-list-ip-url).
+The [service-tag browser](https://azservicetags.azurewebsites.net) is useful for exploring the data. For Azure DevOps specifically, see its [IP-address and domain allowlist](https://learn.microsoft.com/en-us/azure/devops/organizations/security/allow-list-ip-url).
 
 ??? info "Download Public IPs"
-    Download all Public IP per service tag as a json file here:
+    Download published service-tag data as JSON:
 
     - [Azure IP Ranges and Service Tags – Public Cloud](https://www.microsoft.com/en-us/download/details.aspx?id=56519)
     - [Azure IP Ranges and Service Tags – US Government Cloud](https://www.microsoft.com/en-us/download/details.aspx?id=57063)
-    - [Azure IP Ranges and Service Tags – Germany Cloud](https://www.microsoft.com/en-us/download/details.aspx?id=57064)
-    - [Azure IP Ranges and Service Tags – China Cloud](http://www.microsoft.com/en-us/download/details.aspx?id=57062)
+    - [Azure IP Ranges and Service Tags – China Cloud](https://www.microsoft.com/en-us/download/details.aspx?id=57062)
 
-    The files are updated every week. Here is a history of some timestamps of the shared public IPs:
+    The separate [Azure Germany cloud](https://news.microsoft.com/europe/2020/09/30/our-commitment-to-delivering-the-microsoft-cloud-in-germany/) retired on October 29, 2021. Its [legacy download page](https://www.microsoft.com/en-us/download/details.aspx?id=57064) and archived files are distinct from today's Germany regions in the public Azure cloud.
+
+    Current published files are updated weekly. In the history below, the left-hand date records collection; a filename can contain a different publication date. XML files and Germany-cloud files are retained as historical data.
 
     | Date       | Public                                                 | US Gov                                                          | Germany                                                      | China                                                    |
     | ---------- | ------------------------------------------------------ | --------------------------------------------------------------- | ------------------------------------------------------------ | -------------------------------------------------------- |
@@ -317,16 +340,16 @@ This Documentation shows how to [Allowed IP addresses and domain URLs](https://d
 
 ## Location Names
 
-Aside Azure Public IPs using different terms e.g. Service Tags instead of regions and different microsoft sources listing different geografy sets and associated regions there are various names and short names:
+Use the programmatic region name, such as `westeurope`, in deployment commands. The abbreviations below are naming-convention examples, not additional Azure region aliases, and are not an exhaustive current list.
 
 ??? info "Location Names"
 
     | Continent     | Country              | Name                 | Location           | Short Name | Short Name (Country First) |
     | ------------- | -------------------- | -------------------- | ------------------ | ---------- | -------------------------- |
-    | Africa        | South Africa North   | southafricanorth     | sfno               | sfno       |                            |
-    | Africa        | South Africa West    | southafricawest      | sfwe               | sfwe       |                            |
-    | Asia          | East Asia            | eastasia             | eaas               | asea       |                            |
-    | Asia          | Southeast Asia       | southeastasia        | seas               | assoea     |                            |
+    | Africa        | South Africa         | South Africa North  | southafricanorth   | sfno       |                            |
+    | Africa        | South Africa         | South Africa West   | southafricawest    | sfwe       |                            |
+    | Asia          | Hong Kong            | East Asia           | eastasia           | eaas       | asea                       |
+    | Asia          | Singapore            | Southeast Asia      | southeastasia      | seas       | assoea                     |
     | Asia          | Japan                | Japan West           | japanwest          | jawe       | jawe                       |
     | Asia          | Japan                | Japan East           | japaneast          | jaea       | jaea                       |
     | Asia          | India                | South India          | southindia         | soin       | inso                       |
@@ -339,15 +362,15 @@ Aside Azure Public IPs using different terms e.g. Service Tags instead of region
     | Australia     | Australia            | Australia East       | australiaeast      | auea       | auea                       |
     | Australia     | Australia            | Australia Southeast  | australiasoutheast | ause       | ause                       |
     | Australia     | Australia            | Australia Central    | australiacentral   | aucn       | aucn                       |
-    | Australia     | Australia            | Australia Central 2  | australiacentral2  | aucn2      | aucn3                      |
-    | Europe        | North Europe         | northeurope          | noeu               | euno       |                            |
-    | Europe        | West Europe          | westeurope           | weeu               | euwe       |                            |
+    | Australia     | Australia            | Australia Central 2  | australiacentral2  | aucn2      | aucn2                      |
+    | Europe        | Ireland              | North Europe        | northeurope        | noeu       | euno                       |
+    | Europe        | Netherlands          | West Europe         | westeurope         | weeu       | euwe                       |
     | Europe        | United Kingdom       | UK South             | uksouth            | ukso       | ukso                       |
     | Europe        | United Kingdom       | UK West              | ukwest             | ukwe       | ukwe                       |
     | Europe        | France               | France Central       | francecentral      | frcn       | frcn                       |
     | Europe        | France               | France South         | francesouth        | frso       | frso                       |
-    | Europe        | Swizterland          | Switzerland North    | switzerlandnorth   | chno       | chno                       |
-    | Europe        | Swizterland          | Switzerland West     | switzerlandwest    | chwe       | chwe                       |
+    | Europe        | Switzerland          | Switzerland North    | switzerlandnorth   | chno       | chno                       |
+    | Europe        | Switzerland          | Switzerland West     | switzerlandwest    | chwe       | chwe                       |
     | Europe        | Germany              | Germany North        | germanynorth       | deno       | deno                       |
     | Europe        | Germany              | Germany West Central | germanywestcentral | dewecn     | dewecn                     |
     | Europe        | Norway               | Norway West          | norwaywest         | nowe       | nowe                       |
@@ -358,8 +381,8 @@ Aside Azure Public IPs using different terms e.g. Service Tags instead of region
     | North America | United States        | West US              | westus             | weus       | uswe                       |
     | North America | United States        | North Central US     | northcentralus     | nocnus     | usnocn                     |
     | North America | United States        | South Central US     | southcentralus     | socnus     | ussocn                     |
-    | North America | Central America      | Canada Central       | canadacentral      | cacn       | cacn                       |
-    | North America | Central America      | Canada East          | canadaeast         | caea       | caea                       |
+    | North America | Canada               | Canada Central       | canadacentral      | cacn       | cacn                       |
+    | North America | Canada               | Canada East          | canadaeast         | caea       | caea                       |
     | North America | United States        | West Central US      | westcentralus      | wecnus     | uswecn                     |
     | North America | United States        | West US 2            | westus2            | weus2      | uswe2                      |
     | South America | Brazil               | Brazil South         | brazilsouth        | brso       | brso                       |

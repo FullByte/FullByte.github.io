@@ -15,7 +15,7 @@ tags:
 
 TIL: Cloud Storage offers **Requester Pays**. A requester supplies a billing project, which pays the applicable request/data-processing and network-access charges. The bucket owner's project still pays for storing the objects, including any early-deletion charges.
 
-The requester needs permission to access the objects and `serviceusage.services.use` on the billing project; **Service Usage Consumer** includes that permission. Supplying a billing project does not grant access to otherwise restricted data.
+The requester needs permission to access the objects and `serviceusage.services.use` on an active billing project in good standing; **Service Usage Consumer** includes that permission. Supplying a billing project does not grant access to otherwise restricted data.
 
 For example, download an object while specifying the project to bill:
 

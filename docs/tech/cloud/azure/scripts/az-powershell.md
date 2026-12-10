@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: If on Linux, start PowerShell in bash with pwsh.
+description: Azure PowerShell authentication, configuration, resource helpers, and disk encryption examples.
 tags:
 - Tech
 - Cloud
@@ -11,16 +11,18 @@ tags:
 
 | What          | Where |
 |---------------|-------|
-| Official Page |       |
-| Source        |       |
-| Download      |       |
-| Install       |       |
+| Documentation | <https://learn.microsoft.com/en-us/powershell/azure/> |
+| Source        | <https://github.com/Azure/azure-powershell> |
+| Releases      | <https://github.com/Azure/azure-powershell/releases> |
+| Install       | `Install-Module -Name Az -Repository PSGallery -Scope CurrentUser` |
+
+Use the **Az** modules; AzureRM was deprecated on February 29, 2024. PowerShell 7 is the cross-platform host; Cloud Shell already includes Azure PowerShell.
 
 ## Login
 
 If on Linux, start PowerShell in bash with `pwsh`.
 
-Login to azure:
+Sign in to Azure:
 
 ``` ps1
 Connect-AzAccount
@@ -30,12 +32,73 @@ Get-AzContext
 Use device code to login:
 
 ``` ps1
-Connect-AzAccount -Tenant <tenantID> -UseDeviceAuthentication
+Connect-AzAccount -Tenant "TENANT_ID" -UseDeviceAuthentication
+```
+
+Select and verify a subscription:
+
+```ps1
+Set-AzContext -SubscriptionId "SUBSCRIPTION_ID"
+Get-AzContext
+```
+
+Azure CLI and Azure PowerShell maintain separate contexts.
+
+## Configuration
+
+Set the default subscription for future sign-ins. This does not switch the current context; use `Set-AzContext` for that.
+
+```ps1
+Update-AzConfig -DefaultSubscriptionForLogin "SUBSCRIPTION_ID"
+```
+
+Disable the survey message, keep breaking-change messages, disable region recommendations, and disable Az telemetry:
+
+```ps1
+Update-AzConfig -DisplaySurveyMessage $false
+Update-AzConfig -DisplayBreakingChangeWarning $true
+Update-AzConfig -DisplayRegionIdentified $false
+Update-AzConfig -EnableDataCollection $false
+```
+
+On Windows, disable Web Account Manager (WAM) for interactive authentication if you want the alternative sign-in flow. This setting is not relevant to Linux Cloud Shell.
+
+```ps1
+Update-AzConfig -EnableLoginByWam $false
+```
+
+Export settings:
+
+```ps1
+Export-AzConfig -Path (Join-Path $HOME 'AzConfig.json')
+```
+
+An example export after applying the settings above:
+
+```json
+{
+    "Az": {
+        "EnableDataCollection": false,
+        "DisplaySurveyMessage": false,
+        "DisplayBreakingChangeWarning": true,
+        "DisplayRegionIdentified": false,
+        "EnableLoginByWam": false,
+        "DefaultSubscriptionForLogin": "SUBSCRIPTION_ID"
+    }
+}
+```
+
+Import saved settings:
+
+```ps1
+Import-AzConfig -Path (Join-Path $HOME 'AzConfig.json')
 ```
 
 ## Useful Information
 
-Images
+### Managed images
+
+Retrieve an existing managed image. Azure Compute Gallery images use the separate `Get-AzGalleryImageDefinition` and `Get-AzGalleryImageVersion` cmdlets.
 
 ``` ps1
 Get-AzImage -ResourceGroupName 'ResourceGroup01' -ImageName 'Image01'
@@ -43,88 +106,137 @@ Get-AzImage -ResourceGroupName 'ResourceGroup01' -ImageName 'Image01'
 
 ## Helpers
 
-Get any tenant ID when providing a name:
+Resolve a tenant ID from its short `onmicrosoft.com` name or full tenant domain using public OpenID Connect metadata:
 
-``` ps1
-if(($result = Read-Host "Enter a tenant name you want the tenant ID of: ") -eq ''){"You need to add a tenant name"}else{Write-Host('TenantID: ' + (Invoke-WebRequest https://login.windows.net/$result.onmicrosoft.com/.well-known/openid-configuration|ConvertFrom-Json).token_endpoint.Split('/')[3])}
+```ps1
+$tenantName = (Read-Host 'Enter a tenant short name or domain').Trim()
+if ([string]::IsNullOrWhiteSpace($tenantName)) {
+    throw 'Enter a tenant name or domain.'
+}
+$tenantDomain = if ($tenantName.Contains('.')) { $tenantName } else { "$tenantName.onmicrosoft.com" }
+$tenantPath = [uri]::EscapeDataString($tenantDomain)
+$metadata = Invoke-RestMethod -Uri "https://login.microsoftonline.com/$tenantPath/v2.0/.well-known/openid-configuration" -ErrorAction Stop
+$tenantId = [guid](([uri]$metadata.issuer).AbsolutePath.Trim('/').Split('/')[0])
+$tenantId
 ```
 
-You can't rename a resource group but you can [move it](https://docs.microsoft.com/en-us/azure/azure-resource-manager/management/move-resource-group-and-subscription):
+You can't rename a resource group, but you can [move supported resources](https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/move-resource-group-and-subscription) into another existing resource group. The source group itself is not moved or renamed.
 
-``` ps1
-Get-AzureRmResource -ResourceGroupName <sourceResourceGroupName> | Move-AzureRmResource -DestinationResourceGroupName <destResourceGroupName>
+```ps1
+$resourceIds = (Get-AzResource -ResourceGroupName "sourceResourceGroupName" -ErrorAction Stop).ResourceId
+if (-not $resourceIds) {
+    throw 'The source resource group contains no resources.'
+}
+Move-AzResource -DestinationResourceGroupName "destResourceGroupName" -ResourceId $resourceIds
 ```
 
-PowerShell GUI (GridView) to (in this example) have the user select the correct storage account:
+Passing the IDs together allows dependent resources to be submitted in the same move operation.
 
-``` ps1
-$storageAccount = Get-AzStorageAccount | Out-GridView -Title "Select StorrageAccount" -OutputMode Single
-$storageAccountName = $storageAccount | Select-Object -ExpandProperty StorageAccountName
+Use `Out-GridView` on a Windows desktop to select a storage account. This GUI is not available in browser-based Linux Cloud Shell.
+
+```ps1
+$storageAccount = Get-AzStorageAccount | Out-GridView -Title "Select storage account" -OutputMode Single
+if ($null -eq $storageAccount) {
+    throw 'No storage account selected.'
+}
+$storageAccountName = $storageAccount.StorageAccountName
 ```
 
 ### Resource Providers
 
-Make sure all resource providers required are activated/registered:
-Source: <https://docs.microsoft.com/en-us/azure/azure-resource-manager/management/resource-providers-and-types>
+List registered resource providers:
+
+Source: <https://learn.microsoft.com/en-us/azure/azure-resource-manager/management/resource-providers-and-types>
 
 ``` ps1
-Get-AzureRmResourceProvider -ListAvailable | where {$_.RegistrationState -eq "Registered"} | Select ProviderNamespace, RegistrationState
+Get-AzResourceProvider -ListAvailable | Where-Object { $_.RegistrationState -eq "Registered" } | Select-Object ProviderNamespace, RegistrationState
 ```
 
 To register a specific resource provider run the following PowerShell command:
 
 ``` ps1
-Register-AzureRmResourceProvider -ProviderNamespace ResourceProvider.Name
+Register-AzResourceProvider -ProviderNamespace Microsoft.Compute
 ```
 
 ## Snippets
 
-### Find unused Resources
+### Public IPs without IP configurations
+
+Check resource associations rather than the displayed IP address. An attached dynamic IP can show `Not Assigned`, while an unattached static IP can already have an address.
+
+This lists candidates without an `IpConfiguration` reference; NAT Gateway associations and other references are not covered, so it is not proof that an IP is unused.
 
 ``` ps1
-foreach ($subscription in (Get-AzSubscription | Where-Object { $_.State -eq "Enabled" } | Select-Object -expandproperty id)) {
-    Set-AzContext -subscriptionId $subscription
-    Get-AzPublicIpAddress | Where-Object { $_.ipaddress -eq "Not Assigned" } | Select-Object name, PublicIpAllocationMethod, PublicIpAddressVersion | Format-Table
+foreach ($subscription in (Get-AzSubscription -ErrorAction Stop | Where-Object { $_.State -eq "Enabled" })) {
+    Set-AzContext -SubscriptionId $subscription.Id -TenantId $subscription.TenantId -ErrorAction Stop | Out-Null
+    Get-AzPublicIpAddress -ErrorAction Stop |
+        Where-Object { $null -eq $_.IpConfiguration } |
+        Select-Object @{Name="SubscriptionId"; Expression={$subscription.Id}}, ResourceGroupName, Name, IpAddress, PublicIpAllocationMethod, PublicIpAddressVersion |
+        Format-Table
 }
 ```
+
+The subscription loops on this page leave the last selected subscription as the current context.
 
 ### Virtual Machine
 
-#### Encrypt VM
+#### Legacy Azure Disk Encryption (ADE)
 
-Short example on how to [encrypt a VM](https://docs.microsoft.com/en-us/azure/virtual-machines/windows/disk-encryption-sample-scripts)
+ADE encrypts guest volumes using BitLocker on Windows or dm-crypt on Linux. It is scheduled to retire on **September 15, 2028**; use [encryption at host](https://learn.microsoft.com/en-us/azure/virtual-machines/disk-encryption) for new deployments.
 
-``` ps1
-Function EncryptVM($KeyVault,$KeyName,$VM){
-    $kv = Get-azKeyVault -VaultName $KeyVault
-    $key = Get-Azkeyvaultkey -Name $KeyName -VaultName $KeyVault
-    Set-AzVmDiskEncryptionExtension -ResourceGroupName $kv.ResourceGroupName -DiskEncryptionKeyVaultId  $kv.ResourceID -DiskEncryptionKeyVaultUrl $kv.VaultURI -VMName $VM -KeyEncryptionKeyVaultId $kv.ResourceID -KeyEncryptionKeyUrl $key.id -SkipVmBackup -VolumeType "All"
+The following legacy example assumes an existing VM, an ADE-enabled key vault in the VM's region and tenant, and an RSA key-encryption key in that vault. Pass the **VM's** resource group separately; it need not be the vault's resource group.
+
+```ps1
+function EncryptVM {
+    param(
+        [Parameter(Mandatory)][string]$KeyVault,
+        [Parameter(Mandatory)][string]$KeyName,
+        [Parameter(Mandatory)][string]$VM,
+        [Parameter(Mandatory)][string]$VMResourceGroup
+    )
+    $kv = Get-AzKeyVault -VaultName $KeyVault -ErrorAction Stop
+    $key = Get-AzKeyVaultKey -Name $KeyName -VaultName $KeyVault -ErrorAction Stop
+    Set-AzVMDiskEncryptionExtension -ResourceGroupName $VMResourceGroup -DiskEncryptionKeyVaultId $kv.ResourceId -DiskEncryptionKeyVaultUrl $kv.VaultUri -VMName $VM -KeyEncryptionKeyVaultId $kv.ResourceId -KeyEncryptionKeyUrl $key.Id -SkipVmBackup -VolumeType "All" -ErrorAction Stop
 }
 ```
 
-#### Check if VM is encypted
+`-SkipVmBackup` skips the extension's backup prerequisite check; the command does not create a backup.
 
-The following script is based on this documentation on [how to verify the encryption status](https://docs.microsoft.com/en-us/azure/virtual-machines/linux/how-to-verify-encryption-status).
+References:
+
+- [ADE scenarios](https://learn.microsoft.com/en-us/azure/virtual-machines/windows/disk-encryption-windows)
+- [Key Vault prerequisites](https://learn.microsoft.com/en-us/azure/virtual-machines/windows/disk-encryption-key-vault)
+
+#### Check ADE encryption status
+
+The following script is based on the documentation on [verifying ADE status](https://learn.microsoft.com/en-us/azure/virtual-machines/linux/how-to-verify-encryption-status). This reports ADE guest-volume encryption, not all Azure disk encryption: managed disks have server-side encryption at rest even without ADE.
 
 ``` ps1
-foreach ($subscription in (Get-AzSubscription | Where-Object { $_.State -eq "Enabled" } | Select-Object -expandproperty id)) {
-    Set-AzContext -subscriptionId $subscription
-    foreach ($resourcegroup in (Get-AzResourceGroup | Where-Object { $_.ProvisioningState -eq "succeeded" } | Select-Object -expandproperty resourcegroupname)) {
-        foreach ($vm in (Get-AzVM -ResourceGroupName $resourcegroup | Select-Object -expandproperty Name)) {
+foreach ($subscription in (Get-AzSubscription -ErrorAction Stop | Where-Object { $_.State -eq "Enabled" } | Select-Object -ExpandProperty Id)) {
+    Set-AzContext -SubscriptionId $subscription -ErrorAction Stop | Out-Null
+    foreach ($resourcegroup in (Get-AzResourceGroup -ErrorAction Stop | Where-Object { $_.ProvisioningState -eq "succeeded" } | Select-Object -ExpandProperty ResourceGroupName)) {
+        foreach ($vm in (Get-AzVM -ResourceGroupName $resourcegroup -ErrorAction Stop | Select-Object -ExpandProperty Name)) {
             Write-Host("# Status on " + $vm + " in RG " + $resourcegroup)
-            Get-AzVMDiskEncryptionStatus -ResourceGroupName $resourcegroup -VMName $vm
+            Get-AzVMDiskEncryptionStatus -ResourceGroupName $resourcegroup -VMName $vm -ErrorAction Stop
         }
     }
 }
 ```
 
-Alternative Solution to List all VMs Disk Encryption status:
+Alternative table output, retrieving ADE status only once per VM:
 
 ``` ps1
-foreach ($subscription in (Get-AzSubscription | Where-Object { $_.State -eq "Enabled" } | Select-Object -expandproperty id)){
-    Set-AzContext -subscriptionId $subscription
-    $osVolEncrypted = {(Get-AzVMDiskEncryptionStatus -ResourceGroupName $_.ResourceGroupName -VMName $_.Name).OsVolumeEncrypted}
-    $dataVolEncrypted= {(Get-AzVMDiskEncryptionStatus -ResourceGroupName $_.ResourceGroupName -VMName $_.Name).DataVolumesEncrypted}
-    Get-AzVm | Format-Table @{Label="MachineName"; Expression={$_.Name}}, @{Label="OsVolumeEncrypted"; Expression=$osVolEncrypted}, @{Label="DataVolumesEncrypted"; Expression=$dataVolEncrypted}
+foreach ($subscription in (Get-AzSubscription -ErrorAction Stop | Where-Object { $_.State -eq "Enabled" } | Select-Object -ExpandProperty Id)) {
+    Set-AzContext -SubscriptionId $subscription -ErrorAction Stop | Out-Null
+    Get-AzVM -ErrorAction Stop | ForEach-Object {
+        $status = Get-AzVMDiskEncryptionStatus -ResourceGroupName $_.ResourceGroupName -VMName $_.Name -ErrorAction Stop
+        [pscustomobject]@{
+            SubscriptionId = $subscription
+            ResourceGroupName = $_.ResourceGroupName
+            MachineName = $_.Name
+            OsVolumeEncrypted = $status.OsVolumeEncrypted
+            DataVolumesEncrypted = $status.DataVolumesEncrypted
+        }
+    } | Format-Table
 }
 ```

@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: 'Create a new custom policy definition and add the following information:'
+description: Inherit up to nine resource-group tags without changing existing resource values, using an Azure Policy initiative.
 tags:
 - Tech
 - Cloud
@@ -9,23 +9,27 @@ tags:
 
 # Policies
 
-## Add multiple tags to resource if missing
+## Add Multiple Tags to Resources if Missing
 
-Create a new custom policy definition and add the following information:
+Use an **initiative** containing nine references to the built-in [Inherit a tag from the resource group if missing](https://github.com/Azure/azure-policy/blob/master/built-in-policies/policyDefinitions/Tags/InheritTag_Add_Modify.json) policy.
 
-- Definition location: This policy works well on subscription level
-- Name: Add multiple tags to resource if missing
-- Description: Adds multiple tags with its value from the parent resource group when any resource missing this tag is created or updated. Existing resources can be remediated by triggering a remediation task. If the tag exists with a different value it will not be changed.
-- Category: I suggest to create a new category e.g. called "custom" or similar to be able to easily find own policy definitions later
-- Policy Rule: Add the json from below (Adjust the number of tags to inherit if needed):
+Each reference checks its own tag: the resource must be missing it, and the parent resource group's value must be non-empty. Existing resource values, including different values, remain unchanged.
+
+A single `anyOf` rule followed by nine unconditional `add` operations does not provide that behavior: one missing tag activates every operation. Also, `modify` operation conditions cannot call `field()` or `resourceGroup()`, so they cannot supply the missing per-tag checks.
+
+### Define the Initiative
+
+Save this full REST request body as `inherit-nine-rg-tags.json`. It is an initiative definition, not a policy-rule fragment to paste into the custom policy rule editor.
 
 ``` json
 {
   "properties": {
-    "displayName": "Add multiple tags to resource if missing",
+    "displayName": "Inherit nine resource group tags if missing",
     "policyType": "Custom",
-    "mode": "Indexed",
-    "description": "Adds multiple tags with its value from the parent resource group when any resource missing this tag is created or updated. Existing resources can be remediated by triggering a remediation task. If the tag exists with a different value it will not be changed.",
+    "description": "Inherits up to nine non-empty resource group tags only when each resource tag is missing. Existing values are preserved.",
+    "metadata": {
+      "category": "Tags"
+    },
     "parameters": {
       "tagName1": {
         "type": "String",
@@ -51,7 +55,7 @@ Create a new custom policy definition and add the following information:
       "tagName4": {
         "type": "String",
         "metadata": {
-          "displayName": "Forth Tag Name",
+          "displayName": "Fourth Tag Name",
           "description": "Name of the tag, such as 'environment'"
         }
       },
@@ -91,109 +95,91 @@ Create a new custom policy definition and add the following information:
         }
       }
     },
-    "policyRule": {
-      "if": {
-        "anyOf": [
-          {
-            "field": "[concat('tags[', parameters('tagName1'), ']')]",
-            "exists": "false"
-          },
-          {
-            "field": "[concat('tags[', parameters('tagName2'), ']')]",
-            "exists": "false"
-          },
-          {
-            "field": "[concat('tags[', parameters('tagName3'), ']')]",
-            "exists": "false"
-          },
-          {
-            "field": "[concat('tags[', parameters('tagName4'), ']')]",
-            "exists": "false"
-          },
-          {
-            "field": "[concat('tags[', parameters('tagName5'), ']')]",
-            "exists": "false"
-          },
-          {
-            "field": "[concat('tags[', parameters('tagName6'), ']')]",
-            "exists": "false"
-          },
-          {
-            "field": "[concat('tags[', parameters('tagName7'), ']')]",
-            "exists": "false"
-          },
-          {
-            "field": "[concat('tags[', parameters('tagName8'), ']')]",
-            "exists": "false"
-          },
-          {
-            "field": "[concat('tags[', parameters('tagName9'), ']')]",
-            "exists": "false"
-          }
-        ]
+    "policyDefinitions": [
+      {
+        "policyDefinitionReferenceId": "inheritTag1",
+        "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/ea3f2387-9b95-492a-a190-fcdc54f7b070",
+        "parameters": {
+          "tagName": { "value": "[parameters('tagName1')]" }
+        }
       },
-      "then": {
-        "effect": "modify",
-        "details": {
-          "roleDefinitionIds": [
-            "/providers/Microsoft.Authorization/roleDefinitions/b24988ac-6180-42a0-ab88-20f7382dd24c"
-          ],
-          "operations": [
-            {
-              "operation": "add",
-              "field": "[concat('tags[', parameters('tagName1'), ']')]",
-              "value": "[resourceGroup().tags[parameters('tagName1')]]"
-            },
-            {
-              "operation": "add",
-              "field": "[concat('tags[', parameters('tagName2'), ']')]",
-              "value": "[resourceGroup().tags[parameters('tagName2')]]"
-            },
-            {
-              "operation": "add",
-              "field": "[concat('tags[', parameters('tagName3'), ']')]",
-              "value": "[resourceGroup().tags[parameters('tagName3')]]"
-            },
-            {
-              "operation": "add",
-              "field": "[concat('tags[', parameters('tagName4'), ']')]",
-              "value": "[resourceGroup().tags[parameters('tagName4')]]"
-            },
-            {
-              "operation": "add",
-              "field": "[concat('tags[', parameters('tagName5'), ']')]",
-              "value": "[resourceGroup().tags[parameters('tagName5')]]"
-            },
-            {
-              "operation": "add",
-              "field": "[concat('tags[', parameters('tagName6'), ']')]",
-              "value": "[resourceGroup().tags[parameters('tagName6')]]"
-            },
-            {
-              "operation": "add",
-              "field": "[concat('tags[', parameters('tagName7'), ']')]",
-              "value": "[resourceGroup().tags[parameters('tagName7')]]"
-            },
-            {
-              "operation": "add",
-              "field": "[concat('tags[', parameters('tagName8'), ']')]",
-              "value": "[resourceGroup().tags[parameters('tagName8')]]"
-            },
-            {
-              "operation": "add",
-              "field": "[concat('tags[', parameters('tagName9'), ']')]",
-              "value": "[resourceGroup().tags[parameters('tagName9')]]"
-            }
-          ]
+      {
+        "policyDefinitionReferenceId": "inheritTag2",
+        "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/ea3f2387-9b95-492a-a190-fcdc54f7b070",
+        "parameters": {
+          "tagName": { "value": "[parameters('tagName2')]" }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "inheritTag3",
+        "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/ea3f2387-9b95-492a-a190-fcdc54f7b070",
+        "parameters": {
+          "tagName": { "value": "[parameters('tagName3')]" }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "inheritTag4",
+        "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/ea3f2387-9b95-492a-a190-fcdc54f7b070",
+        "parameters": {
+          "tagName": { "value": "[parameters('tagName4')]" }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "inheritTag5",
+        "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/ea3f2387-9b95-492a-a190-fcdc54f7b070",
+        "parameters": {
+          "tagName": { "value": "[parameters('tagName5')]" }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "inheritTag6",
+        "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/ea3f2387-9b95-492a-a190-fcdc54f7b070",
+        "parameters": {
+          "tagName": { "value": "[parameters('tagName6')]" }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "inheritTag7",
+        "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/ea3f2387-9b95-492a-a190-fcdc54f7b070",
+        "parameters": {
+          "tagName": { "value": "[parameters('tagName7')]" }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "inheritTag8",
+        "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/ea3f2387-9b95-492a-a190-fcdc54f7b070",
+        "parameters": {
+          "tagName": { "value": "[parameters('tagName8')]" }
+        }
+      },
+      {
+        "policyDefinitionReferenceId": "inheritTag9",
+        "policyDefinitionId": "/providers/Microsoft.Authorization/policyDefinitions/ea3f2387-9b95-492a-a190-fcdc54f7b070",
+        "parameters": {
+          "tagName": { "value": "[parameters('tagName9')]" }
         }
       }
-    }
+    ]
   }
 }
 ```
 
-Assign the policy to a subscription and list all Tags to inherit from Resource Group to resources in the "Parameters" tab.
+After signing in with Azure CLI, replace `SUBSCRIPTION_ID` with the definition's subscription and submit the payload:
 
-Create a Managed Identity and a remediation task to update existing resources.
+``` ps1
+az rest --method put --url "https://management.azure.com/subscriptions/SUBSCRIPTION_ID/providers/Microsoft.Authorization/policySetDefinitions/inherit-nine-rg-tags?api-version=2023-04-01" --body '@inherit-nine-rg-tags.json'
+```
 
-Once created the remediation task should run. Review if the policy works by checking on the remediation task once it finished and check the result.
+This creates the definition only. To use fewer than nine tags, remove the unused parameters and their corresponding policy references.
+
+### Assign and Remediate
+
+In **Azure Policy > Definitions**, select the initiative and assign it to the subscription or a narrower resource-group scope. Supply the tag names on the **Parameters** tab.
+
+In the assignment's **Remediation** settings, select a system-assigned managed identity and its location, or select an existing user-assigned identity. This built-in declares the **Contributor** role in `roleDefinitionIds`; creating the initiative alone does not grant that role. Portal assignment can grant the required permissions when the caller is authorized to do so.
+
+For existing resources, create remediation tasks for the relevant policy references (`inheritTag1` through `inheritTag9`). Review their results and the resource tags after completion. Each remediation task for an initiative targets a particular policy definition reference.
+
+The built-in uses `Indexed` mode for taggable resources; it does not add tags to the parent resource groups themselves.
+
+Sources: [initiative structure](https://learn.microsoft.com/en-us/azure/governance/policy/concepts/initiative-definition-structure), [modify behavior](https://learn.microsoft.com/en-us/azure/governance/policy/concepts/effect-modify), and [remediation](https://learn.microsoft.com/en-us/azure/governance/policy/how-to/remediate-resources).

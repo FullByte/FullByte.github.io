@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: Business justification & outcomes
+description: Use CAF for Azure adoption and organizational foundations, and WAF to assess individual workloads.
 tags:
 - Tech
 - Cloud
@@ -9,48 +9,56 @@ tags:
 
 # CAF and WAF
 
+The **Cloud Adoption Framework (CAF)** guides organizational adoption of Azure. The **Well-Architected Framework (WAF)** evaluates the design and operation of an individual workload.
+
+CAF's current foundation covers **Strategy, Planning, Architecture (Ready), Governance, Security, and Management**. Adoption scenarios such as migration and modernization build on that foundation. The checklist below is a practical outline, not a mandatory sequence of numbered stages.
+
 ## Cloud Adoption Framework Steps
 
 ### Strategy
 
-Business justification & outcomes
+Define business justification and measurable outcomes:
 
 1. Motivations → Why move? (migration, innovation)
 2. Success Measurements → Savings/New markets/Revenue/...
 3. Business Justification → ROI → Business Case (Motivations + Measurements = Business Justification) → MS Helpers: Azure TCO calc, Azure Pricing Calc, Azure Cost Management
-4. First Project:
+4. First project:
 
-   - Business Criteria (Should already work (not WIP/Prototype/new Project), dedicated owner, strong motivation to move
-   - Technical Criteria (minimum dependencies)
+   - Business criteria: a dedicated owner, clear value, and a manageable scope.
+   - Technical criteria: understood dependencies and a realistic migration or implementation path.
+
+An existing, low-dependency application can make a useful first migration. Innovation projects can instead start with a prototype or MVP.
 
 ### Planning
 
-CAF 1 Stage: Actionable plan
+Turn the strategy into an actionable plan.
 
-5. Digital Estate (Asset Inventory) → 5 Rs Rationalization:
+5. Digital estate (asset inventory): identify applications, infrastructure, data, owners, and dependencies. Five common rationalization choices are:
 
-   - Rehost → move to cloud without any changes (IaaS)
-   - Refaktor → small changes to make it fit in Azure e.g. IaaS VM + Paas DB + PaaS Webserver
-   - Rearchict → Introduce new technologies e.g. Key Vault, Backup Process, ...
-   - Rebuild → Effort to do above is to high/not worth it → start new
-   - Replace → What does the cloud has to offer already → Maybe Azure replaces your app with an SaaS solution
+   - Rehost: move with minimal application changes, commonly to IaaS.
+   - Refactor: make limited changes to use managed services.
+   - Rearchitect: change the application's structure to meet new scalability, reliability, or integration requirements.
+   - Rebuild: rewrite the application when adapting the existing implementation does not meet the business goals.
+   - Replace: adopt a suitable SaaS or other existing solution.
 
-6. Initial Organization Alignment (every one of relevance/importance needs to agree on moving to the cloud)
+   Retaining or retiring a workload can also be the right decision; not every asset needs to move.
+
+6. Initial organization alignment: agree on ownership, responsibilities, funding, and decision-making.
 7. Skills readiness plan → review current skill set → create plan to address gaps (new skills required)
 8. Cloud Adoption Plan = Digital Estate + Initial Organization Alignment + Skills readiness plan
 
 ### Readiness
 
-CAF 2 Stage: Prepare Azure Environment
+Prepare the Azure environment and its operating model.
 
 9. Azure Setup Guide → Read Docs → How do you want your environment to look like
-10. Azure Landing Zone → Create Environment → Code Base → IaC
+10. Azure landing zone: establish shared controls and workload environments, preferably using versioned IaC. See [Landing Zone](landing-zone.md).
 11. Extend Landing Zone → Expand for further cloud transition
-12. Check Best Practices → Hard to change later, do it right
+12. Review design decisions, especially tenant, subscription, network, and governance boundaries.
 
 ### Adopt
 
-CAF 3 Stage: Implement → migrate & innovate
+Implement the selected adoption scenario: migrate, modernize, or innovate.
 
 13. Migrate
 
@@ -68,24 +76,40 @@ CAF 3 Stage: Implement → migrate & innovate
 
 ### Overall Management Processes
 
-Governance (overall process)
+### Governance
 
-    - comply, control and secure
-    - Define governance solutions → Business needs, agility, control risks
+- Translate business and compliance requirements into policies and controls.
+- Review ownership, cost allocation, and the exceptions process.
 
-Management (overall process)
+### Security
 
-    - Operate & Optimize
-    - Manage cloud environment (Cloud operations) → Stability & Control Costs
+- Establish identity controls, security baselines, and incident-response responsibilities.
 
-Organize
+### Management
 
-    - Roles and Responsibilities (RACI)
+- Operate and optimize the cloud environment.
+- Define monitoring, recovery, service ownership, and cost-management processes.
 
-### Links
+### Organize
 
-- Good Video Summery: <https://www.youtube.com/watch?v=d6usiB4MKq8>
-- Cloud Adoption Framework Source: <https://github.com/microsoft/CloudAdoptionFramework>
-- MS LearN: <https://docs.microsoft.com/en-us/learn/modules/microsoft-cloud-adoption-framework-for-azure>
-- Official Page: <https://azure.microsoft.com/en-us/cloud-adoption-framework/>
-- Official Docs: <https://docs.microsoft.com/en-us/azure/cloud-adoption-framework>
+- Agree on roles and responsibilities, for example using a RACI matrix.
+
+## Well-Architected Framework
+
+| Pillar | Focus |
+| --- | --- |
+| Reliability | Availability, resilience, recovery, and failure handling. |
+| Security | Protecting identities, data, and systems. |
+| Cost Optimization | Meeting business needs without unnecessary expenditure. |
+| Operational Excellence | Observability, automation, deployment, and effective operations. |
+| Performance Efficiency | Capacity, scaling, and meeting performance requirements. |
+
+Balance the pillars against workload requirements: reducing cost, for example, can affect redundancy or latency. Use the [Azure Well-Architected Review](https://learn.microsoft.com/en-us/assessments/?id=azure-architecture-review) to identify improvements and reassess them over time.
+
+## Links
+
+- Video summary: <https://www.youtube.com/watch?v=d6usiB4MKq8>
+- CAF documentation source: <https://github.com/MicrosoftDocs/cloud-adoption-framework>
+- Microsoft Learn: <https://learn.microsoft.com/en-us/training/modules/cloud-adoption-framework/>
+- CAF overview: <https://learn.microsoft.com/en-us/azure/cloud-adoption-framework/overview>
+- WAF overview: <https://learn.microsoft.com/en-us/azure/well-architected/what-is-well-architected-framework>
