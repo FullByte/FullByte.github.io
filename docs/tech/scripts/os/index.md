@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
-modified: 2025-05-21
-description: This is a list of interesting operating systems... of course there is always more.
+modified: 2026-12-10
+description: Operating-system notes, Linux distributions, experimental systems and Raspberry Pi software.
 tags:
 - Tech
 - Scripting
@@ -13,17 +13,26 @@ This is a list of interesting operating systems... of course there is always [mo
 
 [![xkcd](https://imgs.xkcd.com/comics/mac_pc.png)](https://xkcd.com)
 
+## Setup and Command References
+
+- [Windows](windows.md)
+- [Linux](linux.md)
+- [Debian](debian.md)
+- [Ubuntu](ubuntu.md)
+- [Kali](kali.md)
+- [iOS and iPadOS apps](iOS.md)
+
 ## Images I currently use
 
 | OS                                                    | Comment                                                                                                                                                           |
 |-------------------------------------------------------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 | [q4os](https://q4os.org)                              | Small linux with supported 32bit version, windows 98 vibes                                                                                                        |
-| [kolibrios](http://kolibrios.org)                     | Super small linux with GUI                                                                                                                                        |
+| [KolibriOS](https://kolibrios.org/en/)                | Tiny independent x86 operating system with a GUI, forked from MenuetOS; not a Linux distribution. |
 | [libreelec](https://libreelec.tv/)                    | Just enough OS for KODI                                                                                                                                           |
 | [retropie](https://retropie.org.uk/)                  | Great for Retro Gaming                                                                                                                                            |
 | [Kali](https://www.kali.org/)                         | Linux distribution geared towards various information security tasks, such as Penetration Testing, Security Research, Computer Forensics and Reverse Engineering. |
 | [Ubuntu Desktop](https://ubuntu.com/download/desktop) | Desktop Linux                                                                                                                                                     |
-| [SteamOS](https://store.steampowered.com/steamos)     | Debian 8 optimized for steam games                                                                                                                                |
+| [SteamOS](https://store.steampowered.com/steamos)     | Valve's gaming-focused OS. SteamOS 3 is based on Arch Linux; older SteamOS releases used Debian. |
 
 ## Interesting OS
 
@@ -42,27 +51,26 @@ This is a list of interesting operating systems... of course there is always [mo
 | [Whonix](https://www.whonix.org/)                    | Whonix is designed to preserve privacy and anonymity by helping users run applications anonymously.                                                                                              |
 | [LemonOS](https://github.com/LemonOSProject/LemonOS) | If life gives you Lemons, make an OS                                                                                                                                                             |
 
-Hanna Montana OS
+### Historical and Experimental Desktops
+
+Hannah Montana Linux (historical themed Linux distribution)
 
 ![_hannamontanaOS](_hannamontanaOS.webp)
 
-Temple OS
+TempleOS
 
 ![_templeOS](_templeOS.webp)
 
-## Interesting Raspberry Pi Images
+## Raspberry Pi Images and Applications
+
+Check each project's supported Raspberry Pi models and architecture before installing. Kodi and MagicMirror are applications rather than complete OS images; LibreELEC provides a Kodi-focused image.
 
 - <https://www.openmediavault.org/>
-- <https://kodi.tv/>
-- <https://q4os.org/>
+- <https://libreelec.tv/>
 - <https://openwrt.org/>
-- <https://www.zeroshell.org/>
 - <https://ubos.net/>
 - <https://magicmirror.builders/>
 - <https://octoprint.org/>
-- <https://retropie.org.uk/>
-- <https://blog.hypriot.com/>
-- <https://www.kali.org/>
 - <https://volumio.com>
 
 ## Plan 9

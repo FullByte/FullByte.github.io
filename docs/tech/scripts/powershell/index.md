@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
-modified: 2025-01-27
-description: Some handy code snippets for PowerShell :)
+modified: 2026-12-10
+description: PowerShell examples for files, Windows administration, encryption, email and services.
 tags:
 - Tech
 - Scripting
@@ -9,13 +9,19 @@ tags:
 
 # PowerShell Snippets
 
-Some handy code snippets for PowerShell :)
+PowerShell examples for administration and everyday tasks. Windows-specific APIs, COM objects and management modules do not work on every platform.
+
+- [Installation and module management](setup.md)
+- [Scripting advice](advice.md)
+- [Registry, images and network snippets](snippets.md)
 
 ## String manipulation
 
-- Overwrite JPEG files with MD5 hashsum: ```Get-ChildItem -Recurse -Include "*.jpg" | Get-FileHash -Algorithm MD5 | Rename-Item -NewName { $_.hash + ".jpg"} -Force```
-- Rename all files of a folder with MD5 Hashsum: ```Get-ChildItem . *.* | where { ! $_.PSIsContainer } | select FullName, Extension, @{name='md5'; expression={(Get-FileHash $_ -Algorithm md5).Hash}} | foreach {Rename-Item $_.FullName -NewName "$($_.md5)$($_.extension)"}```
-- Get only file names of a folder: ```Get-ChildItem . *.* -File | select Name```
+- Preview renaming JPEG files to their MD5 digest: ```Get-ChildItem -File -Recurse -Filter '*.jpg' | ForEach-Object { $hash = (Get-FileHash -LiteralPath $_.FullName -Algorithm MD5).Hash; Rename-Item -LiteralPath $_.FullName -NewName "$hash.jpg" -WhatIf }```
+- Preview renaming all files in a folder to their MD5 digest while keeping extensions: ```Get-ChildItem -File | ForEach-Object { $hash = (Get-FileHash -LiteralPath $_.FullName -Algorithm MD5).Hash; Rename-Item -LiteralPath $_.FullName -NewName "$hash$($_.Extension)" -WhatIf }```
+- Get only file names of a folder: ```Get-ChildItem -File | Select-Object -ExpandProperty Name```
+
+Remove `-WhatIf` only after reviewing the proposed renames. Identical files produce the same target name; do not force overwrites. MD5 is useful here as a naming convention, not for security-sensitive integrity checks.
 
 ### Base64 Decode/Encode
 
@@ -24,34 +30,41 @@ Some handy code snippets for PowerShell :)
 
 ### Create a password
 
-Option 1
+Random printable password (PowerShell 7+). Use a cryptographic generator, not `System.Random`:
 
 ``` ps1
-Function New-Password([int]$length=20, $pw="")
-{    
-    $rng = New-Object System.Random
-    for($i=0;$i -lt $length;$i++) { $pw = $pw +[char]$rng.next(33,126) }
-    return $pw
+function New-Password {
+    param([ValidateRange(1, 1024)][int]$Length = 20)
+    $characters = for ($i = 0; $i -lt $Length; $i++) {
+        [char][System.Security.Cryptography.RandomNumberGenerator]::GetInt32(33, 127)
+    }
+    -join $characters
 }
 New-Password 15
 ```
 
-Option 2
+Random 32-byte token represented as 64 hexadecimal characters:
 
 ``` ps1
-$buffer = New-Object byte[] 32;
-[System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes(($buffer));
-return [BitConverter]::ToString($buffer).Replace("-", [string]::Empty);
+$buffer = New-Object byte[] 32
+$rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+try { $rng.GetBytes($buffer) }
+finally { $rng.Dispose() }
+[BitConverter]::ToString($buffer).Replace("-", "")
 ```
 
 ## System information
 
-get all the binaries in the path variable
+List executable files in Windows PATH directories. Report stale directories rather than hiding access errors:
 
 ``` ps1
-$env:Path.split(";") | ForEach-Object {
-    Get-ChildItem -Path $_ -ErrorAction SilentlyContinue
-} | Where-Object { $env:PATHEXT.ToLower() -match $_.Extension.ToLower() } | Select-Object FullName
+$extensions = $env:PATHEXT -split ';'
+$env:Path -split ';' | Where-Object { $_ } | Select-Object -Unique | ForEach-Object {
+    if (Test-Path -LiteralPath $_ -PathType Container) {
+        Get-ChildItem -LiteralPath $_ -File | Where-Object { $_.Extension -in $extensions }
+    }
+    else { Write-Warning "PATH directory not found: $_" }
+} | Select-Object FullName
 ```
 
 Programs that run on this system
@@ -87,25 +100,30 @@ $keyword = @{"de-DE" = 'Schlüsselinhalt'; "en-US" = 'Key Content'}
 Invoke-Expression -Command '(netsh wlan show profiles) | Select-String "\:(.+)$" | %{$name=$_.Matches.Groups[1].Value.Trim(); $_} | %{(netsh wlan show profile name="$name" key=clear)} | Select-String ($keyword[(get-culture).Name]+"\W+\:(.+)$") | %{$pass=$_.Matches.Groups[1].Value.Trim(); $_} | %{[PSCustomObject]@{ WiFi=$name;PASSWORD=$pass }} | Format-Table -AutoSize'
 ```
 
-CPU Temperature
+### Thermal-Zone Temperatures
+
+These counters report firmware thermal zones, not necessarily CPU cores, and may be unavailable on your hardware. `Temperature` is measured in Kelvin:
 
 ``` ps1
-Get-WmiObject -Query "SELECT * FROM Win32_PerfFormattedData_Counters_ThermalZoneInformation" | Select-Object Name, @{Name='TemperatureInCelsius';Expression={$_.Temperature / 10}}
+Get-CimInstance -ClassName Win32_PerfFormattedData_Counters_ThermalZoneInformation |
+    Select-Object Name, @{Name='TemperatureInCelsius';Expression={$_.Temperature - 273.15}}
 ```
 
-Run this to log the CPU Temp over time:
+Log thermal-zone temperatures over time; press Ctrl+C to stop:
 
 ``` ps1
 while ($true) {
     $date = Get-Date -Format "yyyy-MM-dd HH:mm:ss"
-    $tempInfo = Get-WmiObject -Query "SELECT * FROM Win32_PerfFormattedData_Counters_ThermalZoneInformation" | 
-    Select-Object @{Name='Timestamp';Expression={$date}}, Name, @{Name='TemperatureInCelsius';Expression={"{0:N2}" -f ($_.Temperature / 10)}}
+    $tempInfo = Get-CimInstance -ClassName Win32_PerfFormattedData_Counters_ThermalZoneInformation |
+    Select-Object @{Name='Timestamp';Expression={$date}}, Name, @{Name='TemperatureInCelsius';Expression={"{0:N2}" -f ($_.Temperature - 273.15)}}
     $tempInfo | Out-String | Out-File -FilePath "TemperatureLog.txt" -Append
     Start-Sleep -Seconds 5
 }
 ```
 
 WinSAT information
+
+Run `WinSAT formal` from an elevated Windows shell where the tool is available. It performs benchmarks; do not run it casually on a busy production machine. XML contents depend on the tests completed.
 
 ``` ps1
 # Get WinSAT Data (XML)
@@ -125,17 +143,17 @@ $node = $xml.WinSAT.Metrics.CPUMetrics.CompressionMetric
 Windows Defender statistics/information
 
 ``` ps1
-$DefenderStatus = (Get-Service WinDefend -ErrorAction SilentlyContinue).Status
+$DefenderStatus = (Get-Service WinDefend -ErrorAction Stop).Status
 if ($DefenderStatus -ne "Running") {
     throw "The Windows Defender service is not currently running"
 }
 Get-MpComputerStatus
 ```
 
-Win10 key
+Firmware-embedded Windows product key, if present (not all activation methods store one here). Treat the output as sensitive:
 
 ``` ps1
-(Get-WmiObject -query ‘select * from SoftwareLicensingService’).OA3xOriginalProductKey
+(Get-CimInstance -ClassName SoftwareLicensingService).OA3xOriginalProductKey
 ```
 
 List installed apps
@@ -144,15 +162,20 @@ List installed apps
 # Get install apps from app-store
 Get-AppxPackage | Select-Object -Property Name, Status, Version, InstallLocation | Format-Table
 
-# List all programs installed on Windows (and ignore the ones from Microsoft)
-Get-WMIObject -Query "SELECT * FROM Win32_Product Where Not Vendor Like '%Microsoft%'" | Format-Table
+# List registered desktop applications without triggering MSI consistency checks
+$uninstallPaths = @(
+    'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*',
+    'HKLM:\Software\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*',
+    'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*'
+)
+Get-ItemProperty -Path $uninstallPaths |
+    Where-Object { $_.DisplayName -and $_.Publisher -notlike '*Microsoft*' } |
+    Select-Object DisplayName, DisplayVersion, Publisher | Sort-Object DisplayName
 ```
 
-List installed Windows Store Apps (and ignore some):
+List installed Windows Store apps for the current user, excluding Microsoft packages. This is a listing, not an uninstall script:
 
 ``` ps1
-#Requires -RunAsAdministrator
-
 Import-Module Appx
 $Packages = Get-AppxPackage
 $Whitelist = @('*WindowsCalculator*', '*MSPaint*', '*Office.OneNote*', '*Microsoft.net*', '*MicrosoftEdge*', '*Microsoft*') ## Ignore MS Stuff
@@ -161,7 +184,7 @@ $Whitelist = @('*WindowsCalculator*', '*MSPaint*', '*Office.OneNote*', '*Microso
 ForEach($App in $Packages){
     $Matched = $false
     Foreach($Item in $Whitelist){
-        If($App -like $Item){
+        If($App.Name -like $Item){
             $Matched = $true
             break
         }
@@ -188,18 +211,22 @@ ForEach ($Item in Get-ChildItem "$Env:ProgramData\Microsoft\Windows\Start Menu\P
 
 ## System Config
 
-Enable Remote Desktop
+### Enable Remote Desktop
+
+Requires administrator privileges and a Windows edition that can host RDP. Keep Network Level Authentication enabled and restrict incoming RDP to trusted sources:
 
 ``` ps1
-(Get-WmiObject Win32_TerminalServiceSetting -Namespace root\cimv2\TerminalServices).SetAllowTsConnections(1,1) | Out-Null
-(Get-WmiObject -Class "Win32_TSGeneralSetting" -Namespace root\cimv2\TerminalServices -Filter "TerminalName='RDP-tcp'").SetUserAuthenticationRequired(0) | Out-Null
-Get-NetFirewallRule -DisplayName "Remote Desktop*" | Set-NetFirewallRule -enabled true
+Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server' -Name fDenyTSConnections -Value 0
+Set-ItemProperty -Path 'HKLM:\System\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp' -Name UserAuthentication -Value 1
+Get-NetFirewallRule -Name 'RemoteDesktop-UserMode-In-TCP', 'RemoteDesktop-UserMode-In-UDP' |
+    Set-NetFirewallRule -Enabled True -RemoteAddress LocalSubnet
 ```
 
 Run Repair-Volume on all valid drives
 
 ``` ps1
-Get-Volume | Where { $_.OperationalStatus -eq "OK" -and $_.DriveType -ne "CD-ROM" -and $_.FileSystemType -ne "Unknown" -and $_.DriveLetter.length -ne 0} | Foreach-Object { Write-Host("Checking Drive: " + $_.DriveLetter); Repair-Volume -DriveLetter $_.DriveLetter }
+Get-Volume | Where-Object { $_.HealthStatus -eq 'Healthy' -and $_.FileSystemType -eq 'NTFS' -and $_.DriveLetter } |
+    ForEach-Object { Write-Host "Scanning drive: $($_.DriveLetter)"; Repair-Volume -DriveLetter $_.DriveLetter -Scan }
 ```
 
 ## Take a screenshot
@@ -212,44 +239,34 @@ Add-type -AssemblyName System.Drawing
 $Screen = [System.Windows.Forms.SystemInformation]::VirtualScreen
 $bitmap = New-Object System.Drawing.Bitmap $Screen.Width, $Screen.Height
 $graphic = [System.Drawing.Graphics]::FromImage($bitmap)
-$graphic.CopyFromScreen($Screen.Left, $Screen.Top, 0, 0, $bitmap.Size)
-$bitmap.Save([Environment]::GetFolderPath("Desktop") + "\Screenshot.bmp")
+try {
+    $graphic.CopyFromScreen($Screen.Left, $Screen.Top, 0, 0, $bitmap.Size)
+    $bitmap.Save([Environment]::GetFolderPath("Desktop") + "\Screenshot.bmp")
+}
+finally { $graphic.Dispose(); $bitmap.Dispose() }
 ```
 
 ## Encryption
 
-Encrypt or Decrypt a File with PowerShell and PFX Cert
+Encrypt or decrypt a **text file** with CMS and a document-encryption certificate on Windows. Keep a secure backup of the certificate's private key. Encrypted output is separate from the original; these cmdlets are not a binary-file encryption utility.
 
 ``` ps1
-$path = "D:\test.txt"
-$pwcert = "password"
+$pfxPath = "$HOME\document-encryption.pfx"
+if (Test-Path -LiteralPath $pfxPath) { throw "PFX backup already exists: $pfxPath" }
+$cert = New-SelfSignedCertificate -Subject 'CN=LocalDocumentEncryption' -Type DocumentEncryptionCert -CertStoreLocation Cert:\CurrentUser\My
+$pfxPassword = Read-Host -Prompt 'PFX export password' -AsSecureString
+Export-PfxCertificate -Cert $cert -FilePath $pfxPath -Password $pfxPassword -ErrorAction Stop
 
-$hascert=Read-Host -Prompt 'Do you have a certificate for file encryption? (Y/N)?'
-If ($hascert -eq 'Y') {
-    Write-Host 'Select Certificate.' 
-    $mycert=Get-Childitem Cert:\CurrentUser\My
-    $cert=$mycert | Where-Object hasprivatekey -eq 'true' | Select-Object -Property Issuer,Subject,HasPrivateKey | Out-GridView -Title 'Select Certificate' -PassThru
-}
-If ($hascert -eq 'N') {
-    Write-Host 'This section creates a new self signed certificate. Provide certificate name.'
-    $newcert=Read-Host 'Enter Certificate Name'
-    New-SelfSignedCertificate -DnsName $newcert -CertStoreLocation "Cert:\CurrentUser\My" -KeyUsage KeyEncipherment,DataEncipherment,KeyAgreement -Type DocumentEncryptionCert
-    $cert=Get-ChildItem -Path Cert:\CurrentUser\My\ | Where-Object subject -like "*$newcert*"
-    $thumb=$cert.thumbprint
-    Export-PfxCertificate -Cert Cert:\CurrentUser\My\$thumb -FilePath $home\"cert_"$env:username".pfx" -Password $pwcert 
-}
+$path = 'D:\test.txt'
+$encryptedPath = "$path.cms"
+if (Test-Path -LiteralPath $encryptedPath) { throw "File already exists: $encryptedPath" }
+Protect-CmsMessage -LiteralPath $path -To $cert -OutFile $encryptedPath -ErrorAction Stop
 
-$enc=Read-Host -Prompt 'Do you want to [e]ncrypt or [d]ecrypt the file? (E/D)?'
-If ($enc -eq 'E') {
-    Get-Content $path | Protect-CmsMessage -To $cert.Subject -OutFile $path
-}
-If ($enc -eq 'D') {
-    $message = Unprotect-CmsMessage -Path $path -To $cert.Subject
-    Set-Content -Path $path -Value $message
-}
-
-Write-Host "Done"
+$message = Unprotect-CmsMessage -LiteralPath $encryptedPath -To $cert -ErrorAction Stop
+$message
 ```
+
+For an existing certificate, select its actual object from `Get-ChildItem Cert:\CurrentUser\My -DocumentEncryptionCert` and ensure it has a private key for decryption. Do not pass a projected `Select-Object` summary as the certificate. Export a newly created private key before relying on it, and do not overwrite an existing PFX backup.
 
 ## Sound
 
@@ -261,10 +278,10 @@ Tune the guitar
 
 ## Speech
 
-Here are two examples using System.Speech.Synthesis.SpeechSynthesizer to read out some given text with PowerShell (doesn't work with PowerShell 7):
+`System.Speech` is Windows-specific. Its availability depends on the PowerShell/.NET installation; Windows PowerShell 5.1 includes .NET Framework support. Use `Add-Type` rather than deprecated partial-name assembly loading:
 
 ``` ps1
-[Reflection.Assembly]::LoadWithPartialName('System.Speech') | Out-Null
+Add-Type -AssemblyName System.Speech
 $tts = New-Object System.Speech.Synthesis.SpeechSynthesizer
 $tts.Speak("OMG I can speak!")
 ```
@@ -298,37 +315,32 @@ $sp.Speak("Time for the $((Get-Date).DayOfWeek) shuffle")
 
 ## Web
 
-Download Images
+Download images referenced by HTML `<img src>` elements. This does not execute JavaScript or process `srcset`/CSS images. Respect the site's permissions and usage limits; replace the example URL:
 
 ``` ps1
 $url = [System.Uri]"https://example.org"
-$regex = '(http(s)?:\/\/)([^\s(["<,>/]*)(\/)[^\s[",><]*(.png|.jpg|.gif|.jpeg|.svg)(\?[^\s[",><]*)?'
-$useragent = "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)"
-
-$FilePath = (([System.Environment]::GetFolderPath([System.Environment+SpecialFolder]::Desktop))+"\"+$url.Authority)
-New-Item -ItemType Directory -Force -Path $FilePath | Select-Object | Out-Null
-
-Add-Type -AssemblyName System.Web
-$webClient = New-Object System.Net.WebClient
-$webClient.Headers.Add("user-agent", $useragent)
-$webClient.Headers.Add("Content-Type","application/x-www-form-urlencoded")
-$webpage = $webclient.DownloadString($url)
-$listImgUrls = $webpage.ToLower() | Select-String -pattern $regex -Allmatches | ForEach-Object {$_.Matches} | Select-Object $_.Value -Unique
-
-foreach($imgUrlString in $listImgUrls) {
-    try {
-        [System.Uri]$imgUri = New-Object System.Uri -ArgumentList $imgUrlString
-        $imgSaveDestination = $FilePath+"\"+([System.IO.Path]::GetFileName($imgUri.LocalPath))
-        $webClient.DownloadFile($imgUri, $imgSaveDestination)       
-        Write-Output("Downloaded '$imgUrlString' to '$imgSaveDestination'")
+$FilePath = Join-Path ([Environment]::GetFolderPath('Desktop')) $url.Authority
+New-Item -ItemType Directory -Force -Path $FilePath | Out-Null
+$page = Invoke-WebRequest -Uri $url -UseBasicParsing -ErrorAction Stop
+$sources = $page.Images | ForEach-Object { $_.src } | Where-Object { $_ } | Select-Object -Unique
+foreach ($source in $sources) {
+    $imgUri = [uri]::new($url, [System.Net.WebUtility]::HtmlDecode($source))
+    if ($imgUri.Scheme -notin 'http', 'https') {
+        Write-Warning "Skipping unsupported image URI: $imgUri"
+        continue
     }
-    catch { Write-Host("Error: " + $imgUrlString + " - ") -ForegroundColor Yellow -NoNewline; Write-Host($_.Exception.Message) -ForegroundColor Red }
+    $name = [System.IO.Path]::GetFileName($imgUri.LocalPath)
+    if (-not $name) { throw "Image URL has no filename: $imgUri" }
+    $destination = Join-Path $FilePath $name
+    if (Test-Path -LiteralPath $destination) { throw "File already exists: $destination" }
+    Invoke-WebRequest -Uri $imgUri -OutFile $destination -ErrorAction Stop
+    Write-Output "Downloaded '$imgUri' to '$destination'"
 }
 ```
 
-## SQlite
+## SQLite
 
-Example on how to create a new SQLite DB and add a row (Requires [SQLite.dll](http://system.data.sqlite.org/index.html/doc/trunk/www/downloads.wiki)).
+Example of creating a SQLite database and inserting a row. Requires a [System.Data.SQLite build](https://system.data.sqlite.org/index.html/doc/trunk/www/downloads.wiki) compatible with your PowerShell/.NET runtime and process architecture; the older `netFx46` example targets Windows PowerShell 5.1.
 
 ``` ps1
 add-type -Path "sqlite-netFx46-binary-x64-2015-1.0.109.0\System.Data.SQLite.dll"            
@@ -364,7 +376,9 @@ $sqliteconnection.Dispose()
 
 ## Email and Calendar
 
-Sind Mail with deprecated Send-MailMessage command
+### SMTP Email (Legacy)
+
+`Send-MailMessage` is deprecated and does not guarantee secure SMTP connections. This is a historical example, not a recommendation for new automation. Modern providers may require OAuth rather than a username/password credential; ordinary Gmail account passwords do not make this example work.
 
 ``` ps1
 $From = "You@gmail.com"
@@ -377,24 +391,22 @@ $SMTPPort = "587"
 Send-MailMessage -From $From -to $To -Subject $Subject -Body $Body -SmtpServer $SMTPServer -port $SMTPPort -UseSsl -Credential (Get-Credential) -Attachments $Attachment
 ```
 
-Get a list of meetings occurring today
+### Today's Outlook Meetings
+
+Requires classic Outlook for Windows with a configured profile. The new Outlook does not expose this COM interface. Sort appointments before enabling recurrence expansion, and use a non-empty date range:
 
 ``` ps1
-$ns = New-Object -ComObject Outlook.Application.GetNamespace('MAPI')
-$Start = (Get-Date).ToShortDateString()
-$End = (Get-Date).ToShortDateString()
+$outlook = New-Object -ComObject Outlook.Application
+$ns = $outlook.GetNamespace('MAPI')
+$today = (Get-Date).Date
+$Start = $today.ToString('g')
+$End = $today.AddDays(1).ToString('g')
 $appointments = $ns.GetDefaultFolder(9).Items
+$appointments.Sort('[Start]')
 $appointments.IncludeRecurrences = $true
-$appointments.Restrict("[MessageClass]='IPM.Appointment' AND [Start] > '$Start' AND [End] < '$End'") |  
-ForEach-Object {
-    if (-Not $_.IsRecurring ) { $_;  } else {
-        try { $_.GetRecurrencePattern().GetOccurrence((Get-Date).ToString("yyyy-MM-dd") + " " + $_.Start.ToString("HH:mm")) } 
-        catch {  }
-		}
-	} | Sort-Object -property Start | ForEach-Object { 
-    $arrr = ($_.RequiredAttendees.split(';') | ForEach-Object { $_.Trim() } | ForEach-Object { $_.split(' ')[1] + ' ' + $_.split(' ')[0] } )
-    $attendees = ($arrr -join " ").Replace(", ",",").TrimEnd(',')
-    "`n`t`t[ ] $($_.Start.ToString("HH:mm")) - $($_.Subject.ToUpper()) with: $attendees"
+$appointments.Restrict("[Start] < '$End' AND [End] > '$Start'") |
+    ForEach-Object {
+        "[ ] $($_.Start.ToString('HH:mm')) - $($_.Subject) with: $($_.RequiredAttendees)"
 }
 ```
 
@@ -402,121 +414,113 @@ ForEach-Object {
 
 **Install and config**
 
-- Install Hyper V Feature: ```Install-WindowsFeature -Name Hyper-V -ComputerName localhost -IncludeManagementTools -Restart```
-- Check Hyper V Installation: ```Get-WindowsFeature -Name Hyper-V -ComputerName HOSTNAME```
-- Reconfigure the service ```sc config vmms start=auto```
-- Stop and start the service ```sc stop vmms; sc start vmms```
-- Remove ```VM Remove-VM -Name "Linux" -Force```
+Run as administrator on a supported Windows edition. `Install-WindowsFeature` and `Get-WindowsFeature` are Windows Server cmdlets; client Windows uses optional-feature cmdlets.
+
+- Install on Windows Server: ```Install-WindowsFeature -Name Hyper-V -IncludeManagementTools``` (restart when required)
+- Check on Windows Server: ```Get-WindowsFeature -Name Hyper-V```
+- Install on a supported Windows client: ```Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V -All```
+- Configure automatic service startup: ```Set-Service -Name vmms -StartupType Automatic```
+- Restart the service: ```Restart-Service -Name vmms``` (can affect VM management)
+- Preview removing a VM registration: ```Remove-VM -Name "Linux" -WhatIf``` (review before removing `-WhatIf`; this does not delete its VHD files)
 
 **Get VHD owner**
 
 ``` ps1
-param ($HyperVNodes,$VHDName)
-
-Foreach ($HyperVNode in $HyperVNodes)
-{
-	$VMs = Get-WmiObject -Namespace "root\virtualization" -ComputerName $HyperVNode -class Msvm_ComputerSystem | where {$_.Caption -match "Virtual Machine"}
-	Foreach ($VM in $VMs)
-	{
-		$VMSettingData = Get-WmiObject -Namespace "root\virtualization" -ComputerName $HyperVNode `
-		-Query "Associators of {$VM} Where ResultClass=Msvm_VirtualSystemSettingData AssocClass=Msvm_SettingsDefineState" 
-		$VirtualDiskResource = Get-WmiObject -Namespace "root\virtualization" -ComputerName $HyperVNode `
-		-Query "Associators of {$VMSettingData} Where ResultClass=Msvm_ResourceAllocationSettingData AssocClass=Msvm_VirtualSystemSettingDataComponent" | `
-		Where-Object { $_.ResourceSubType -match "Microsoft Virtual Hard Disk" }
-		$VHDPath = $null
-		Foreach ($VHD in $VirtualDiskResource)
-		{
-			$VHDPath = $VHDPath + $VHD.Connection[0] + ","
-		}
-		if ($VHDPath -Match $VHDName)
-		{
-			Write-Output "The VM named $($VM.ElementName) is connected to the VHD $VHDName"
-		}
-	}
-}
+$HyperVNodes = @('HOSTNAME')
+$VHDPath = 'D:\VMs\disk.vhdx'
+Get-VM -ComputerName $HyperVNodes | Get-VMHardDiskDrive |
+    Where-Object Path -EQ $VHDPath |
+    Select-Object ComputerName, VMName, Path
 ```
 
 ## KMS
 
-To set a KMS Server into Windows Managed Server’s configuration you need to execute the following command:
+For an authorized volume-licensed installation, configure your organization's KMS host from an elevated shell:
 
 ``` ps1
-slmgr /skms <KMS-FQDN>:1688
+cscript.exe "$env:SystemRoot\System32\slmgr.vbs" /skms kms.example.org:1688
 ```
 
 To trigger Windows activation you need to execute the following command:
 
 ``` ps1
-slmgr /ato
+cscript.exe "$env:SystemRoot\System32\slmgr.vbs" /ato
 ```
 
 ## IIS
 
-IIS Passwords
+Inspect site names and configured usernames without printing credentials. Requires the WebAdministration module:
 
 ``` ps1
-foreach ($site in Get-ChildItem IIS:\Sites) { "Site: " + $site.name + " - " + "User: " + $site.userName + "PW: " + $site.password }
+Import-Module WebAdministration
+Get-ChildItem IIS:\Sites | Select-Object Name, State
 ```
 
-Add website to pool and update binding
+### Application Pool and HTTPS Binding
+
+Requires administrator privileges, installed IIS and the WebAdministration module. Binding a site to HTTPS does not install or associate a TLS certificate; configure that separately:
 
 ``` ps1
-Set-ItemProperty 'IIS:\\Sites\\$Site' ApplicationPool $AppPoolName  
-Set-ItemProperty IIS:\\Sites\\$Site -Name bindings -Value (@{protocol="https";bindingInformation="\*:$Port:$Site"})
-
-Start-WebSite -Name $site
-Stop-WebSite -Name $site
-
-Clear-ItemProperty IIS:\\Sites\\$Site -Name bindings
+Import-Module WebAdministration
+$Site = 'Example'
+$AppPoolName = 'ExamplePool'
+$Port = 443
+$HostName = 'www.example.org'
+Set-ItemProperty -Path "IIS:\Sites\$Site" -Name ApplicationPool -Value $AppPoolName
+New-WebBinding -Name $Site -Protocol https -Port $Port -HostHeader $HostName -SslFlags 1
+Get-WebBinding -Name $Site
 ```
 
-Get Binding Info
+Inspect binding properties without manually parsing IP addresses (which can contain colons in IPv6):
 
 ``` ps1
-[string]$BindingInfo = $Binding.Collection
-[string]$IP = $BindingInfo.SubString($BindingInfo.IndexOf(" "),$BindingInfo.IndexOf(":")-$BindingInfo.IndexOf(" "))
-[string]$Port = $BindingInfo.SubString($BindingInfo.IndexOf(":")+1,$BindingInfo.LastIndexOf(":")-$BindingInfo.IndexOf(":")-1)
+Get-WebBinding -Name 'Example' | Select-Object protocol, bindingInformation, sslFlags
 ```
 
-## Random (sort this)
+## Files and System Diagnostics
 
-- Format new, raw disk: ```Get-Disk | Where-Object {$_.partitionstyle -eq 'raw' -and $_.OperationalStatus -like 'Online' } | Initialize-Disk -PartitionStyle MBR -PassThru | New-Partition -AssignDriveLetter -UseMaximumSize | Format-Volume -FileSystem NTFS -NewFileSystemLabel "newDisk" -Confirm:$false```
-- Check if a specific port is open e.g. port 8080```netstat -ano | Select-String "8080"```
+- Inspect disks before initializing or formatting: ```Get-Disk | Select-Object Number, FriendlyName, SerialNumber, PartitionStyle, Size``` (never pipe every raw disk into a destructive formatting command)
+- Check for a local TCP listener on port 8080: ```Get-NetTCPConnection -LocalPort 8080 -State Listen```
 - Get all "svchost" process-ids: ```Get-Process "svchost" | select -expand id```
 - View open connections for a given service: ```get-nettcpconnection | select local*,remote*,state,@{Name="Process";Expression={(Get-Process -Id $_.OwningProcess).ProcessName}} | Where-Object {$_.Process -eq "svchost"} | Format-Table```
 - Check for Windows Updates: ```(New-Object -ComObject Microsoft.Update.AutoUpdate).DetectNow()```
 - Export PowerShell command history to a file: ```Get-History | Export-CSV $env:USERPROFILE\Desktop\CommandHistory.CSV```
 - Show entire history: ```Get-Content (Get-PSReadLineOption).HistorySavePath```
 - Export all available PowerShell commands: ```Get-Command  | Export-CSV $env:USERPROFILE\Desktop\CommandsAvailable.CSV```
-- Get last 10 installations: ```get-wmiobject Win32_ReliabilityRecords -computername 127.0.0.1 | Select-Object -first 10 Message | format-list *```
-- Last 10 security event log entries: ```Get-EventLog Security -Newest 10```
-- Get all help examples: ```Get-Command -CommandType cmdlet | % { (get-help $\_.name).examples }```
-- Get Last Server Boot Time: ```([wmi]"").ConvertToDateTime((Get-WmiObject -Class Win32_OperatingSystem).LastBootuptime)```
-- Search recursively for a certain string within files```dir –r | select string "searchforthis"```
-- Top5 processes using the most memory: ``` ps1 | sort –property ws | select –last 5```
-- Get all self-signed certs: ```Get-ChildItem -path cert:\\LocalMachine\\My```
-- Create NIC Teaming: ```New-NetLBfoTeam –Name Guest –TeamMembers Guest-A,Guest-B -TeamingMode SwitchIndependent```
-- Find something in (large) files: ```Get-Content myTestLog.log -wait | where { $\_ -match "WARNING" }```
+- Latest 10 reliability records (not exclusively software installations): ```Get-CimInstance Win32_ReliabilityRecords | Sort-Object TimeGenerated -Descending | Select-Object -First 10 TimeGenerated, Message```
+- Last 10 security event log entries (requires permission): ```Get-WinEvent -LogName Security -MaxEvents 10```
+- Get available cmdlet help examples: ```Get-Command -CommandType Cmdlet | ForEach-Object { Get-Help -Name $_.Name -Examples }```
+- Last boot time: ```(Get-CimInstance Win32_OperatingSystem).LastBootUpTime```
+- Search recursively for a string in files: ```Get-ChildItem -File -Recurse | Select-String -SimpleMatch "searchforthis"```
+- Top 5 processes by working-set memory: ```Get-Process | Sort-Object WorkingSet64 -Descending | Select-Object -First 5 Name, Id, WorkingSet64```
+- List certificates in the local machine's personal store: ```Get-ChildItem Cert:\LocalMachine\My``` (not all are self-signed)
+- Create NIC teaming (supported Windows Server systems, elevated shell): ```New-NetLbfoTeam -Name Guest -TeamMembers Guest-A,Guest-B -TeamingMode SwitchIndependent``` (changes networking and can interrupt remote access)
+- Follow warning lines in a log file: ```Get-Content myTestLog.log -Wait | Where-Object { $_ -match "WARNING" }```
 - Read Registry Key: ```Get-ItemProperty -Path Registry::"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\WindowsUpdate\Auto Update\" | format-list```
-- Report all of the USB devices installed: ```gwmi Win32_USBControllerDevice -computername SERVER1 |fl Antecedent,Dependent```
+- Report USB controller/device associations: ```Get-CimInstance Win32_USBControllerDevice | Format-List Antecedent, Dependent```
 - NTFS folder permissions for D:\Temp: ```Get-Acl "D:\Temp"```
 - NTFS folder permissions for all files below D:\Temp: ```Get-ChildItem "D:\Temp" -recurse | Get-Acl```
-- Get SHA1 hash sum of all files of the current folder: ```ForEach ($Item in Get-ChildItem $PWD -Include *.*) {Write-Host((Get-FileHash $Item.Name -Algorithm "SHA1").hash) $Item.Name }```
-- Find largest files in a given Folder (and subfolders): ```Get-ChildItem . -r | sort Length -desc | Select-Object fullname, length -f 20 | Format-Table```
+- Get SHA256 hashes of files in the current folder: ```Get-ChildItem -File | Get-FileHash -Algorithm SHA256```
+- Find the 20 largest files in a folder and its subfolders: ```Get-ChildItem -File -Recurse | Sort-Object Length -Descending | Select-Object -First 20 FullName, Length | Format-Table```
 - List files and folders with attributes: ```gci -rec | Select-Object Mode, Name, CreationTime, LastAccessTime, LastWriteTime | ft -autosize```
 
-Add WebDAV to local path
+### Map a WebDAV Share
+
+Windows requires the WebClient service and a trusted HTTPS endpoint. Use a UNC WebDAV path, not a URL or slash-separated share:
 
 ``` ps1
-(Invoke-WebRequest https://webdav.domain.com/ -Method Options).Headers.DAV  
-[String]$WebDAVShare = '\\webdav.domain.com@SSL/path/to/files'
-New-PSDrive -Name S -PSProvider FileSystem -Root $WebDAVShare -Credential 'user@domain.tdl'
+(Invoke-WebRequest https://webdav.example.org/ -Method Options -UseBasicParsing).Headers.DAV
+$WebDAVShare = '\\webdav.example.org@SSL\DavWWWRoot\path\to\files'
+New-PSDrive -Name S -PSProvider FileSystem -Root $WebDAVShare -Credential (Get-Credential)
 ```
 
-Set network location to Private for all networks:
+### Network Profile
+
+Inspect profiles, then change only a trusted network to Private. This can enable less restrictive firewall rules; do not mark every connection as trusted:
 
 ``` ps1
-$networkListManager = [Activator]&#x3A;:CreateInstance([Type]&#x3A;:GetTypeFromCLSID([Guid]"{DCB00C01-570F-4A9B-8D69-199FDBA5723B}")) 
-$connections = $networkListManager.GetNetworkConnections() 
-$connections | % {$\_.GetNetwork().SetCategory(1)}
+Get-NetConnectionProfile
+Set-NetConnectionProfile -InterfaceIndex 12 -NetworkCategory Private
 ```
+
+Replace `12` with the interface index you inspected and run the change with appropriate privileges.

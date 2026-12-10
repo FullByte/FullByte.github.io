@@ -1,19 +1,19 @@
 ---
 date: 2023-12-22
-modified: 2025-01-27
-description: This section does not aim to teach PowerShell. Rather, the scope is to teach proper scripting techniques, troubleshooting, and collaboration when ...
+modified: 2026-12-10
+description: PowerShell scripting guidance for localization, variables, privileges, signing, logging and debugging.
 tags:
 - Tech
 - Scripting
 ---
 
-# Advice
+# PowerShell Scripting Advice
 
 This section does not aim to teach PowerShell. Rather, the scope is to teach proper scripting techniques, troubleshooting, and collaboration when scripting.
 
 ## Languages
 
-In case you run a command and want to query e.g. windows commands the result/keywords to look for may vary per language
+Native command output can vary by Windows display language. Prefer cmdlets that return objects when available; otherwise check the output language instead of assuming it matches your culture.
 
 Create a hash table with an expected search string entry per language:
 
@@ -21,10 +21,15 @@ Create a hash table with an expected search string entry per language:
 $keyword = @{"de-DE" = 'Schlüsselinhalt'; "en-US" = 'Key Content'}
 ```
 
-Then call the correct entry with```get-culture```:
+Look up the current culture and fail explicitly if it is unsupported:
 
 ``` ps1
-echo something | Select-String ($keyword[(get-culture).Name])
+$cultureName = (Get-Culture).Name
+if (-not $keyword.ContainsKey($cultureName)) {
+    throw "Unsupported output culture: $cultureName"
+}
+$pattern = [regex]::Escape($keyword[$cultureName])
+# Apply $pattern to the native command's actual output with Select-String.
 ```
 
 ## Variables
@@ -36,11 +41,12 @@ PowerShell default paths:
 - Script location: ```$PSScriptRoot```
 - Current location when the script is running: ```$PWD```
 - User's home directory: ```$HOME```
-- Script that invoked the current command (only populated if caller is a script): ```$PSCommandPath```
+- Full path of the currently executing script: ```$PSCommandPath```
+- Calling script's path, when invoked by a script: ```$MyInvocation.PSCommandPath```
 
 .NET Environment paths:
 
-You can also use the [.NET Environment.SpecialFolder](https://docs.microsoft.com/en-us/dotnet/api/system.environment.specialfolder) Enum e.g.:
+You can also use the [.NET Environment.SpecialFolder](https://learn.microsoft.com/en-us/dotnet/api/system.environment.specialfolder) enum. Some folders are Windows-only or unavailable in a particular session, so check for empty results:
 
 ``` ps1
 $DesktopPath = [System.Environment]::GetFolderPath([System.Environment+SpecialFolder]::Desktop)
@@ -55,12 +61,12 @@ $StartupPath = [System.Environment]::GetFolderPath([System.Environment+SpecialFo
 
 **Other variables:**
 
-- First token in the last line received by the session: ```$^```
-- Last token in the last line received by the session: ```$$```
+- First token in the last line received by an interactive session: ```$^```
+- Last token in the last line received by an interactive session: ```$$```
 - Execution status (true/false) on if the last command succeeded: ```$?```
 - Current object in the pipeline object: ```$_``` or```$PSItem```
 - Array of error objects: ```$Error``` e.g. first error entry =```$Error[0]```
-- Check OS with: ```$IsLinux``` or```$IsMacOS``` or```$IsWindows```
+- Check OS in PowerShell 6+: ```$IsLinux```, ```$IsMacOS``` or ```$IsWindows``` (not defined in Windows PowerShell 5.1)
 - Use True/False with these : ```$true``` and```$false```
 - Details on user who started the PSSession: ```$PSSenderInfo```
 - Get version details of the run environment: ```$PSVersionTable``` e.g.```$PSVersionTable.PSVersion``` or```$PSVersionTable.OS```
@@ -75,19 +81,15 @@ Make sure you are admin if required
 #Requires -RunAsAdministrator
 ```
 
-Run a process as non-admin from an elevated PowerShell console
-
-``` ps1
-runas /trustlevel:0x20000 "powershell.exe -command 'whoami /groups |clip'"
-```
+To run without elevation, open a separate non-elevated terminal. `runas /trustlevel` is not a reliable way to turn an elevated session into an ordinary user session.
 
 Check the current privileges:
 
 ``` ps1
-#Requires -RunAsAdministrator
 [bool]([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)
-[bool](([System.Security.Principal.WindowsIdentity]::GetCurrent()).groups -match "S-1-5-32-544")
 ```
+
+Group membership alone does not prove that UAC elevation is active. Do not add `#Requires -RunAsAdministrator` to a diagnostic intended to report either state.
 
 or as one-liner:
 
@@ -97,7 +99,7 @@ if (([Security.Principal.WindowsPrincipal]::new([Security.Principal.WindowsIdent
 
 ### Required Modules
 
-**Add a required tag for every script you create.**
+Declare required modules for scripts that depend on them.
 
 Some Examples:
 
@@ -115,7 +117,7 @@ Source: <https://docs.microsoft.com/en-us/powershell/module/microsoft.powershell
 
 **Import Modules**
 
-Make sure to import all modules required.
+PowerShell can auto-load modules when their exported commands are used. Import explicitly when initialization or a specific version is required; `#Requires` checks prerequisites.
 
 Example:
 
@@ -130,7 +132,7 @@ Follow the Microsoft best-practice guidelines for code documentation in PowerShe
 
 ## Signing Script
 
-Enabling only trusted, signed scripts is a good security measure. This chapter describes how to sign PowerShell scripts.
+Signing helps verify a script's origin and integrity. Execution policy is not a security boundary, and a signature does not prove a script is safe. These certificate-store examples are Windows-specific.
 
 **Getting started**
 
@@ -141,16 +143,20 @@ Enabling only trusted, signed scripts is a good security measure. This chapter d
 **Create new self-signed cert.pfx**
 
 ``` ps1
-$Password = ConvertTo-SecureString -String "password" -Force -AsPlainText 
-New-SelfSignedCertificate -subject "SelfSignedCert" -Type CodeSigning  | Export-PfxCertificate -FilePath "D:\cert.pfx" -password $Password 
+$Password = Read-Host -Prompt "PFX export password" -AsSecureString
+$SigningCert = New-SelfSignedCertificate -Subject "CN=LocalScriptSigning" -Type CodeSigningCert -CertStoreLocation Cert:\CurrentUser\My
+Export-PfxCertificate -Cert $SigningCert -FilePath "D:\cert.pfx" -Password $Password
+Export-Certificate -Cert $SigningCert -FilePath "D:\cert.cer"
 ```
 
-**Import cert.pfx to certificate store**
+**Import the private key and deliberately trust the public certificate**
+
+Keep the PFX and password private. Trusting a self-signed certificate is suitable only for a controlled environment after verifying its identity; never add an unknown certificate to a trusted root store. Import the public `.cer`, not the private-key `.pfx`, into trust stores:
 
 ``` ps1
-Import-PfxCertificate -FilePath "D:\cert.pfx" -CertStoreLocation "cert:\LocalMachine\My" -Password $Password
-Import-PfxCertificate -FilePath "D:\cert.pfx" -CertStoreLocation "cert:\LocalMachine\Root" -Password $Password
-Import-PfxCertificate -FilePath "D:\cert.pfx" -CertStoreLocation "cert:\LocalMachine\TrustedPublisher" -Password $Password
+Import-PfxCertificate -FilePath "D:\cert.pfx" -CertStoreLocation "Cert:\CurrentUser\My" -Password $Password
+Import-Certificate -FilePath "D:\cert.cer" -CertStoreLocation "Cert:\CurrentUser\Root"
+Import-Certificate -FilePath "D:\cert.cer" -CertStoreLocation "Cert:\CurrentUser\TrustedPublisher"
 ```
 
 **Sign script.ps1 with cert.pfx**
@@ -160,62 +166,25 @@ $MyCert = Get-PfxCertificate -FilePath "D:\cert.pfx"
 Set-AuthenticodeSignature "script.ps1" -Certificate $MyCert
 ```
 
-- Option 1: Use a timestamp server```Set-AuthenticodeSignature "script.ps1" -Certificate $MyCert -IncludeChain "All" -TimestampServer "http://timestamp.verisign.com/scripts/timstamp.dll"```
+- Option 1: Use a compatible timestamp server: ```Set-AuthenticodeSignature "script.ps1" -Certificate $MyCert -TimestampServer "http://timestamp.digicert.com"```
 - Option 2: Bulk sign scripts```get-childitem *.ps1 | Set-AuthenticodeSignature -Certificate $MyCert```
 
 **Check the script signer details**
 
-Status is "UnknownError" if not added to CertStore, else "valid"
+Inspect `Status` and `StatusMessage`; trust failures, missing signatures and modified files have different causes:
 
 ``` ps1
 Get-AuthenticodeSignature "script.ps1" | select-object *
 
 $Thumbprint = Get-AuthenticodeSignature "script.ps1" | Select-Object -First 1 -ExpandProperty SignerCertificate | Select-Object -First 1 -ExpandProperty Thumbprint
-Get-ChildItem Cert:\LocalMachine\TrustedPublisher\ | Where-object { $_.thumbprint -eq $Thumbprint}
+Get-ChildItem Cert:\CurrentUser\TrustedPublisher\ | Where-Object { $_.Thumbprint -eq $Thumbprint }
 ```
 
 ## Encrypt Files with PowerShell and Certificates
 
-The following variables are required. Additionally you need a cert name and password but this will be queried in this example.
+CMS document encryption requires an encryption certificate with the document-encryption EKU, not merely a code-signing certificate or arbitrary key-usage flags. Keep a protected backup of its private key; losing it means losing access to encrypted content.
 
-``` ps1
-$path = "D:\test.txt"
-$pwcert = "password"
-```
-
-It is important do create/use a certificate with the properties or "KeyUsage" KeyEncipherment, DataEncipherment, KeyAgreement. In case you have created a certificate without specifically mentioning this feature it may not be available and file encryption/decryption will fail.
-
-The following script will prepare a certificate or use a given one:
-
-``` ps1
-$hascert=Read-Host -Prompt 'Do you have a certificate for file encryption? (Y/N)?'
-If ($hascert -eq 'Y') {
-    Write-Output 'Select Certificate.' 
-    $mycert=Get-Childitem Cert:\CurrentUser\My
-    $cert=$mycert | Where-Object hasprivatekey -eq 'true' | Select-Object -Property Issuer,Subject,HasPrivateKey | Out-GridView -Title 'Select Certificate' -PassThru
-}
-If ($hascert -eq 'N') {
-    Write-Output 'This section creates a new self signed certificate. Provide certificate name.'
-    $newcert=Read-Host 'Enter Certificate Name'
-    New-SelfSignedCertificate -DnsName $newcert -CertStoreLocation "Cert:\CurrentUser\My" -KeyUsage KeyEncipherment,DataEncipherment,KeyAgreement -Type DocumentEncryptionCert
-    $cert=Get-ChildItem -Path Cert:\CurrentUser\My\ | Where-Object subject -like "*$newcert*"
-    $thumb=$cert.thumbprint
-    Export-PfxCertificate -Cert Cert:\CurrentUser\My\$thumb -FilePath $home\"cert_"$env:username".pfx" -Password $pwcert 
-}
-```
-
-Now that we have everything setup we can encrypt/decrypt a given file:
-
-``` ps1
-$enc=Read-Host -Prompt 'Do you want to [e]ncrypt or [d]ecrypt the file? (E/D)?'
-If ($enc -eq 'E') {
-    Get-Content $path | Protect-CmsMessage -To $cert.Subject -OutFile $path
-}
-If ($enc -eq 'D') {
-    $message = Unprotect-CmsMessage -Path $path -To $cert.Subject
-    Set-Content -Path $path -Value $message
-}
-```
+See the [text-file encryption example](index.md#encryption) for certificate creation, PFX export and separate encrypted output. Do not overwrite the source file during encryption. CMS cmdlets handle text content and are not a general-purpose binary-file encryption tool.
 
 ## Parallel tasks and throttle limit
 
@@ -232,18 +201,18 @@ Measure-Command -expression {1..10 | foreach-object -parallel {Start-Sleep -seco
 
 Adding log (better: event-logs) helps understand what went wrong and why things are they way they currently are.
 
-General logging:
+For Windows PowerShell 5.1, `Write-EventLog` writes to classic Windows event logs. It is not available in PowerShell 7. The log/source must already exist and you need permission to write to it:
 
 ``` ps1
-Function writeEventLogEntry
-{
-    $message = "$args[0] Time: " + (get-date).ToString('yyyy-MM-dd HH:mm:ss') + " User: " + $env:userdomain + "\" + $env:username
-    if ($args[1] -eq "Information") {
-        write-eventlog -logname "Windows PowerShell" -source PowerShell -eventID 1999 -entrytype Information -message $message -category 1 -rawdata 10,20    }
-    elseif ($args[1] -eq "Warning") {
-        write-eventlog -logname "Windows PowerShell" -source PowerShell -eventID 1999 -entrytype Warning -message $message -category 1 -rawdata 10,20    }
-    elseif ($args[1] -eq "Error") {
-        write-eventlog -logname "Windows PowerShell" -source PowerShell -eventID 1999 -entrytype Error -message $message -category 1 -rawdata 10,20    }
+function Write-EventLogEntry {
+    param(
+        [Parameter(Mandatory)]
+        [string]$Message,
+        [ValidateSet('Information', 'Warning', 'Error')]
+        [string]$EntryType = 'Information'
+    )
+    $entry = "$Message Time: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') User: $env:USERDOMAIN\$env:USERNAME"
+    Write-EventLog -LogName 'Windows PowerShell' -Source PowerShell -EventId 1999 -EntryType $EntryType -Message $entry -ErrorAction Stop
 }
 ```
 
@@ -258,14 +227,14 @@ PowerShell supports two optional parameters that can provide information about t
 
 ``` ps1
 Set-PSDebug -Trace 1
-Get-PSDepth
+Get-Date
 ```
 
 With a value of 2 you also get variable assignments and code paths:
 
 ``` ps1
 Set-PSDebug -Trace 2
-Get-PSDepth
+Get-Date
 ```
 
 **Option 2)** Use the below in your script.
@@ -274,9 +243,7 @@ Get-PSDepth
 $VerbosePreference="Continue"
 ```
 
-Option 3) Some commands have an -verbose or -v parameter
-
-Example missing
+In advanced functions, use `[CmdletBinding()]` and `Write-Verbose` to support `-Verbose`. Do not assume `-v` is a supported alias for every command.
 
 Also helpful to get further information is running this command after the expected error:
 
@@ -287,9 +254,7 @@ $Error[0].Exception | fl * -force
 Start/Stop the debugger
 
 ``` ps1
-Start Debugging
 Set-PSDebug -step
 
-Stop Debugging
-Set-PSDebug -stop
+Set-PSDebug -Off
 ```
