@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
-modified: 2023-12-22
-description: Some note on installing, configuring and using Kali.
+modified: 2026-12-10
+description: Notes on installing, updating and configuring Kali Linux, including WSL and Win-KeX.
 tags:
 - Tech
 - Scripting
@@ -9,49 +9,45 @@ tags:
 
 # Kali
 
-Some note on installing, configuring and using Kali.
-
-## Basic Config
+Notes on installing, configuring and using Kali.
 
 ## Kali user
 
-Here are the [Kali default credentials](https://www.kali.org/docs/introduction/default-credentials/). Change the credentials for default users `kali` and `root`.
+Here are the [Kali default credentials](https://www.kali.org/docs/introduction/default-credentials/). Change the password for an existing default `kali` user. Use `sudo` for administration rather than enabling root login.
 
 ``` sh
 sudo passwd kali
-sudo passwd root
 ```
 
-Feel free to add new user e.g. 0xfab1 with full privileges:
+To add a user such as `0xfab1` with sudo access:
 
 ``` sh
 sudo useradd -m 0xfab1
 sudo passwd 0xfab1
 sudo usermod -a -G sudo 0xfab1
 sudo chsh -s /bin/bash 0xfab1
-su 0xfab1
+su - 0xfab1
 whoami
 ```
 
-### Update OS
+## Update OS
 
-Run this once as root to add new keys (only required on old Kali Builds):
-
-``` sh
-su root
-sudo apt install gcc-8-base
-sudo wget -q -O - https://archive.kali.org/archive-key.asc | apt-key add
-sudo dpkg --configure -a
-```
-
-Switch back to your user e.g. fab1 and run an update
+If `apt update` reports the missing 2025 archive signing key, follow the [official keyring recovery instructions](https://www.kali.org/blog/new-kali-archive-signing-key/). Do not disable signature verification or use the deprecated `apt-key` command:
 
 ``` sh
-su 0xfab1
-sudo apt update && sudo apt -y full-upgrade && sudo apt -y autoremove && sudo apt -y autoclean
+sudo wget https://archive.kali.org/archive-keyring.gpg -O /usr/share/keyrings/kali-archive-keyring.gpg
+gpg --show-keys --with-fingerprint /usr/share/keyrings/kali-archive-keyring.gpg
 ```
 
-Install more tools (alt install `kali-linux-default` or `kali-linux-large`)
+Verify the fingerprint against the official instructions. The 2025 signing key fingerprint is `827C8569F2518CC677FECA1AED65462EC8D5E4C5`.
+
+As your regular sudo-enabled user, update Kali. Review the proposed package removals before confirming:
+
+``` sh
+sudo apt update && sudo apt full-upgrade && sudo apt autoremove && sudo apt autoclean
+```
+
+Install more tools (alternatively install `kali-linux-default` or `kali-linux-large`). `kali-linux-everything` requires substantial disk space:
 
 ``` sh
 sudo apt-get install kali-linux-everything
@@ -63,46 +59,58 @@ Options to get current version
 lsb_release -a
 cat /etc/os-release
 hostnamectl
-/proc/version
+cat /proc/version
 ```
 
 ## Localization
 
-Set german keyboard:
+Set a German keyboard layout for the current X11 session (`setxkbmap` does not configure Wayland):
 
 ``` sh
 setxkbmap -layout de
 ```
 
-Set german timezone:
+For the console and system-wide X11 defaults on a systemd installation:
+
+``` sh
+sudo localectl set-keymap de
+sudo localectl set-x11-keymap de
+```
+
+On Wayland, use your desktop's keyboard settings instead.
+
+Set the German timezone:
 
 ``` sh
 sudo timedatectl set-timezone Europe/Berlin
 sudo timedatectl set-ntp on
 ```
 
-## Enlargen Disk
+## Enlarge Disk
 
-Use fdisk to enlargen `/dev/sda` (e.g. when providing more disk space to the VM)
+Back up the VM and expand its virtual disk first. The following applies only to a plain ext4 partition such as `/dev/sda1`, with contiguous free space immediately after it. LVM, encrypted volumes and other filesystems require different steps.
 
 ``` sh
-df -h # check current space
-sudo fdisk /dev/sda # run fdisk to resize the partition
-→ u # change the units to sectors
-→ p # list the partitions details
-→ d # delete the partition
-→ n # create a new partition
-→ p # create a primary partition
-→ 1 # create first partition
-→ (default) # starting sector  
-→ (default) # ending sector
-→ w # Write the partition
-sudo resize2fs /dev/sda1
-sudo reboot
-df -h # verfiy space has increased
+df -h
+lsblk -f
+sudo fdisk -l /dev/sda
+sudo fdisk /dev/sda
 ```
 
-### WiFi issues
+1. Use `p` to record the partition's exact start sector, type and number.
+2. Delete only the partition table entry with `d`, then recreate it with `n`, using the **same start sector**, partition number and type, and a larger end sector. Do not accept a different default start sector.
+3. If prompted to remove an existing filesystem signature, answer **No**.
+4. Use `p` to verify the layout before writing it with `w`. Reboot so the kernel sees the new partition size.
+5. Grow the ext4 filesystem, then verify the available space:
+
+``` sh
+sudo reboot
+# After reboot:
+sudo resize2fs /dev/sda1
+df -h
+```
+
+## WiFi issues
 
 Check the NetworkManager.conf
 
@@ -120,59 +128,66 @@ managed=true
 now save the file and restart the network manager.
 
 ``` sh
-systemctl restart NetworkManager
+sudo systemctl restart NetworkManager
 ```
 
 ### Monitor Mode
 
-Search for network devices in Monitor Mode and Access Points
+List wireless interfaces and their types. Monitor interfaces have `type monitor`. Driver and hardware support are required:
 
 ``` sh
-iwconfig 2>/dev/null | grep "Mode\\:Monitor" | awk '{print $1}'
-iwconfig 2>&1 | sed -n -e 's/^.\*Access Point: //p'
+iw dev
+iw dev | awk '$1 == "Interface" {iface = $2} $1 == "type" && $2 == "monitor" {print iface}'
+iw dev wlan0 link
 ```
 
-### Get a GUI
+Replace `wlan0` with your interface name; `link` shows its connected access point.
 
-Run```startx``` if you are on a local machine, in a console and have a GUI installed.
+## Get a GUI
 
-#### Kali in WSL2 with GUI
+Run `startx` if you are on a local machine, in a console and have an X11 desktop installed.
 
-Set WSL version 2
+### Kali in WSL2 with GUI
+
+In Windows PowerShell, update WSL and set an existing Kali installation to WSL 2:
 
 ``` ps1
-(New-Object System.Net.WebClient).DownloadFile("https://wslstorestorage.blob.core.windows.net/wslblob/wsl_update_x64.msi", "wsl_update_x64.msi") 
-Start-Process msiexec.exe -Wait -ArgumentList '/I wsl_update_x64.msi /quiet' 
+wsl --update
 wsl --set-version kali-linux 2
+wsl --list --verbose
 ```
 
-Update Kali and install kex
+Inside Kali WSL, install Win-KeX:
 
 ``` sh
-sudo apt update && sudo apt install -y kali-linux-large
-sudo apt install -y kali-win-kex
-kex start
-kex --esm --sound
+sudo apt update && sudo apt install -y kali-win-kex
+kex --win -s
 ```
 
-Add option in windows terminal
+Choose one mode, rather than starting all of them:
 
-Basic Win-KeX in seamless mode with sound:
+- Window mode with sound: `kex --win -s`
+- Enhanced Session Mode with sound: `kex --esm --ip -s`
+- Seamless mode with sound: `kex --sl -s`
+
+These commands follow the [official Win-KeX documentation](https://www.kali.org/docs/wsl/win-kex/). Use `kex --help` for the options supported by your installed version.
+
+Add a profile in Windows Terminal for seamless mode with sound. Use a unique GUID if this example conflicts with an existing profile:
 
 ```json
 {
       "guid": "{55ca431a-3a87-5fb3-83cd-11ececc031d2}",
       "hidden": false,
       "name": "Win-KeX",
-      "commandline": "wsl -d kali-linux kex --esm --sound"
+      "commandline": "wsl -d kali-linux kex --sl --wtstart -s"
 }
 ```
 
-#### Enable RDP for Azure
+### Enable RDP for Azure
 
-Make sure ssh (22) and rdp (3389) ports are open.
+Allow SSH (22) and RDP (3389) only from trusted client IP addresses. Prefer Azure Bastion, a VPN or just-in-time access instead of public RDP.
 
-Depending on your setup you can open a port in Azure CLI as follows:
+The following Azure CLI command opens port 3389 broadly by default. Do not use it unchanged on an internet-facing VM; restrict the network security group's source addresses:
 
 ``` sh
 az vm open-port --resource-group myResourceGroup --name myVM --port 3389
@@ -184,18 +199,9 @@ Connect via SSH to Kali and run the following commands:
 sudo apt update
 sudo apt-get -y install xfce4
 sudo apt-get -y install xrdp
-sudo systemctl enable xrdp
+sudo systemctl enable --now xrdp
 echo xfce4-session >~/.xsession
 sudo service xrdp restart
-```
-
-Some notes: (ignore this)
-
-``` sh
-service xrdp-sesman start
-update-rc.d xrdp enable
-apt-get remove gnome-core
-apt-get install lxde-core lxde kali-defaults kali-root-login desktop-base
 ```
 
 ## Troubleshooting
@@ -212,9 +218,9 @@ Error
   filesystem on /dev/sda1 requires a manual fsck
 ```
 
-Solution
+Repair only an **unmounted** filesystem, from initramfs or a recovery environment. Back up important data first where possible. Interactive repair lets you review each proposed change; `-y` would accept all repairs automatically and can cause data loss.
 
 ``` sh
-fsck -yf /dev/sda1
+fsck -f /dev/sda1
 exit
 ```

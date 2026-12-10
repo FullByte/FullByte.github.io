@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
-modified: 2025-10-31
-description: 'Install without account:'
+modified: 2026-12-10
+description: Windows administration commands, optional features, troubleshooting and desktop shortcuts.
 tags:
 - Tech
 - Scripting
@@ -11,15 +11,17 @@ tags:
 
 ## Windows 11
 
-Install without account:
+Local-account setup notes (historical, build-dependent):
+
+The following OOBE workaround is not a supported installation method and may not work on current Windows 11 builds. Prefer the account options offered by your edition's setup or create a local account after installation. Do not delete setup accounts until a working administrator account has been verified.
 
 On the first setup screen press Shift + F10 (CMD will open)
 
 ```cmd
-net user yourusername/add
+net user yourusername * /add
 net localgroup administrators yourusername /add
-net user yourusername/active:yes
-net user yourusername/expires:never
+net user yourusername /active:yes
+net user yourusername /expires:never
 net user administrator /active:no
 net user defaultUser0 /delete
 ```
@@ -36,7 +38,7 @@ and navigate to
 HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows\CurrentVersion\OOBE
 ```
 
-an delete:
+and delete (historical workaround only):
 
 ```txt
 DefaultAccountAction
@@ -52,13 +54,15 @@ Close registry editor and reboot computer:
 shutdown /r /t 0
 ```
 
-Get old contect menu
+Get old context menu
 
 ```cmd
 reg.exe add "HKCU\Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32" /f /ve
 ```
 
-Get old explorer view
+Restart Explorer or sign out and back in to apply this tweak. Registry tweaks can stop working after Windows updates; export the affected key first.
+
+Get old explorer view (historical Windows 11 tweak; not supported on all builds)
 
 ```reg
 Windows Registry Editor Version 5.00
@@ -69,11 +73,13 @@ Windows Registry Editor Version 5.00
 
 ## Features
 
+Run feature installation commands in an elevated PowerShell session. Some changes require a restart; Hyper-V also requires a supported Windows edition and hardware virtualization.
+
 ### HyperV
 
 ```ps1
 Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V -All
-Get-WindowsOptionalFeature -Online | Findstr /i "Hyper-V"
+Get-WindowsOptionalFeature -Online | Where-Object FeatureName -Like '*Hyper-V*' | Select-Object FeatureName, State
 ```
 
 ### WSL
@@ -112,11 +118,11 @@ More: <https://bytescout.com/blog/windows-command-prompt-commands.html>
 Basics
 
 - System Information: ```systeminfo```
-- NIC and DNS Info: ```ipconfig -all```
-- Active Connections: ```netstat –a```
+- NIC and DNS Info: ```ipconfig /all```
+- Active Connections: ```netstat -a```
 - Routing table: ```route print```
-- Users logged in: ```(Get-CimInstance Win32_LoggedOnUser) | Select-Object -Unique```
-- Services Running: ```Msconfig```
+- Interactive sessions: ```query user```
+- Services Running: ```net start``` (use ```msconfig``` for system configuration)
 - Firewall settings: ```netsh advfirewall show currentprofile```
 - Power Config: ```powercfg /l```
 - Get tasks running: ```tasklist```
@@ -137,7 +143,7 @@ net localgroup administrators 2>&1
 netstat -an 2>&1 & 
 systeminfo 2>&1 & 
 reg query "HKEY_CURRENT_USER\Software\Microsoft\Terminal Server Client\Default" 2>&1 
-wmic os get Caption /value | more 2>&1 
+powershell.exe -NoProfile -Command "Get-CimInstance Win32_OperatingSystem | Select-Object Caption, Version, BuildNumber" 2>&1
 schtasks /query /FO List /V | findstr /b /n /c:"Repeat: Every:" 2>&1
 ```
 
@@ -146,7 +152,7 @@ For a more detailed system info dump, run [winPEAS](https://raw.githubuserconten
 ### User Stuff
 
 - Get last logon of user "john": ```net user john | findstr /B /C:"Last logon"```
-- Change password: ```Set-ADAccountPassword -Identity "benutzername" -NewPassword (Read-Host -AsSecureString "New PW:") -Reset```
+- Reset an Active Directory password (PowerShell, ActiveDirectory module and delegated permissions required): ```Set-ADAccountPassword -Identity "username" -NewPassword (Read-Host -AsSecureString "New PW:") -Reset```
 - Change password: ```net user YourUsername * /domain```
 
 ### Format and Image stuff
@@ -154,6 +160,8 @@ For a more detailed system info dump, run [winPEAS](https://raw.githubuserconten
 #### Format FAT32 on >32GB
 
 Use ```diskpart``` to clean the disk (requires Admin)
+
+**Warning:** `clean` removes the selected disk's partition information. Confirm its identity and back up its data before continuing; disk 2 is only an example.
 
 ```bat
 diskpart
@@ -216,47 +224,55 @@ Option 2
 
 ``` bat
 Ping <IP/machinename>
-Arp –a
+arp -a
 ```
 
 Option 3
 
 ``` bat
-getmac
+getmac /s machinename
 ```
 
 #### Route network traffic
 
-Requests to 10.11.12.13 will be routed via 8.8.8.8:
+Traffic destined for 8.8.8.8 will be routed via gateway 10.11.12.13. The gateway must be reachable on a local interface; run this in an elevated CMD:
 
 ``` bat
 route add 8.8.8.8 MASK 255.255.255.255 10.11.12.13
 route print
 ```
 
-### traceroute
+### Trace a route
 
 [pathping](https://de.wikipedia.org/wiki/Pathping) (alternative to tracert)
 
-Using ICMP: ```traceroute -I www.microsoft.com```
-Using UDP: ```traceroute -U www.microsoft.com```
-Using TCP Port 80 (usually allowed by firewalls): ```traceroute -T -p 80 www.microsoft.com```
+Windows includes `tracert` (ICMP) and `pathping`:
+
+``` bat
+tracert www.microsoft.com
+pathping www.microsoft.com
+```
+
+The `traceroute -I`, `-U` and `-T` flags belong to Linux tools, not Windows `tracert`.
 
 #### Send Message
 
 ``` bat
-net send /users This is a test message
-msg \* /SERVER:localhost /TIME:666 /W This is a test message
+msg * /SERVER:localhost /TIME:666 /W This is a test message
 ```
+
+`net send` is obsolete. `msg` requires a supported Windows edition and permission to message the target sessions.
 
 ### More
 
 - To hide something: ```copy /b secret.jpg + pic1.jpg newpic.jpg```
-- To merge video files: ```copy /b video1.avi + video2.avi video.avi```
-- Find hidden WiFi network: ```Netsh wlan show networks mode=bssid```
-- Reply from IP: TTL expired in transit: ```ARP -p <IP> <MAC>```
-- Benchmark Drive: ```Winsat disk –write –ran –ransize 262144 –drive f```
-- Create Symbolic links: ```fsutil hardlink create <destination_path> <file_path>```
+- Concatenate binary files: ```copy /b file1.bin + file2.bin combined.bin``` (not a valid way to merge AVI containers; use a media-aware tool)
+- List visible WiFi networks and BSSIDs: ```netsh wlan show networks mode=bssid``` (does not reveal hidden SSIDs)
+- Display ARP cache: ```arp -a``` (TTL expired usually indicates a routing loop; investigate with `tracert`)
+- Benchmark Drive (elevated CMD, where WinSAT is available): ```winsat disk -write -ran -ransize 262144 -drive f```
+- Create a file symbolic link: ```mklink "link_path" "target_path"``` (requires elevation or Developer Mode)
+- Create a directory symbolic link: ```mklink /D "link_path" "target_path"```
+- Create a hard link (files on the same volume only): ```fsutil hardlink create "link_path" "existing_file_path"```
 
 ### Clean up logs
 
@@ -304,10 +320,10 @@ Windows Base Install (depending on the release you are using) comes with more or
 
 Be careful with these tools and scripts; ideally copy those parts of the script you want and create your own.
 
-Delete all App Packages on Windows 10 (add "-WhatIf" before running this to see if you really want to do this):
+Preview removal of Appx packages for the current user. Removing all packages can break apps you rely on, including Store functionality; prefer selecting specific packages. This does not remove provisioned packages for future users:
 
 ```ps1
-Get-AppxPackage | Remove-AppxPackage
+Get-AppxPackage | Remove-AppxPackage -WhatIf
 ```
 
 ### Commands that help
@@ -345,9 +361,9 @@ Fixing Windows 10 issues
 
 ### Windows 10 boots in Recovery Mode
 
-#### Recovery Deaktivieren
+#### Disable automatic recovery
 
-Problembehandlung → Eingabeaufforderung → command:
+Troubleshoot → Advanced options → Command Prompt. Disabling automatic recovery does not fix the underlying boot problem; re-enable it with `Yes` after troubleshooting:
 
 ```cmd
 bcdedit /set {current} recoveryenabled No
@@ -355,7 +371,7 @@ bcdedit /set {current} recoveryenabled No
 
 #### Fix MBR
 
-Problembehandlung → Eingabeaufforderung → commands:
+Troubleshoot → Advanced options → Command Prompt. These are legacy boot-repair commands; UEFI/GPT systems may require EFI boot-file repair instead. Identify the boot layout before making changes:
 
 ```cmd
 bootrec.exe /fixmbr
@@ -363,17 +379,16 @@ bootrec.exe /fixboot
 bootrec.exe /rebuildbcd
 ```
 
-Sektor bzw. Festplatten reparieren
-Problembehandlung → Eingabeaufforderung → command:
+Check the affected filesystem from the recovery Command Prompt. Drive letters may differ there; replace `C:` with the Windows volume. Back up important data first:
 
 ```cmd
-chkdsk /f /r
+chkdsk C: /f /r
 ```
 
-#### Windows 10 abgesicherten Modus
+#### Windows 10 Safe Mode
 
-Problembehandlung", dann „Erweiterte Optionen", dann „Starteinstellungen", dann „Neu starten"
-Drücke auf „F5-Taste", um Abgesicherten Modus mit Netzwerktreibern zu aktivieren.
+Choose Troubleshoot → Advanced options → Startup Settings → Restart.
+Press F5 to enable Safe Mode with Networking.
 
 ## Shortcuts
 
@@ -388,11 +403,13 @@ Take screenshot: Windows + Shift + S
 #### Record Screen
 
 - Start recording mode: Windows + G
-- start recording: Window + Alt + R
+- Start or stop recording: Windows + Alt + R
 
 ### launch-settings URI
 
-Source: <https://docs.microsoft.com/en-us/windows/uwp/launch-resume/launch-settings-app>
+Source: <https://learn.microsoft.com/en-us/windows/apps/develop/launch/launch-settings-app>
+
+URI availability depends on the Windows version and installed hardware. This reference includes historical Windows 10 pages; removed features such as Cortana may no longer open on current releases.
 
 #### Accounts
 
@@ -577,7 +594,7 @@ Source: <https://docs.microsoft.com/en-us/windows/uwp/launch-resume/launch-setti
 | Accounts               | ms-settings:surfacehub-accounts         |
 | Session cleanup        | ms-settings:surfacehub-sessioncleanup   |
 | Team Conferencing      | ms-settings:surfacehub-calling          |
-| Team device management | ms-settings:surfacehub-devicemanagenent |
+| Team device management | ms-settings:surfacehub-devicemanagement |
 | Welcome screen         | ms-settings:surfacehub-welcome          |
 
 #### System
@@ -593,7 +610,7 @@ Source: <https://docs.microsoft.com/en-us/windows/uwp/launch-resume/launch-setti
 | Clipboard                         | ms-settings:clipboard                                                                                   |
 | Display                           | ms-settings:display                                                                                     |
 | Default Save Locations            | ms-settings:savelocations                                                                               |
-| Display                           | ms-settings:screenrotation                                                                              |
+| Screen rotation                   | ms-settings:screenrotation                                                                              |
 | Duplicating my display            | ms-settings:quietmomentspresentation                                                                    |
 | During these hours                | ms-settings:quietmomentsscheduled                                                                       |
 | Encryption                        | ms-settings:deviceencryption                                                                            |
@@ -911,6 +928,21 @@ explorer shell:::{ED7BA470-8E54-465E-825C-99712043E01C}
 
 ### Windows Shortcuts
 
+Common Windows 10/11 shortcuts:
+
+| Shortcut | Action |
+|----------|--------|
+| Windows+D | Show or hide the desktop |
+| Windows+L | Lock the computer |
+| Windows+I | Open Settings |
+| Windows+V | Open clipboard history (if enabled) |
+| Windows+E | Open File Explorer |
+| Windows+Space | Switch input language and keyboard layout |
+| Windows+Ctrl+Enter | Toggle Narrator |
+| Windows+Shift+S | Capture a screenshot |
+
+The following table is a historical Windows 8 reference. Metro and Charms shortcuts do not describe current Windows 10/11 behavior:
+
 | Tastenkombination                      | Beschreibung                                                                                 |
 | -------------------------------------- | -------------------------------------------------------------------------------------------- |
 | [Windows-Taste]                        | Zwischen Metro-Programm und dem Metro-Startmenü wechseln                                     |
@@ -928,7 +960,7 @@ explorer shell:::{ED7BA470-8E54-465E-825C-99712043E01C}
 | [Windows-Taste+[L]]                    | Windows 8 sperren                                                                            |
 | [Windows-Taste+[F]]                    | Suchen-App starten                                                                           |
 | [Windows-Taste+[C]]                    | Charms Bar (Metro-Startmenü) öffnen                                                          |
-| [Windows-Taste+[I]]                    | [Charm Bar (Metro-Sidebar) öffnen, um Windows 8 zum Beispiel herunterzufahren (Befehl "Power |
+| [Windows-Taste+[I]]                    | Windows 8 Settings Charm öffnen |
 | [Windows-Taste+[K]]                    | Connect Charm öffnen                                                                         |
 | [Windows-Taste+[H]]                    | Apps-Suche unter dem Metro-Startmenü öffnen                                                  |
 | [Windows-Taste+[Q]]                    | Apps-Übersicht einblenden                                                                    |

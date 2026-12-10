@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
-modified: 2025-07-28
-description: '- System: /usr/share/applications/ - System: /usr/local/share/applications/ - Flatpak: /var/lib/flatpak/exports/share/applications/ - Snap ...'
+modified: 2026-12-10
+description: Linux permissions, Bash snippets, system administration, networking and command-line tools.
 tags:
 - Tech
 - Scripting
@@ -22,13 +22,13 @@ tags:
 Type `chmod xxx <filename>` to change permissions where `xxx` is the numerical code from the table below.
 
 ``` txt
-Explaination of the Codes: .      ...                 ...                 ...
-                           (type) (user persmissions) (group permissions) (world permissions)
+Explanation of the codes: .      ...                 ...                 ...
+                          (type) (user permissions)  (group permissions) (world permissions)
 ```
 
 The first item can be `d` (a directory), `-` (a regular file) or `l` (a symbolic link).  
 The following three triplets specify permissions for the `user`, `group` and `world` in that order.  
-In each tripplet, permissions can be `r` (read), `w` (write), `x` (execute) or `-` (not assigned).  
+In each triplet, permissions can be `r` (read), `w` (write), `x` (execute) or `-` (not assigned).
 Setting permissions can be done via numbers: `r=4`, `w=2`, `x=1` and `-=0`.  
 
 | Setting      | Code | Use Case                                                                                                                                    |
@@ -38,7 +38,7 @@ Setting permissions can be done via numbers: `r=4`, `w=2`, `x=1` and `-=0`.
 | `-rw-------` | 600  | Owner can read and write, everyone else has no access. `~/.history`, all the ssh keys in your `~/.ssh` folder.                              |
 | `-rwx------` | 700  | Owner has full access, no one else has access. Your `~/.ssh` folder.                                                                        |
 | `-r--r--r--` | 444  | A textfile, that others should see as well, but nobody should modify it.                                                                    |
-| `-r-xr-xr-x` | 555  | A folder, that others should be able to `cd` into as well, but nobody should modify it.                                                     |
+| `dr-xr-xr-x` | 555  | A folder that others can list and enter, but cannot modify.                                                                                 |
 | `-rw-r--r--` | 644  | Owner can read and write, everyone else can read.                                                                                           |
 | `-rw-rw-rw-` | 666  | All users can read and write but not execute.                                                                                               |
 | `-rwxr-xr-x` | 755  | Owner has full access, others can read and execute the file. Files and folders you want other people to *see*.                              |
@@ -51,14 +51,14 @@ The execute bit allows to enter the directory, and access files and directories 
 
 To view permissions as numerical code: `stat -c %a <filename>`.
 
-What does `s` mean? (click to expand)
-"s", like "x", means something different for directories and regular files.
+### Special permission bits
 
-For files, "x" means "executable" of course. For directories, it means "searchable." Without "x" permission on a directory, you can't set it to be your current directory, or get any of the file information like size, permissions, or inode number, so that you effectively can't access any of the files. If a directory has no "r" permission, you can't get a listing, but if you know a file is there, you can still access the file.
+- `s` in the owner's execute position means setuid (`u+s`). An executable runs with the file owner's effective user ID, subject to system restrictions. `passwd` is commonly setuid root so it can update protected password data.
+- `s` in the group's execute position means setgid (`g+s`). For an executable, this sets the effective group ID. On a directory, new files inherit the directory's group, and new subdirectories inherit setgid. It does not force them to inherit the directory's owner.
+- `t` in the others' execute position means the sticky bit (`+t`). On shared directories such as `/tmp`, it restricts deletion and renaming to the file owner, directory owner or a privileged process.
+- Uppercase `S` or `T` means the special bit is set without the corresponding execute bit.
 
-Now "s", for files, means "setuid exec." If a file has s permission, then it's executable, and furthermore, the user id and/or group id of the process is set to the user or group id of the owner of the file, depending on whether it's the user or group "s" that's set. This is a way to give limited root powers to a user -- a program that runs as root when an ordinary user executes it. For example, the "passwd" program, which can change otherwise write-protected files on behalf of a user, works this way: it's owned by the "bin" group (generally) and has g+s so that it can write to /etc/passwd and/or /etc/opasswd which are also owned by group "bin."
-
-For directories, "s" means "sticky". If a directory has "s", then the owner and/or group of any files put into the directory are set to the owner/group of the directory. This is often used on CVS repositories, so that the files in the repository end up all owned by the same person and/or group, even though they're put in by different people. I use g+s on all the CVS repositories I set up.
+Directory execute permission allows traversal. Read permission allows listing names; accessing files inside also requires traversal permission.
 
 ## File System
 
@@ -115,10 +115,12 @@ Every Six Hours         0 */6 * * *
 Every 12 Hours          0 */12 * * *
 During the Work Day     */5 9-17 * * *
 Every day at Midnight   0 0 * * *
-Every Two Weeks         0 0 * * Sun [ $(expr $(date +%W) % 2) -eq 1 ] && /path/to/command
+Odd ISO Week Sundays    0 0 * * 0 [ $((10#$(date +\%V) % 2)) -eq 1 ] && /path/to/command
 First day, every Month  0 0 1 * *
 January 1st at Midnight 0 0 1 1 *
 ```
+
+Cron treats unescaped `%` characters in the command as newlines, so escape the one in `date +\%V`. The week-number example assumes Bash (`SHELL=/bin/bash` in the crontab) and is not an exact fortnightly schedule across year boundaries.
 
 ## Linux Tools
 
@@ -153,18 +155,16 @@ January 1st at Midnight 0 0 1 1 *
 | grep         | [ripgrep](https://github.com/BurntSushi/ripgrep), [ugrep](https://github.com/Genivia/ugrep), [sift](https://github.com/svent/sift), [fselect](https://github.com/jhspetersson/fselect)                                                                                                                                               |
 | history      | [mcfly](https://github.com/cantino/mcfly)                                                                                                                                                                                                                                                                                            |
 | locate       | [plocate](https://git.sesse.net/?p=plocate)                                                                                                                                                                                                                                                                                          |
-| ls           | [exa](https://github.com/ogham/exa), [lsd](https://github.com/Peltoche/lsd)                                                                                                                                                                                                                                                          |
-| man          | [tldr](https://github.com/tldr-pages/tldr), [cheet](https://github.com/cheat/cheat)                                                                                                                                                                                                                                                  |
+| ls           | [eza](https://github.com/eza-community/eza), [lsd](https://github.com/lsd-rs/lsd) |
+| man          | [tldr](https://github.com/tldr-pages/tldr), [cheat](https://github.com/cheat/cheat) |
 | ping         | [gping](https://github.com/orf/gping), [prettyping](https://github.com/denilsonsa/prettyping)                                                                                                                                                                                                                                        |
 | ps           | [procs](https://github.com/dalance/procs)                                                                                                                                                                                                                                                                                            |
 | sed          | [sd](https://github.com/chmln/sd)                                                                                                                                                                                                                                                                                                    |
-| tar          | [asar](https://github.com/electron/asar)                                                                                                                                                                                                                                                                                             |
 | top          | [btop](https://github.com/aristocratos/btop), [gtop](https://github.com/aksakalli/gtop), [htop](https://github.com/htop-dev/htop/), [tiptop](https://github.com/nschloe/tiptop), [bottom](https://github.com/ClementTsang/bottom), [glances](https://github.com/nicolargo/glances), [bpytop](https://github.com/aristocratos/bpytop) |
 | tree         | [broot](https://github.com/Canop/broot)                                                                                                                                                                                                                                                                                              |
 | sort \| uniq | [huniq](https://github.com/koraa/huniq)                                                                                                                                                                                                                                                                                              |
-| ping         | [gping](https://github.com/orf/gping)                                                                                                                                                                                                                                                                                                |
 
-https://github.com/Xfennec/progress
+[progress](https://github.com/Xfennec/progress) monitors the progress of supported coreutils commands. These tools are alternatives in workflow, not necessarily drop-in replacements. `duf` reports filesystem capacity like `df`, while `dust` summarizes directory usage like `du`.
 
 ### JSON
 
@@ -175,7 +175,7 @@ https://github.com/Xfennec/progress
 
 - [bandwhich](https://github.com/imsnif/bandwhich) is a terminal bandwidth utilization tool
 - [bmon](https://github.com/tgraf/bmon) is a bandwidth monitor and rate estimator.
-- [bv](http://www.ivarch.com/programs/pv.shtml) is a terminal-based tool for monitoring the progress of data through a pipeline.
+- [pv](https://www.ivarch.com/programs/pv.shtml) is a terminal-based tool for monitoring the progress of data through a pipeline.
 - [colorls](https://github.com/athityakumar/colorls) beautifies the terminal's ls command, with color and font-awesome icons.
 - [fuck](https://github.com/nvbn/thefuck) correct previously failed command inputs.
 - [fzf](https://github.com/junegunn/fzf) is a command-line fuzzy finder.
@@ -189,7 +189,7 @@ https://github.com/Xfennec/progress
 - [tokei](https://github.com/XAMPPRocky/tokei) counts your code quickly and presents stats.
 - [viu](https://github.com/atanunq/viu) allows you to view images in the terminal.
 - [watchexec](https://github.com/watchexec/watchexec) executes commands in response to file modifications.
-- [xd](https://github.com/ducaale/xh) is a tool for sending HTTP requests.
+- [xh](https://github.com/ducaale/xh) is a tool for sending HTTP requests.
 
 ### Apps
 
@@ -217,7 +217,7 @@ https://github.com/Xfennec/progress
             '-|-'
 ```
 
-Most commands listed here will work on any linux distributions but if in doubt it will most likely run on the latest Ubuntu.
+These examples target Bash and GNU command-line tools on Linux. Package-management examples using `apt` are specific to Debian-based distributions; `do-release-upgrade` is Ubuntu-specific. Some commands require additional packages or administrator privileges.
 
 Some great helpers:
 
@@ -230,16 +230,16 @@ Some great helpers:
 Random basics
 
 - Show all files: ```ls -halt```
-- Check installed packges: ```sudo tasksel```
-- Update and upgrade: ```sudo apt update && apt -y full-upgrade && apt -y autoremove```
-- Upgrading to a newer release: ```do-release-upgrade```
+- List installed packages (Debian/Ubuntu): ```apt list --installed```
+- Update and upgrade (Debian/Ubuntu): ```sudo apt update && sudo apt full-upgrade && sudo apt autoremove```
+- Upgrade to a newer Ubuntu release: ```sudo do-release-upgrade```
 - Check who is online: ```w```
 - Show all system users: ```cut -d: -f1 /etc/passwd```
 - Save to file: ```ls -halt > result.txt```
 - Append to file: ```echo "add this" >> existing-file.txt```
-- Pipe output e.g. to trash (to not see it): ```grep "stuff" 2> /dev/null```
+- Discard error output: ```grep "stuff" file.txt 2> /dev/null```
 - Change owner of file or dir: ```chown user:group blah```
-- Change owner of file or dir recersive for all folders below: ```chown -R user:group blah```
+- Change owner recursively for a directory and its contents: ```chown -R user:group blah```
 - Change file / dir permissions: ```chmod 600 file```
 - List all open ports: ```netstat -atun```
 
@@ -258,7 +258,7 @@ Cursor
 | Ctrl+A  | Jump to beginning.                  |
 | Ctrl+E  | Jump to end.                        |
 | Ctrl+W  | Delete one word left of the cursor. |
-| Ctrl+U  | Delete entire line.                 |
+| Ctrl+U  | Delete back to the beginning of the line. |
 | Ctrl+Y  | Paste back what you just deleted.   |
 
 ### Script Snippets
@@ -379,7 +379,7 @@ Paste these function in the ~/.bashrc file.
 Make a new folder and cd into it
 
 - Usage: mkcd name1
-- Code: ```mkcd(){ NAME=$1; mkdir -p "$NAME"; cd "$NAME"; }```
+- Code: ```mkcd() { mkdir -p -- "$1" && cd -- "$1"; }```
 
 Alias
 
@@ -387,14 +387,14 @@ Alias
 - Disable "Save workspace" promt when closing R: ```alias R='R --no-save'```
 - Tweak df: ```alias df='df -h'```
 - Tweak du: ```alias du='du -h'```
-- Weather: ```alias wetter='curl wttr.in/${1:-hannover}'```
-- Using Exa instead of ls
+- Weather function: ```wetter() { curl "https://wttr.in/${1:-hannover}"; }```
+- Using eza instead of ls (install `eza` first)
 
     ``` sh
-    alias l='exa'
-    alias la='exa -a'
-    alias ll='exa -lah'
-    alias ls='exa --color=auto'
+    alias l='eza'
+    alias la='eza -a'
+    alias ll='eza -lah'
+    alias ls='eza --color=auto'
     ```
 
 - Finding out which linux you are using: ```uname -m && cat /etc/*release```
@@ -452,25 +452,27 @@ History
 
 Press `Ctrl+R` to search through your history using auto-complete. Press `Ctrl+R` again and it will cycle though the other auto-completion options. Press `Enter` and the command will execute. Press `←`,`→` to edit commands.
 
+History settings apply to Bash, not all Linux shells. `HISTSIZE` controls the in-memory list and `HISTFILESIZE` controls the saved file. Changes appended to `.bashrc` take effect in a new shell or after sourcing it. Clearing history is destructive and does not remove audit logs or copies held by other sessions.
+
 - Location of history file: ```echo $HISTFILE```
 - Clear the history of current shell: ```history -c```
-- Overwrite the history file with the current shell's history: ```history -c | history -w | exit```
+- Overwrite the history file with the current shell's history: ```history -w``` (pipes run history builtins in separate subshells)
 - Delete first 15 entries: ```for i in {1..15}; do history -d 1; done```
 - Clear history completely: ```ln -sf /dev/null ~/.bash_history && history -c && exit```
-- Disable history: ```sudo echo "unset HISTFILE" >> /etc/profile```
+- `sudo echo ... >> /etc/profile` does not elevate the redirection. Review system-wide shell configuration separately rather than assuming this command changes it.
 - Disable history for user "0xfab1": ```echo "unset HISTFILE" >> /home/0xfab1/.bash_profile```
-- Change number of lines stored in an ongoing history list session: ```echo "HISTFILESIZE=10 >> ~/.bashrc```
-- Change amount of lines used for the history stack when it’s written to the history file: ```echo "HISTSIZE=0 >> ~/.bashrc```
+- Set the maximum number of history lines stored in the file: ```echo "HISTFILESIZE=1000" >> ~/.bashrc```
+- Set the maximum number of commands kept in the current shell's history: ```echo "HISTSIZE=1000" >> ~/.bashrc```
 - Top commands used: ```history | awk 'BEGIN {FS="[ \t]+|\\|"} {print $3}' | sort | uniq -c | sort -nr```
 - Commands only used once: ```history | awk 'BEGIN {FS="[ \t]+|\\|"} {print $3}' | sort | uniq -c | sort -n | grep ' 1 '```
 
 More...
 
 - List open file descriptors (-i flag for network interfaces): ```lsof -i :8080```
-- Stream current disk, network, CPU activity, etc: ```dstat -a```
+- Stream current disk, network and CPU activity: ```dstat -a``` (legacy tool; alternatives include `vmstat 1`, `iostat -xz 1` and `sar -n DEV 1`)
 - Trace system calls of a program: ```strace -f -e <syscall> <cmd>```
-- Print currently active processes: ```ps1 aux | head -n20```
-- Visualize process forks: ```ps1tree```
+- Print currently active processes: ```ps aux | head -n20```
+- Visualize process forks: ```pstree```
 - Show size on disk for directories and their contents: ```du -ha```
 - List currently open Internet/UNIX sockets and related information```netstat | head -n20```
 - Find hostname for a remote IP address: ```nslookup <IP address>```
@@ -506,16 +508,16 @@ More...
 - Execute a command and report statistics about how long it took: ```time <cmd>```
 - Send a process in current tty into background and back to foreground: ```CTRL + z ; bg; jobs; fg```
 - Change Default Shell For A User: ```chsh -s /usr/bin/zsh username```
-- Make and Change To That New Directory: ```mkdir new_dir && cd $```
-- Configure Your Server Timezone: ```dpkg-reconfigure tzdata```
-- Kill Everything Running On A Certain Port```sudo kill "sudo lsof -t -i:3000"```
+- Make and change to a new directory: ```mkdir -p new_dir && cd new_dir```
+- Configure your server timezone (Debian/Ubuntu): ```sudo dpkg-reconfigure tzdata```
+- Review processes listening on TCP port 3000: ```sudo lsof -nP -iTCP:3000 -sTCP:LISTEN```; terminate a confirmed process with ```sudo kill PID```
 - See if the http status of the request changes: ```watch -d curl -LIs localhost:3000```
 - Update access and modify time: ```touch README.md```
 - Update access time: ```touch -a README.md```
 - Update modify time: ```touch -m README.md```
-- Show The Size Of Everything In A Directory```ls | xargs du -sh```
+- Show the size of files and directories, including hidden entries: ```find . -mindepth 1 -maxdepth 1 -exec du -sh -- {} +```
 - Saying Yes: ```yes | rm -r ~/some/dir```
-- Show Disk Usage For The Current Directory: ```du -h | sort -nr```
+- Show disk usage for the current directory, largest first: ```du -h | sort -hr```
 
 ### VIM
 
@@ -550,13 +552,13 @@ tmux
 or create a new session with a name e.g. "SessionName"
 
 ``` sh
-tmux new-session -sSessionName
+tmux new-session -s SessionName
 ```
 
 Use these commands to navigate between windows:
 
-- Control + B + N next session
-- Control + B + C new session
+- Press Ctrl+B, then N for the next window.
+- Press Ctrl+B, then C to create a new window.
 
 Join a tmux session (e.g. from a different device or user)
 
@@ -567,7 +569,7 @@ tmux attach
 or be specific:
 
 ``` sh
-tmux attach-sesssion -t SessionName
+tmux attach-session -t SessionName
 ```
 
 Kill first window (0):
@@ -588,11 +590,12 @@ tmux kill-session
 - Line count in a file: ```wc -l <file>```
 - Count unique words in a file: ```cat file.txt | xargs -n1 | sort | uniq -c```
 - Display contents of a zipped text file: ```zcat <file.gz>```
-- Copy a file from remote to local server, or vice versa: ```scp <user@remote_host> <local_path>```
-- List Stats For A File: ```stat -x README.md```
-- Securely Remove Files```srm -vz README.md``` or ```shred -uvz -n 5 README.md```
+- Copy a remote file to the current directory: ```scp user@remote_host:/path/to/file .```
+- Copy a local file to a remote directory: ```scp file.txt user@remote_host:/path/to/directory/```
+- List file metadata (GNU/Linux): ```stat README.md``` (`stat -x` is a macOS/BSD option)
+- Overwrite and remove a file: ```shred -uvz -n 5 README.md``` (not reliable on SSDs, copy-on-write filesystems, snapshots or backups)
 - Securely Remove Files after rm was used: ```sfill -lvz /home```
-- Copying File Contents To System Paste Buffer: ```cat some-file.txt | pbcopy```
+- Copy file contents to the clipboard: ```wl-copy < some-file.txt``` (Wayland, `wl-clipboard`) or ```xclip -selection clipboard < some-file.txt``` (X11, `xclip`); `pbcopy` is macOS-only
 - Exclude A Directory With Find: ```find . -type f -not -path './.git/*' -ctime -10```
 - File Type Info With File: ```file data.txt```
 - Find Newer Files than this file: ```find blog -name '*.md' -newer blog/first-post.md```
@@ -600,48 +603,56 @@ tmux kill-session
 - Hexdump A Compiled File: ```cat Hello.class | hexdump -C```
 - Grep For Files Without A Match: ```grep -L "foobar" ./*```
 - Grep For Files With Multiple Matches: ```grep -rl "match1" src/css | xargs grep -l "match2"```
-- Add "new entry" in line 13 of file "file.txt": ```sed -n -i 'p;13a new entry' file.txt```
-- Remove lines under n (e.g. 6) characters: ```sed -E '/^.{,6}$/d' /path/to/input/file > /path/to/output/file``` or ```gsed -E '/^.{,6}$/d' /path/to/input/file > /path/to/output/file```
-- Sort Alphabetically and Remove Duplicates: ```sort -us -o /path/to/output/file /path/to/input/file``` or ```bash -c "LC_ALL='C' gsort -us -o /path/to/output/file /path/to/input/file"```
+- Insert "new entry" before line 13: ```sed -i '13i new entry' file.txt```
+- Remove lines with fewer than 6 characters: ```sed -E '/^.{0,5}$/d' input.txt > output.txt```
+- Sort alphabetically and remove duplicate lines: ```LC_ALL=C sort -u -o output.txt input.txt```
 
 ### Validate
 
-- Valid IPv4 Address: ```grep -E -o "(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.(25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)"```
-- Valid IPv4 CIDR Range: ```grep -E -o "^(([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])\.){3}([0-9]|[1-9][0-9]|1[0-9]{2}|2[0-4][0-9]|25[0-5])(\/(3[0-2]|[1-2][0-9]|[0-9]))"```
-- Valid IPv6 Address: ```grep -E -o "^s*((([0-9A-Fa-f]{1,4}:){7}([0-9A-Fa-f]{1,4}|:))|(([0-9A-Fa-f]{1,4}:){6}(:[0-9A-Fa-f]{1,4}|((25[0-5]|2[0-4]d|1dd|[1-9]?d)(.(25[0-5]|2[0-4]d|1dd|[1-9]?d)){3})|:))|(([0-9A-Fa-f]{1,4}:){5}(((:[0-9A-Fa-f]{1,4}){1,2})|:((25[0-5]|2[0-4]d|1dd|[1-9]?d)(.(25[0-5]|2[0-4]d|1dd|[1-9]?d)){3})|:))|(([0-9A-Fa-f]{1,4}:){4}(((:[0-9A-Fa-f]{1,4}){1,3})|((:[0-9A-Fa-f]{1,4})?:((25[0-5]|2[0-4]d|1dd|[1-9]?d)(.(25[0-5]|2[0-4]d|1dd|[1-9]?d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){3}(((:[0-9A-Fa-f]{1,4}){1,4})|((:[0-9A-Fa-f]{1,4}){0,2}:((25[0-5]|2[0-4]d|1dd|[1-9]?d)(.(25[0-5]|2[0-4]d|1dd|[1-9]?d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){2}(((:[0-9A-Fa-f]{1,4}){1,5})|((:[0-9A-Fa-f]{1,4}){0,3}:((25[0-5]|2[0-4]d|1dd|[1-9]?d)(.(25[0-5]|2[0-4]d|1dd|[1-9]?d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){1}(((:[0-9A-Fa-f]{1,4}){1,6})|((:[0-9A-Fa-f]{1,4}){0,4}:((25[0-5]|2[0-4]d|1dd|[1-9]?d)(.(25[0-5]|2[0-4]d|1dd|[1-9]?d)){3}))|:))|(:(((:[0-9A-Fa-f]{1,4}){1,7})|((:[0-9A-Fa-f]{1,4}){0,5}:((25[0-5]|2[0-4]d|1dd|[1-9]?d)(.(25[0-5]|2[0-4]d|1dd|[1-9]?d)){3}))|:)))(%.+)?s*"```
-- Valid IPv4 CIDR Range: ```grep -E -o "^s*((([0-9A-Fa-f]{1,4}:){7}([0-9A-Fa-f]{1,4}|:))|(([0-9A-Fa-f]{1,4}:){6}(:[0-9A-Fa-f]{1,4}|((25[0-5]|2[0-4]d|1dd|[1-9]?d)(.(25[0-5]|2[0-4]d|1dd|[1-9]?d)){3})|:))|(([0-9A-Fa-f]{1,4}:){5}(((:[0-9A-Fa-f]{1,4}){1,2})|:((25[0-5]|2[0-4]d|1dd|[1-9]?d)(.(25[0-5]|2[0-4]d|1dd|[1-9]?d)){3})|:))|(([0-9A-Fa-f]{1,4}:){4}(((:[0-9A-Fa-f]{1,4}){1,3})|((:[0-9A-Fa-f]{1,4})?:((25[0-5]|2[0-4]d|1dd|[1-9]?d)(.(25[0-5]|2[0-4]d|1dd|[1-9]?d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){3}(((:[0-9A-Fa-f]{1,4}){1,4})|((:[0-9A-Fa-f]{1,4}){0,2}:((25[0-5]|2[0-4]d|1dd|[1-9]?d)(.(25[0-5]|2[0-4]d|1dd|[1-9]?d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){2}(((:[0-9A-Fa-f]{1,4}){1,5})|((:[0-9A-Fa-f]{1,4}){0,3}:((25[0-5]|2[0-4]d|1dd|[1-9]?d)(.(25[0-5]|2[0-4]d|1dd|[1-9]?d)){3}))|:))|(([0-9A-Fa-f]{1,4}:){1}(((:[0-9A-Fa-f]{1,4}){1,6})|((:[0-9A-Fa-f]{1,4}){0,4}:((25[0-5]|2[0-4]d|1dd|[1-9]?d)(.(25[0-5]|2[0-4]d|1dd|[1-9]?d)){3}))|:))|(:(((:[0-9A-Fa-f]{1,4}){1,7})|((:[0-9A-Fa-f]{1,4}){0,5}:((25[0-5]|2[0-4]d|1dd|[1-9]?d)(.(25[0-5]|2[0-4]d|1dd|[1-9]?d)){3}))|:)))(%.+)?s*(\/(12[0-8]|1[0-1][0-9]|[1-9][0-9]|[0-9]))"```
-- Valid Hostname: ```grep -E -o "^(([a-zA-Z]|[a-zA-Z][a-zA-Z0-9-]*[a-zA-Z0-9])\.)*([A-Za-z]|[A-Za-z][A-Za-z0-9-]*[A-Za-z0-9])"```
-- Regex Escape String: ```sed -E 's/([\.\\\+\*\?\[\^\]\$\(\)\{\}\=\!\<\>\|\:\-\#])/\\1/'```
-- Regex Base64: ```sed -E '^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}\=|[A-Za-z0-9+/]{3}=)?$'```
-- Credit Card Numbers: ```grep -E -o "(^4[0-9]{12}(?:[0-9]{3})?$)|(^(?:5[1-5][0-9]{2}|222[1-9]|22[3-9][0-9]|2[3-6][0-9]{2}|27[01][0-9]|2720)[0-9]{12}$)|(3[47][0-9]{13})|(^3(?:0[0-5]|[68][0-9])[0-9]{11}$)|(^6(?:011|5[0-9]{2})[0-9]{12}$)|(^(?:2131|1800|35\d{3})\d{11}$)```
-- Email Addresses: ```grep -E -o "(([a-zA-Z0-9_\-\.]+)@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.)|(([a-zA-Z0-9\-]+\.)+))([a-zA-Z]{2,4}|[0-9]{1,3})(\]?)(\s*;\s*|\s*$))*```
-- Grab Everything Before the First Comma ```grep -E -o "^.[^,]*(?=(\,))```
-- Filenames```grep -E -o "[^\\\/:*?"<>|\r\n]+$```
-- Hash - MD5 ```grep -E -o "[a-fA-F0-9]{32}```
-- Hash - SHA1 ```grep -E -o "[a-fA-F0-9]{40}```
-- Hash - SHA256 ```grep -E -o "[a-fA-F0-9]{64}```
-- Hash - SHA512 ```grep -E -o "[a-fA-F0-9]{128}```
-- Hex ```grep -E -o "/^#?([a-f0-9]{6}|[a-f0-9]{3})$/```
-- Phone Numbers ```grep -E -o "^(\+\d{1,2}\s)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}$```
-- MAC Address ```grep -E -o "^([0-9A-Fa-f]{2}[:-]){5}([0-9A-Fa-f]{2})$```
-- URLs ```grep -E -o "(https?:\/\/)?(www\.)?[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9()]{1,6}\b([-a-zA-Z0-9()!@:%_\+.~#?&\/\/=]*)```
-- Valid URLs ```grep -E -o "\b((ht|f)tp(s)?:\/\/|www\.)+[-a-zA-Z0-9@:%._\+~#=]{1,256}\.[a-zA-Z0-9]{2,}((\/)?([-a-zA-Z0-9@:%_\+.~#?&\/=]*)?)\b```
-- US Social Security Numbers ```grep -E -o "^(?!0{3})(?!6{3})[0-8]\d{2}-(?!0{2})\d{2}-(?!0{4})\d{4}$```
+These filters read one value per line from standard input. Anchored patterns check the whole line. Format checks do not prove that an address, account, card or identifier exists.
+
+- IPv4 address (no leading-zero octets): ```grep -E '^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])$'```
+- IPv4 CIDR (allows host bits): ```grep -E '^((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])\.){3}(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])/(3[0-2]|[12][0-9]|[0-9])$'```
+- Hostname format (ASCII labels, at most 63 characters per label): ```grep -E '^([A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.)*[A-Za-z0-9]([A-Za-z0-9-]{0,61}[A-Za-z0-9])?\.?$'``` (also enforce the overall DNS length limit)
+- Escape special characters for a literal extended regex: ```sed 's/[][\\.^$*+?(){}|]/\\&/g'``` (a `sed` replacement string requires different escaping)
+- Base64 structure: ```grep -E '^([A-Za-z0-9+/]{4})*([A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$'``` (does not check canonical padding bits)
+- Payment card number shape: ```grep -E '^[0-9]{13,19}$'``` (issuer rules and a Luhn check are also required)
+- Simple email address format: ```grep -E '^[A-Za-z0-9._%+-]+@[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?(\.[A-Za-z0-9]([A-Za-z0-9-]*[A-Za-z0-9])?)+$'``` (not complete RFC validation)
+- Everything before the first comma: ```cut -d, -f1```
+- Linux filename component: ```grep -E '^[^/]+$'``` (also reject `.` and `..`; Linux filenames cannot contain NUL)
+- MD5 hex digest: ```grep -E '^[a-fA-F0-9]{32}$'```
+- SHA1 hex digest: ```grep -E '^[a-fA-F0-9]{40}$'```
+- SHA256 hex digest: ```grep -E '^[a-fA-F0-9]{64}$'```
+- SHA512 hex digest: ```grep -E '^[a-fA-F0-9]{128}$'```
+- Three- or six-digit hex color: ```grep -E '^#?([a-fA-F0-9]{6}|[a-fA-F0-9]{3})$'```
+- North American phone number shape: ```grep -E '^(\+1[ .-]?)?(\([0-9]{3}\)|[0-9]{3})[ .-]?[0-9]{3}[ .-]?[0-9]{4}$'```
+- MAC address (consistent separator): ```grep -E '^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$|^([0-9A-Fa-f]{2}-){5}[0-9A-Fa-f]{2}$'```
+- Extract HTTP(S) URL candidates: ```grep -Eo "https?://[^[:space:]<>\"']+"``` (use a URL parser for validation)
+- US Social Security Number format: ```grep -P '^(?!000|666|9[0-9]{2})[0-9]{3}-(?!00)[0-9]{2}-(?!0000)[0-9]{4}$'``` (`-P` requires PCRE support in GNU grep; this does not verify issuance)
+
+Use an IP parser rather than a long regex for IPv6, compressed addresses and CIDR ranges. With Python 3 installed, these commands validate one argument, print the parsed value, and exit with an error for invalid input:
+
+``` sh
+python3 -c 'import ipaddress, sys; print(ipaddress.IPv6Address(sys.argv[1]))' '2001:db8::1'
+python3 -c 'import ipaddress, sys; print(ipaddress.IPv6Network(sys.argv[1], strict=False))' '2001:db8::1/64'
+```
+
+`strict=False` accepts host bits and normalizes the network; use `strict=True` to require an exact network address.
 
 ### Network Stuff
 
-- Find Device in Monitoring Mode: ```iwconfig 2>/dev/null | grep "Mode\\:Monitor" | awk '{print $1}'```
-- Find Access Point: ```iwconfig 2>&1 | sed -n -e 's/^.\*Access Point: //p'```
-- Linux IPv6 search devices in local network: ```ping6 -c 2 -I en0 -w ff02::1```
-- Show Linux network ports with process ID’s (PIDs): ```netstat -tulpn```
+- List wireless interfaces and their types: ```iw dev``` (look for `type monitor`)
+- Show the connected access point: ```iw dev wlan0 link``` (replace `wlan0` with your interface)
+- Probe the IPv6 all-nodes multicast group on your local network: ```ping -6 -c 2 -I eth0 -w 3 ff02::1``` (replace `eth0`; not all devices respond)
+- Show listening TCP/UDP ports and process IDs: ```sudo ss -tulpn```
 - Watch TCP, UDP open ports in real time with socket summary: ```watch ss -stplu```
 - Show established connections: ```lsof -i```
 - Change MAC address: ```macchanger -m MACADDR INTR```
-- Change MAC address using ifconfig: ```ifconfig eth0 hw ether MACADDR```
-- Get hostname for IP address```nbtstat -A x.x.x.x```
-- Block access to e.g. "google.com" from the host machine```tcpkill -9 host google.com```
-- Enable IP forwarding: ```echo "1" > /proc/sys/net/ipv4/ip_forward```
-- Change DNS to 1.1.1.1: ```echo "1.1.1.1" > /etc/resolv.conf```
+- Change a MAC address temporarily: ```sudo ip link set dev eth0 down && sudo ip link set dev eth0 address MACADDR && sudo ip link set dev eth0 up``` (replace placeholders; this interrupts the connection)
+- Query a remote NetBIOS name: ```nmblookup -A 192.0.2.1``` (Samba tools; `nbtstat` is Windows-only)
+- `tcpkill` attempts to reset matching TCP connections; it is not a persistent firewall rule and does not block UDP.
+- Enable IPv4 forwarding temporarily: ```sudo sysctl -w net.ipv4.ip_forward=1```
+- On systemd-resolved systems, set DNS temporarily: ```sudo resolvectl dns eth0 1.1.1.1``` (replace `eth0`; configure persistent DNS in your network manager rather than overwriting managed `/etc/resolv.conf`)
 - Nmap scan every interface that is assigned an IP: ```ifconfig -a | grep -Po '\b(?!255)(?:\d{1,3}\.){3}(?!255)\d{1,3}\b' | xargs nmap -A -p0-```
 - Extract your external IP address using dig: ```dig +short myip.opendns.com @resolver1.opendns.com```
 
@@ -709,10 +720,10 @@ echo -ne "\033#8";X=`tput cols`;Y=`tput lines`;((a=$X/2));((b=$Y/2));d=1;while c
 ### Other Stuff
 
 - Reboot: ```init 6```
-- Compile C code: ```gcc -o output.c input.c```
-- Compile 32 bit binary on 64 bit Linux: ```gcc -m32 -o output.c input.c```
-- Disable bash history logging: ```unset HISTORYFILE```
-- Connect to RDP server from Linux.```rdesktop X.X.X.X```
+- Compile C code: ```gcc -Wall -Wextra -o output input.c```
+- Compile a 32-bit binary on 64-bit Linux: ```gcc -m32 -o output input.c``` (requires multilib toolchain and libraries)
+- Bash uses `HISTFILE`, not `HISTORYFILE`, for its history-file path.
+- Connect to an RDP server from Linux: ```xfreerdp /v:192.0.2.1 /u:username``` (FreeRDP; some distributions name the binary `xfreerdp3`)
 - Kill current session: ```kill -9 $$```
 - Clear bash history: ```cat /dev/null > ~/.bash_history```
-- one-time table: ```for i in {1..12}; do for j in $(seq 1 $i); do echo -ne $iÃ—$j=$((i*j))\\t;done; echo;done```
+- Multiplication table: ```for i in {1..12}; do for j in $(seq 1 "$i"); do printf '%s x %s = %s\t' "$i" "$j" "$((i*j))"; done; echo; done```
