@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2025-03-31
-description: Hello World in Piet with the matching pixel art by Kelly Boothby.
+description: Programs that look like art, from Piet bitmaps and Unicode strands to donut-shaped C and JavaScript quines.
 tags:
 - Tech
 - Art
@@ -11,31 +11,31 @@ tags:
 
 ## Piet
 
-Hello World in [Piet](https://www.dangermouse.net/esoteric/piet/samples.html) with the matching pixel art by Kelly Boothby.
+[Piet](https://www.dangermouse.net/esoteric/piet.html), designed by David Morgan-Mar, uses colored bitmaps as programs. Changes in hue and lightness between color blocks select stack operations; the blocks are measured in units called **codels**.
+
+This [World Hello World](https://www.dangermouse.net/esoteric/piet/samples.html) program by Kelly Boothby incorporates a globe into its pixel art. Use the linked original bitmaps for execution: their exact colors and codel sizes matter, while the WebP images here are display previews.
 
 ![piet-hello-world](_piet-hello-world.webp)
 
-Another great work of art is [Matthias Ernst](https://lutter.cc) [piet program](https://lutter.cc/piet/) which interprets [brainfuck](https://en.wikipedia.org/wiki/Brainfuck).
+Another great work of art is Matthias Ernst's [Brainfuck interpreter in Piet](https://lutter.cc/piet/). Its input is a [Brainfuck](https://en.wikipedia.org/wiki/Brainfuck) program, a `|` separator, and the program's input.
 
 ![piet-brainfuck](_piet-brainfuck.gif)
 
-There are also attempts to write a piet program and a piet like art work.
-
-One last great example for a piet program which I like a lot is by Richard Mitton. This program calculates an approximation of pi by dividing a circular area by the radius twice. A more accurate value can be obtained by using a bigger program and therewith circle :)
+One last Piet program I particularly like is Richard Mitton's approximation of pi. It divides a circular block's area by its radius twice. A bigger program gives a bigger circle and a more accurate approximation :) Its output omits the decimal point after the 3.
 
 ![piet_pi](_piet_pi.webp)
 
 ## AllRGB
 
-The objective of [allRGB](https://allrgb.com/) is simple: To create images with one pixel for every RGB color (16,777,216); not one color missing, and not one color twice.
+The objective of [allRGB](https://allrgb.com/) is simple: create an image with one pixel for each of the **16,777,216 colors in 24-bit RGB**. No color missing, and no color twice. A square image is 4096x4096 pixels, since `4096² = 256³`.
 
-[This picture](https://allrgb.com/recursive) from [yashe](https://allrgb.com/yashe) includes its own code.
+[Recursive](https://allrgb.com/recursive) by [Yashe](https://allrgb.com/yashe) includes its own code. The image below is a resized preview; the [original PNG](https://allrgb.com/images/recursive.png) contains the full pixel data.
 
 ![allrgb-recursive](_allrgb-recursive.webp)
 
 ## Donut
 
-Code in the shape of a donut creating a rotating donut :)
+Andy Sloane's code in the shape of a donut creates a rotating ASCII donut :) A depth buffer handles hidden surfaces, and character brightness represents lighting.
 
 Source:
 
@@ -44,7 +44,16 @@ Source:
 - Update 2: <https://www.a1k0n.net/2011/07/20/donut-math.html>
 - Update 3: <https://www.a1k0n.net/2021/01/13/optimizing-donut.html>
 
-C code:
+### C
+
+This is the author's compact 2021 version, which avoids a math-library dependency. Save it as `donut.c`. On Linux, GCC can supply its omitted headers without changing the artwork:
+
+```sh
+gcc -std=gnu89 -include stdio.h -include string.h -include unistd.h donut.c -o donut
+./donut
+```
+
+Ctrl+C stops the animation.
 
 ``` c
              i,j,k,x,y,o,N;
@@ -69,14 +78,15 @@ t*d);o=x+80*y;N          =8*((g*a-G*h*e)
              .@a1k0n 2021.*/
 ```
 
-javascript version:
+### JavaScript
+
+Add `<pre id="d"></pre>` to an HTML page and use this script. It draws one frame initially; call `anim1()` to start or stop the animation.
 
 ``` js
 (function() {
 var _onload = function() {
   var pretag = document.getElementById('d');
-  var canvastag = document.getElementById('canvasdonut');
-  var tmr1 = undefined, tmr2 = undefined;
+  var tmr1 = undefined;
   var cA=1, sA=0, cB=0, sB=1;
 
   var R=function(tanangle, x, y) {
@@ -122,7 +132,7 @@ var _onload = function() {
       xy = R(.07, cj, sj);
       cj = xy[0]; sj = xy[1];
     }
-    pretag.innerHTML = b.join("");
+    pretag.textContent = b.join("");
   };
 
   window.anim1 = function() {
@@ -137,10 +147,10 @@ var _onload = function() {
   asciiframe();
 }
 
-if(document.all)
-  window.attachEvent('onload',_onload);
+if(document.readyState === "loading")
+  document.addEventListener("DOMContentLoaded", _onload, { once: true });
 else
-  window.addEventListener("load",_onload,false);
+  _onload();
 })();
 ```
 
@@ -177,9 +187,9 @@ it(B = "\\\\")./*           G####B" #       */join(B+B).split\
 
 Here is [a video how it was created](https://www.youtube.com/watch?v=RTxtiLp1C8Y&t=1080s).
 
-### JS mandelbrot
+### JS Mandelbrot
 
-This is a [JS mandelbrot](https://aem1k.com/mandelcode/) code that looks like the zoomed out mandelbrot
+This [JS Mandelbrot program](https://aem1k.com/mandelcode/) looks like a zoomed-out Mandelbrot set. Its original HTML page places the script inside `<pre id="P">`, allowing it to read and display its own source. Clicking toggles the zoom animation.
 
 ```txt
                                   E
@@ -203,9 +213,9 @@ This is a [JS mandelbrot](https://aem1k.com/mandelcode/) code that looks like th
                                   2
 ```
 
-## random dungeon generator
+## Random Dungeon Generator
 
-A random dungeon generator that fits on a business card by [Bob Nystrom aka munificent](https://github.com/munificent)
+A random dungeon generator that fits on a business card by [Bob Nystrom aka munificent](https://github.com/munificent). Save the code as `dungeon.c` and compile it as C99, for example with `gcc -std=c99 dungeon.c -o dungeon`. It prints an 80-column, 40-row map; its time-based random seed changes the layout between runs.
 
 ```txt
 #include <time.h> //  Robert Nystrom
@@ -243,7 +253,7 @@ H,0,W) {i c=m[y][x]; putchar(c=='!'?
 '#':c);if(x==W-1)printf("\n");}r 0;}
 ```
 
-output examples
+Output example:
 
 ```txt
 
@@ -287,13 +297,13 @@ output examples
   #..............#                                                 #..$......#  
   #..............#                                                 #.........#  
   ################                                                 ###########
-  ```
-  
+```
+
 ## Rivulet
 
-[Rivulet](https://github.com/rottytooth/Rivulet) is a programming language composed of flowing strands, written using semigraphic characters. These strands are not pictographic; their flow does not visually simulate computation. There are four distinct types of strands, each with its own symbolism and grammatical structure. Combined, they form glyphs—compact blocks of code in which multiple strands execute in unison.
+[Rivulet](https://github.com/rottytooth/Rivulet) is a list-based programming language written in Unicode box-drawing characters. Strands form glyphs, with four strand types governing data and control flow.
 
-Example (Fibonacci program)
+Fibonacci example; the project's [tutorial](https://github.com/rottytooth/Rivulet/blob/main/tutorial_fibonacci.md) explains its construction.
 
 ```riv
    ╵──╮───╮╭─    ╵╵╭────────╮
@@ -309,13 +319,13 @@ Example (Fibonacci program)
       │ │ ╰─╯                  │     │   │
       ╰─╯            ╷         ╰──── ╰───╯╷
 
-   ╵╵ ╭──  ──╮  ╭─╮         ╵╰─╮
-      ╰─╮  ╭─╯╭─╯ │          ╴─╯
-       ╶╯╵╶╯  │ ╷╶╯          ╭─╮
-     ╭─╮ ╰────╯ │   ╭─╮        │
-     │ ╰────╮ ╭─╯ ╭╴│ │      ╭─╯
-     ╰────╮ │ │ │ │ │ │      │
-     ╭────╯ │ │ ╰─╯ │ ╷      ╰─╷
+   ╵╵ ╭──  ──╮  ╭─╮         ╵╰─╮ ╰─╮
+      ╰─╮  ╭─╯╭─╯ │          ╴─╯ ╴─╯
+       ╶╯╵╶╯  │ ╷╶╯          ╭─╮ ╭─╮
+     ╭─╮ ╰────╯ │   ╭─╮        │   │
+     │ ╰────╮ ╭─╯ ╭╴│ │      ╭─╯ ╭─╯
+     ╰────╮ │ │ │ │ │ │      │   │
+     ╭────╯ │ │ ╰─╯ │ ╷      ╰─  ╰─ ╷
      ╰────╮ │ ╰─────╯ │  
           │ ╰─────────╯╷
 ```

@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-28
-description: 'TIL: Google Cloud offers a function for its storage solution: "Requester Pays". With this model, the costs for downloading data are not borne by the ...'
+description: How Cloud Storage Requester Pays assigns access charges to a requester's billing project.
 tags:
 - Tech
 - Cloud
@@ -11,8 +11,18 @@ tags:
 
 ![OldManYellsAtCloud](_OldManYellsAtCloud.svg)
 
-## Requester pays
+## Requester Pays
 
-TIL: Google Cloud offers a function for its storage solution: "Requester Pays". With this model, the costs for downloading data are not borne by the provider, as is usually the case, but by the user who downloads the data. This principle makes it easier and cheaper for providers of publicly accessible data, as they do not have to pay for unexpectedly high download numbers or unauthorized access. This allows them to make their data widely accessible without the risk of unforeseeable costs.
+TIL: Cloud Storage offers **Requester Pays**. A requester supplies a billing project, which pays the applicable request/data-processing and network-access charges. The bucket owner's project still pays for storing the objects, including any early-deletion charges.
 
-Source: <https://cloud.google.com/storage/docs/requester-pays?hl=de>
+The requester needs permission to access the objects and `serviceusage.services.use` on the billing project; **Service Usage Consumer** includes that permission. Supplying a billing project does not grant access to otherwise restricted data.
+
+For example, download an object while specifying the project to bill:
+
+```sh
+gcloud storage cp gs://BUCKET_NAME/OBJECT_NAME ./downloaded-object --billing-project=BILLING_PROJECT_ID
+```
+
+Most requests without a billing project fail with `400 UserProjectMissing`. An exception is a requester with `resourcemanager.projects.createBillingAssignment` on the bucket's project: access charges can be billed to that project instead.
+
+Sources: [Requester Pays](https://cloud.google.com/storage/docs/requester-pays) and [usage instructions](https://cloud.google.com/storage/docs/using-requester-pays).

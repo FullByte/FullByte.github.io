@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: Technical information on screens in movies often is just made up random stuff.
+description: Create movie-style terminal visuals by displaying random bytes with hexyl.
 tags:
 - Tech
 - Art
@@ -9,22 +9,26 @@ tags:
 
 # Movies
 
-Technical information on screens in movies often is just made up random stuff.
+Technical information on screens in movies is often made-up data chosen for its appearance.
 
-Here are some exaples on how to create some nice visuals with no deeper meaning:
+Here is a way to create similar visuals with no deeper meaning:
 
-## Hex Editor
+## Hex Viewer
 
-Use a hexeditor like [hexyl](https://github.com/sharkdp/hexyl) to show random information.
+Use [hexyl](https://github.com/sharkdp/hexyl), a colorized hex viewer, to display random bytes. It shows hexadecimal values alongside a character representation; it does not edit the input.
 
-Install
+Install on Debian or Ubuntu:
 
 ```sh
 sudo apt install hexyl
 ```
 
-Run this
+Run this in Bash on Linux. Each frame reads 512 fresh bytes from `/dev/urandom`; the loop stops after 1,000 frames, or earlier with Ctrl+C:
 
-```sh
-for n in $(seq 1 1000) ; do hexyl -n 512 /dev/urandom && sleep 0.1 && clear ; done
+```bash
+for ((n = 0; n < 1000; n++)); do
+    clear
+    hexyl --color always -n 512 /dev/urandom || break
+    sleep 0.1
+done
 ```

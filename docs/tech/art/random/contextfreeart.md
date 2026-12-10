@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: Context Free is a program that generates images from written instructions called a grammar. The program follows the instructions in a few seconds to ...
+description: Generate insect-like avatars from a Context Free grammar and automate batches with PowerShell.
 tags:
 - Tech
 - Art
@@ -10,7 +10,7 @@ tags:
 # Context Free Art
 <!-- markdownlint-disable MD010 -->
 
-Context Free is a program that generates images from written instructions called a grammar. The program follows the instructions in a few seconds to create images that can contain millions of shapes.
+Context Free generates images from written instructions called a grammar. Recursive rules, geometric transformations, and random choices can turn a compact `.cfdg` file into a detailed image.
 
 | What          | Where                                         |
 |---------------|-----------------------------------------------|
@@ -21,10 +21,9 @@ Context Free is a program that generates images from written instructions called
 
 One of my favorite creations with Context Free is [insectivore](https://www.contextfreeart.org/gallery/view.php?id=3215) by [kipling](https://www.contextfreeart.org/gallery/search.php?by=kipling)
 
-I shortened the code and modified some values. The idea was to create a unique but same looking avatar for online accounts.
-In practice it wasn't practical to create new avatars on the fly so I pre-created avatars and moved them to "used" whenever uploaded.
+I shortened the code and modified some values to create unique avatars with a consistent look for online accounts. Generating them on demand was impractical, so I pre-created a batch and moved each avatar to "used" after uploading it.
 
-Here is the Context Free code to create the image:
+Save this Context Free 3 grammar as `avatar.cfdg`:
 
 ``` cfdg
 startshape X
@@ -62,25 +61,43 @@ shape SPOT
 	rule 2 {SPOT[] CIRCLE[a -.5 b 1 s .5 sat -1]}
 ```
 
-To create many images simply loop the image creation step. The following PowerShell script assumes the cfdg file and the ps1 script are placed in the Context Free program folder which contains the required `ContextFreeCLI.exe`.
+### Generate a Batch
+
+Save the following as a `.ps1` script beside `avatar.cfdg` and `ContextFreeCLI.exe`. Paths are based on the script's directory, so it can be run from another working directory. Unique filenames prevent batches from overwriting one another, and a failed render stops the batch.
 
 ``` ps1
-function GenerateAvatars ([string] $InputFile, [string] $OutputPrefix, [int] $Amount) {
-    $ContextFreeCLI = $PSScriptRoot + '\ContextFreeCLI.exe'
-    $InputFile = $PSScriptRoot + "\" + $InputFile
+function GenerateAvatars (
+    [string] $InputFile,
+    [string] $OutputPrefix,
+    [ValidateRange(0, 2147483647)] [int] $Amount
+) {
+    $ContextFreeCLI = Join-Path $PSScriptRoot 'ContextFreeCLI.exe'
+    $InputFile = Join-Path $PSScriptRoot $InputFile
 
-    while($Amount -ne 0)
-    {
-        $Amount--        
-        $OutputFile = $PSScriptRoot + '\' + $OutputPrefix + "_" + ((New-TimeSpan -Start (Get-Date "01/01/1970") -End (Get-Date)).Ticks).ToString() + ".png"
-        
+    if (-not (Test-Path -LiteralPath $ContextFreeCLI -PathType Leaf)) {
+        throw "Context Free CLI not found: $ContextFreeCLI"
+    }
+    if (-not (Test-Path -LiteralPath $InputFile -PathType Leaf)) {
+        throw "Grammar file not found: $InputFile"
+    }
+
+    for ($Index = 0; $Index -lt $Amount; $Index++) {
+        $Name = '{0}_{1}.png' -f $OutputPrefix, [guid]::NewGuid().ToString('N')
+        $OutputFile = Join-Path $PSScriptRoot $Name
         $AllArgs = @('/s666', '/c', $InputFile, $OutputFile)
-        & $ContextFreeCLI $AllArgs
-     }    
+        & $ContextFreeCLI @AllArgs
+        if ($LASTEXITCODE -ne 0) {
+            throw "Context Free render failed with exit code $LASTEXITCODE for $OutputFile"
+        }
+    }
 }
 
 GenerateAvatars "avatar.cfdg" "avatar" 10
 ```
+
+`/s666` sets a 666x666 rendering canvas; `/c` crops the output, so the saved dimensions can be smaller. The CLI chooses a random variation by default. Add a fixed variation such as `/vABCDEF` to `$AllArgs` to reproduce a particular result. See the [CLI reference](https://github.com/MtnViewJohn/context-free/blob/main/cfdg.1).
+
+### Results
 
 Here are some examples of how the results vary:
 

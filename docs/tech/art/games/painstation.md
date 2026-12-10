@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: The "PainStation" is an interactive art piece and a unique twist on the classic video game Pong. In this version of Pong, the players not only play the ...
+description: PainStation, Tekken Torture Tournament, and the fictional NerveGear connect virtual games with physical consequences.
 tags:
 - Tech
 - Art
@@ -11,31 +11,20 @@ tags:
 
 ## PainStation
 
-The "PainStation" is an interactive art piece and a unique twist on the classic video game Pong. In this version of Pong, the players not only play the game on a screen but also experience physical sensations based on the game's progress. These sensations can include heat, a shock, or a whipping-like effect, delivered through the console to the player's hand.
-
-The idea behind PainStation is to explore the relationship between physical pain and virtual experiences. It challenges the conventional boundaries of video gaming by introducing real consequences to the virtual actions of the players. The piece has been both controversial and intriguing, sparking conversations about the nature of gaming, art, and the human experience of pain.
+[PainStation](https://www.painstation.de/idea.html) is a Pong-like interactive artwork that connects mistakes in the game to physical feedback at the player's hand. Volker Morawe and Tilman Reiff completed the [original in 2001](https://www.painstation.de/history.html) while studying at the Academy of Media Arts Cologne.
 
 ![painstation](_painstation.webp)
 
-## NerveGear
-
-While VR can distract from real world pain, there are devices that pass on the game educed pain and even kill the player.
-
-The "NerveGear" is a fictional virtual reality (VR) headset featured in the light novel and anime series "Sword Art Online" (SAO). Created by the writer Reki Kawahara, NerveGear represents a highly advanced piece of technology in the SAO universe.
-
-Key features of NerveGear include:
-
-- Full-Dive Technology: NerveGear is designed to intercept signals from the user's brain, effectively allowing them to control their in-game character with their thoughts, just as they would move their physical body. This creates an immersive full-dive VR experience.
-- Sensory Experience: The device is capable of simulating sensory experiences, including sight, sound, smell, taste, and touch, making the virtual world indistinguishable from the real world to the user.
-- Safety Controversy: In the storyline of "Sword Art Online", the NerveGear becomes controversial because it can trap players within the virtual world and has the potential to cause real harm, up to and including death, if certain conditions in the game are met.
-- Cultural Impact: NerveGear had a significant impact on popular culture, especially among fans of VR and gaming. It represents an extreme vision of the future of virtual reality, where the boundaries between the virtual and real worlds are almost entirely blurred.
-
-![NerveGear](_NerveGear.webp)
-
 ## Tekken Torture Tournament
 
-The "Tekken Torture Tournament" was a performance art event that added a physical dimension to the playing of the popular fighting video game "Tekken." Participants played the Tekken video game while wearing devices that delivered electric shocks to them in response to events in the game. For instance, when a player's character was hit in the game, the corresponding player would receive a real, albeit mild, electric shock. This added an unusual and visceral element to the gaming experience, merging the virtual and physical worlds in a very direct way.
-
-The purpose of such an event was typically to explore and comment on the relationship between physicality and virtual experiences, similar to other art installations that blend digital technology with real-world elements. It raised questions about the nature of video gaming, entertainment, and the human threshold for experiencing pain or discomfort in a gaming context.
+[Tekken Torture Tournament](https://c-level.betalevel.com/tekken1.html) was a performance coordinated by Eddo Stern and Mark Allen. A modified PlayStation running **Tekken 3** linked onscreen damage to electrical feedback for participants. The documented events began at C-level in Los Angeles on May 19, 2001.
 
 ![Tekken](_tekken_torture_tournament.webp)
+
+## NerveGear
+
+NerveGear is the fictional full-dive VR headset in Reki Kawahara's *Sword Art Online*. In the story it interfaces with the brain, recreates sensory experiences, and can trap or kill players. Those are properties of the fictional device, not demonstrated capabilities of ordinary VR headsets.
+
+The photo below shows Palmer Luckey's **2022 SAO-inspired headset concept**, not the fictional NerveGear itself. In his [November 6, 2022 post](https://palmerluckey.com/if-you-die-in-the-game-you-die-in-real-life/), Luckey described it as office art and said he had not used it himself.
+
+![Palmer Luckey's SAO-inspired headset concept](_NerveGear.webp)
