@@ -1,33 +1,58 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: 'Online tools for IPv6 tracert:'
+description: Traceroute artwork built from reverse-DNS names, with IPv4 and IPv6 examples and creator tools.
 tags:
 - Tech
 - Art
 ---
 
-# Tracert
+# Traceroute Art
+
+Traceroute sends probes with increasing IPv4 TTL or IPv6 hop limit and displays the responding addresses and their reverse-DNS names (PTR records). Traceroute art combines crafted replies with PTR names that form pictures or messages. The extra displayed hops do not necessarily represent extra physical routers.
+
+The examples below preserve earlier captures; hop numbers, addresses, and timings depend on where and when the trace was made.
+
+## Viewing the art
+
+The commands below use [Linux traceroute](https://man7.org/linux/man-pages/man8/traceroute.8.html). On Debian/Ubuntu, install it with `sudo apt install traceroute`.
+
+- `-m` increases the maximum hop count beyond the default 30; long artwork needs this.
+- `-6` selects IPv6; `traceroute6` is equivalent where that command is installed.
+- `-q 1` sends one probe per hop, making name-only output easier to read.
+- `-I` selects ICMP Echo probes; permissions depend on the installation.
+
+Keep reverse-DNS lookup enabled: Linux `-n` and Windows `-d` suppress the names containing the artwork.
+
+Windows uses `tracert`, with `-h` instead of Linux's `-m`. For example:
+
+```powershell
+tracert -6 -h 120 tng.prolixium.com
+```
 
 ## Tools
 
-Online tools for IPv6 tracert:
+### Web interfaces
 
-- <http://www.berkom.blazing.de/tools/traceroute.cgi>
-- <https://network-tools.com/>
+[BERKOM's IPv6 traceroute interface](http://www.berkom.blazing.de/tools/traceroute.cgi) runs the trace from its server, so the initial route differs from a local trace.
+
+Older interfaces, whose current availability is unverified:
+
 - <http://www.traceroute6.net/>
 - <http://ipv6.my-addr.com/ipv6-traceroute.php>
 
-Tools to create your own tracert art:
+### Creating artwork
 
-- <https://github.com/blechschmidt/fakeroute>
-- <https://github.com/antifork/hopfake>
-- <https://github.com/sehaas/fakert>
+- [fakeroute](https://github.com/blechschmidt/fakeroute): a Linux Python tool that generates replies with chosen IPv4/IPv6 source addresses. Its `--hops` file supplies one address per line.
+- [HopFake](https://github.com/antifork/hopfake): a legacy Linux C daemon that simulates IPv4 hops and delays, using libpcap and iptables.
+- [FakeRT](https://github.com/sehaas/fakert): a Linux Go tool that creates a TUN interface and routes traffic for a configured IPv6 network; routes and hop addresses are defined in `fakert.yml`.
+
+These tools run on the destination side, not the viewing client, and need privileges for raw sockets or network configuration. For name-based artwork, the chosen addresses also need suitable PTR records. fakeroute/HopFake's forged source addresses must be permitted by the hosting network's egress filtering.
 
 ## Tetris
 
-Link: trh.milek7.pl (Service no longer available)
-Use: ```traceroute -I -m 60 -q 1 trh.milek7.pl```
+- Historical endpoint: `trh.milek7.pl`
+- Use: ```traceroute -I -m 60 -q 1 trh.milek7.pl```
 
 Output:
 
@@ -35,8 +60,10 @@ Output:
 
 ## Star Wars
 
-- Old link: beaglenetworks.net/post/42707829171/star-wars-traceroute
-- Use: ```traceroute -m 100 216.81.59.173 | awk '{print $2}'```
+- Historical reference: `beaglenetworks.net/post/42707829171/star-wars-traceroute`
+- Use: ```traceroute -4 -m 100 -q 1 216.81.59.173 | awk '$1 ~ /^[0-9]+$/ {print $2}'```
+
+The `awk` filter selects numbered hop rows, skipping the traceroute header. With one probe per hop, the second field is the displayed name or `*` for a timeout.
 
 Output:
 
@@ -95,7 +122,7 @@ FIN
 ## Star Trek
 
 - Link: tng.prolixium.com
-- Use: ```traceroute6 -m 120 tng.prolixium.com```
+- Use: ```traceroute -6 -m 120 tng.prolixium.com```
 
 Output:
 
@@ -124,7 +151,7 @@ where.no.one.has.gone.before (2001:48c8:1:137::2a)  308.284 ms  311.138 ms  310.
 EOF (2001:48c8:1:137::32)  309.623 ms  311.074 ms  313.958 ms
 ```
 
-## traceroute hand
+## Traceroute Hand
 
 - Link: hand.bb0.nl
 - Use: ```traceroute -6 -m 50 hand.bb0.nl```
@@ -179,10 +206,10 @@ traceroute to hand.bb0.nl (2a0e:fd45:2a0a:2::cafe), 50 hops max, 80 byte packets
 50  _______________________________________________ (2a0e:fd45:2a0a:2::ca26)  245.333 ms  245.198 ms  245.186 ms
 ```
 
-## bad horse
+## Bad Horse
 
 - Link: bad.horse
-- Use: ```traceroute bad.horse```
+- Use: ```traceroute -m 60 bad.horse```
 
 Output:
 
@@ -221,7 +248,7 @@ Output:
 ## Soccer Scores
 
 - Link: <https://austrian.soccer/>
-- Use: ```traceroute6 euro2020.austrian.soccer```
+- Historical Euro 2020 example: ```traceroute -6 euro2020.austrian.soccer```
 
 Output:
 
@@ -229,8 +256,10 @@ Output:
 
 ## XMAS
 
-- Link: `https://xmas.futile.net`
-- Use: ```traceroute -Mil -m128 xmas.futile.net```
+- Endpoint: `xmas.futile.net`
+- Use: ```traceroute -I -m 128 xmas.futile.net```
+
+For Linux traceroute, `-I` selects ICMP; `-M` takes a method name such as `icmp`, so the old `-Mil` option group is not valid.
 
 ``` txt
 traceroute to xmas.futile.net (77.75.106.106), 128 hops max, 52 byte packets                               
@@ -295,28 +324,6 @@ traceroute to xmas.futile.net (77.75.106.106), 128 hops max, 52 byte packets
 69  m-e-r-r-y--c-h-r-i-s-t-m-a-s (82.133.91.72)  27.170 ms  27.218 ms  26.985 ms                           
 70  have.yourself.a.merry.little.christmas (82.133.91.90)  27.656 ms  27.879 ms  30.087 ms                 
 71  let.your.heart.be.light (82.133.91.47)  31.182 ms  28.436 ms  27.273 ms  
-50  m.e.r.r.y.c.h.r.i.s.t.m.a.s (82.133.91.86)  26.223 ms  26.537 ms  26.000 ms                            
-51  ooo (82.133.91.15)  29.105 ms  27.439 ms  26.671 ms                                                    
-52  dashing.through.the.snow (82.133.91.14)  26.206 ms  28.259 ms  26.404 ms                               
-53  in.a.one-horse.open.sleigh (82.133.91.83)  27.678 ms  26.767 ms  30.898 ms                             
-54  over.the.fields.we.go (82.133.91.27)  30.598 ms  24.778 ms  28.216 ms                                  
-55  laughing.all.the.way (82.133.91.71)  27.948 ms  27.078 ms  30.960 ms                                   
-56  bells.on.bobtail.ring (82.133.91.79)  30.960 ms  26.951 ms  26.911 ms                                  
-57  making.spirits.bright (82.133.91.75)  31.464 ms  35.006 ms  25.653 ms                                  
-58  what.fun.it.is.to.ride.and.sing (82.133.91.82)  18.389 ms  28.401 ms  26.408 ms                        
-59  a.sleighing.song.tonight (82.133.91.98)  28.837 ms  28.528 ms  27.813 ms                               
-60  ooo (82.133.91.29)  27.075 ms  27.174 ms  36.786 ms                                                    
-61  jingle.bells.jingle.bells (82.133.91.91)  25.621 ms  26.540 ms  28.744 ms                              
-62  jingle.all.the.way (82.133.91.81)  26.783 ms  31.709 ms  28.478 ms                                     
-63  oh.what.fun.it.is.to.ride (82.133.91.21)  26.256 ms  43.007 ms  26.497 ms                              
-64  in.a.one-horse.open.sleigh (82.133.91.30)  27.362 ms  26.841 ms  36.803 ms                             
-65  jingle.bells.jingle.bells (82.133.91.59)  27.108 ms  36.984 ms  28.996 ms                              
-66  jingle.all.the.way (82.133.91.32)  34.041 ms  28.892 ms  28.107 ms                                     
-67  oh.what.fun.it.is.to.ride (82.133.91.74)  28.268 ms  27.125 ms  29.263 ms                              
-68  in.a.one-horse.open.sleigh (82.133.91.87)  26.599 ms  30.933 ms  26.964 ms                             
-69  m-e-r-r-y--c-h-r-i-s-t-m-a-s (82.133.91.72)  27.170 ms  27.218 ms  26.985 ms                           
-70  have.yourself.a.merry.little.christmas (82.133.91.90)  27.656 ms  27.879 ms  30.087 ms                 
-71  let.your.heart.be.light (82.133.91.47)  31.182 ms  28.436 ms  27.273 ms  27.273 ms                                
 72  from.now.on (82.133.91.12)  27.500 ms  31.647 ms  28.323 ms                                            
 73  our.troubles.will.be.out.of.sight (82.133.91.99)  26.377 ms  27.472 ms  26.910 ms                      
 74  ooo (82.133.91.22)  27.478 ms  164.460 ms  26.068 ms                                                   

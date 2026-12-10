@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: A bulletin board system or BBS is a computer server running software that allows users to connect to the system using a terminal program. Once logged in ...
+description: Bulletin board systems, BBS terminal clients, and an EMS BBS connection example.
 tags:
 - Tech
 - Art
@@ -9,14 +9,22 @@ tags:
 
 # BBS
 
-A [bulletin board system](https://en.wikipedia.org/wiki/Bulletin_board_system) or **BBS** is a computer server running software that allows users to connect to the system using a terminal program. Once logged in, the user can perform functions such as uploading and downloading software and data, reading news and bulletins, and exchanging messages with other users through public message boards and sometimes via direct chatting. In the early 1980s, message networks such as FidoNet were developed to provide services such as NetMail, which is similar to internet-based email.
+A [bulletin board system](https://en.wikipedia.org/wiki/Bulletin_board_system) or **BBS** is a server that users connect to with a terminal program. Once logged in, users can exchange files, read news and bulletins, post messages, chat, and play "door games" launched from the BBS.
+
+[FidoNet](https://en.wikipedia.org/wiki/FidoNet), founded in 1984, links BBS systems. Its NetMail provides person-to-person messages, while EchoMail distributes discussions between participating boards.
 
 This technology is still alive, active and well :)
 
-## Software
+## Terminal client
 
-- syncterm <https://syncterm.bbsdev.net/>
+[SyncTERM](https://syncterm.bbsdev.net/) supports Telnet and SSH connections, ANSI-BBS graphics, IBM PC character sets, and Commodore PETSCII emulation. Its BBS fonts and screen modes help display artwork as intended.
 
 ## Servers
 
-- EMS BBS: ```Telnet ems-bbs.com:24```
+[EMS BBS](https://ems-bbs.com/) advertises Telnet access on port **23** for its classic door games:
+
+```sh
+telnet ems-bbs.com 23
+```
+
+The hostname and port are separate command arguments, not `hostname:port`.

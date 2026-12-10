@@ -1,7 +1,7 @@
 ---
 date: 2025-12-22
 modified: 2026-02-24
-description: Unscii (a portmanteau of Unicode and ASCII) is a set of bitmapped fonts. Unlike the smoothed, vector-based fonts we use in web browsers or word ...
+description: Unscii fonts for Unicode character-cell art, with variants, formats, and encoding notes.
 tags:
 - Tech
 - Art
@@ -9,29 +9,32 @@ tags:
 
 # Unscii
 
-[Unscii](https://github.com/viznut/unscii) (a portmanteau of Unicode and ASCII) is a set of bitmapped fonts. Unlike the smoothed, vector-based fonts we use in web browsers or word processors, [Unscii](http://viznut.fi/unscii/) is pixel-perfect.
+[Unscii](https://viznut.fi/unscii/) is Viznut's family of Unicode fonts based on classic system fonts. It is designed for character-cell art and can also be used for terminals and programming.
 
-It comes in [_unscii.7z](two main flavors):
+## Variants
 
-- Unscii-8: 8×8 pixels per glyph (classic low-res feel).
-- Unscii-16: 8×16 pixels per glyph (taller, more like a VGA text mode).
+| Variant | Glyph grid | Use |
+| --- | --- | --- |
+| unscii-8 | 8×8 pixels | Classic low-resolution character art |
+| unscii-16 | 8×16 pixels | Taller terminal/VGA-style text |
+| unscii-16-full | 8×16 pixels | Larger Unicode coverage, incorporating Fixedsys Excelsior and GNU Unifont |
 
-While its primary goal is to support character cell art, it is also highly legible, making it a surprisingly comfortable choice for programming or terminal use if you enjoy a retro aesthetic.
+There are also thin, alternative, and game-inspired styles of unscii-8. Download the [local font archive](_unscii.7z), or use the [official downloads](https://viznut.fi/unscii/) and [source repository](https://github.com/viznut/unscii).
+
+`unscii-16-full` is GPL-licensed because it incorporates GNU Unifont; the other variants are public domain.
+
+## Formats and rendering
+
+HEX and PCF are bitmap formats. The TTF, OTF, and WOFF downloads contain vectorized versions of the pixel shapes. Crisp rendering depends on the font renderer, smoothing, and scale; the font alone does not guarantee pixel-perfect output. Native sizes or integer multiples best preserve the original grid.
+
+The PCF files omit characters above U+FFFF. Unscii retains Private Use Area mappings for legacy graphics; the official `uns2uni.tr` file maps them to their Unicode equivalents. Unscii 2.x also uses the legacy-computing graphics added in Unicode 13.
 
 ## ASCII vs. ANSI vs. Unscii
 
-To understand why Unscii is special, we have to distinguish it from the other terms often thrown around in the text art community.
+| Term | What it supplies |
+| --- | --- |
+| [ASCII](ascii.md) | A 7-bit character set. Art approximates shapes with characters such as `@`, `#`, `+`, and `-`; dedicated box-drawing and block glyphs are not included. |
+| [ANSI art](ansi.md) | Text with terminal control sequences for colors and cursor movement. Historical PC files often use CP437, but Unicode ANSI art is possible too. |
+| Unscii | Glyphs for Unicode text, including blocks, line drawing, and legacy graphics inspired by PETSCII and Teletext. |
 
-1. ASCII (The Character Set)
-ASCII is strictly the content. It is a 7-bit standard that defines letters, numbers, and basic symbols (@, #, /).
-The Art Style: "ASCII Art" usually refers to pictures made only using these standard keyboard characters.
-The Limitation: You can't draw solid boxes or seamless lines because standard ASCII doesn't contain those shapes.
-
-2. ANSI (The Styling)
-ANSI usually refers to escape codes used to control the terminal. It tells the computer "make this text red" or "move the cursor to row 10."
-The Art Style: "ANSI Art" (popular in the BBS era) uses specific block characters (like █, ▀, ▄) combined with coloring codes.
-The Problem: ANSI art relies on the computer using a specific "Code Page" (usually CP437). If you view an old ANSI art file in a modern Unicode terminal without the right font, the boxes might break, or the line-drawing characters might turn into question marks.
-
-3. Unscii (The Visual Bridge)
-Unscii is the font that solves the rendering problem. It takes those specific block characters used in ANSI art, old Commodore 64 (PETSCII) graphics, and Teletext, and maps them to modern Unicode locations.
-In short: Unscii ensures that the specific pixel patterns of the past render correctly on modern operating systems.
+A font does not decode CP437 or PETSCII bytes or interpret ANSI escape sequences. Convert the character encoding first, then use a suitable font and terminal/viewer. Correct decoding and glyph coverage are separate requirements.

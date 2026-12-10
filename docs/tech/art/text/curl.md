@@ -1,18 +1,31 @@
 ---
 date: 2023-12-22
 modified: 2025-03-25
-description: '- Link: <https://qrenco.de/> - Use: curl qrenco.de/0xfab1.net'
+description: Generate terminal QR codes and watch text animations streamed through curl.
 tags:
 - Tech
 - Art
 ---
 
-# CurL
+# curl
+
+These services return terminal text directly; the animation commands stream frames and cursor-control sequences rather than downloading scripts to execute. Press **Ctrl+C** to stop a stream. The snapshots below show individual frames.
+
+In Windows PowerShell 5.1, use `curl.exe` to invoke curl rather than its `Invoke-WebRequest` alias.
 
 ## QR code
 
 - Link: <https://qrenco.de/>
-- Use: ```curl qrenco.de/0xfab1.net```
+- Use: ```curl https://qrenco.de/0xfab1.net```
+
+This example encodes `0xfab1.net`, not `https://0xfab1.net`. The service appends an LF newline to the encoded text, even when the input has no trailing newline. For complete URLs, spaces, or embedded newlines, send the payload through stdin as a form field instead:
+
+```sh
+printf '%s' 'https://0xfab1.net?one=1&two=two words' |
+  curl --fail --form '-=<-' https://qrenco.de/
+```
+
+This avoids treating `?` and `&` in the payload as request-URL delimiters.
 
 Example:
 
@@ -37,7 +50,7 @@ Example:
 ## Parrot
 
 - Link: <https://github.com/hugomd/parrot.live>
-- Use: ```curl parrot.live```
+- Use: ```curl https://parrot.live```
 - Download [parrot.cast](_parrot.cast)
 - View: <https://asciinema.org/a/239367>
 
@@ -65,15 +78,15 @@ Ol;......................................;l'
 ## asciiquarium
 
 - Link: <https://github.com/kilimnik/asciiquarium.live>
-- Use: ```asciiquarium.live```
-
+- Use: ```curl http://asciiquarium.live```
 
 ## ascii.live
 
+Source: <https://github.com/hugomd/ascii-live>
+
 ### Run Forrest Run
 
-- Link: <https://github.com/hugomd/ascii-live>
-- Use: ```curl ascii.live/forrest```
+- Use: ```curl https://ascii.live/forrest```
 
 Example:
 
@@ -105,10 +118,9 @@ Example:
                             .,,,;;;;,
 ```
 
-### rick roll
+### Rickroll
 
-- Link: <https://github.com/hugomd/ascii-live>
-- Use: ```curl ascii.live/rick```
+- Use: ```curl https://ascii.live/rick```
 
 Example:
 

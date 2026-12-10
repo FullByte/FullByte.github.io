@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: The following examples are not mine but this is soooo cool :)
+description: Draw a Sierpinski triangle with a SQL Server CLR stored procedure and view its spatial result.
 tags:
 - Tech
 - Art
@@ -13,19 +13,18 @@ The following examples are not mine but this is soooo cool :)
 
 ## Sierpinski triangle
 
-SQL CLR procedure to draw a Sierpinski triangle fractal
+SQL CLR procedure to draw a finite approximation of a Sierpinski triangle fractal. It repeatedly divides a triangle into three corner triangles, leaving the center empty, and returns their union as SQL Server `geometry`.
 
 - Source: <https://alastaira.wordpress.com/2012/03/06/drawing-fractals-with-sql-server-spatial/>
+
+Compile this as a **.NET Framework class library**, referencing `System.Data` and a `Microsoft.SqlServer.Types` assembly compatible with the target SQL Server. SQL CLR does not run .NET Core or modern .NET class libraries.
 
 Code:
 
 ```csharp
 using System;
-using System.Collections.Generic;
-using System.Text;
 using Microsoft.SqlServer.Types;
 using System.Data.SqlTypes;
-using System.Data.SqlClient;
 using Microsoft.SqlServer.Server;
 using System.Data;
  
@@ -36,6 +35,9 @@ namespace ProSpatial
     [Microsoft.SqlServer.Server.SqlProcedure]
     public static void SierpinskiTriangle(int size)
     {
+      if (size < 2)
+        throw new ArgumentOutOfRangeException("size", "Size must be at least 2.");
+
        // Set properties of exterior equilateral triangle
       int w = size;  // Width. e.g. 512
       int h = (int)(w * Math.Sqrt(3) / 2);  // Height
@@ -121,7 +123,19 @@ namespace ProSpatial
 }
 ```
 
-Import the assembly (SierpinskiTriangle.dll), register the procedure, and then execute it (using 512 as size input):
+### Deployment and execution
+
+An administrator must [enable CLR integration](https://learn.microsoft.com/en-us/sql/relational-databases/clr-integration/clr-integration-enabling):
+
+```sql
+EXEC sp_configure 'clr enabled', 1;
+RECONFIGURE;
+GO
+```
+
+SQL Server 2017 and later enable [`clr strict security`](https://learn.microsoft.com/en-us/sql/database-engine/configure-windows/clr-strict-security) by default. Before importing the DLL, have the administrator sign it with a certificate/asymmetric key and authorize the corresponding login, or approve its SHA-512 hash through [`sys.sp_add_trusted_assembly`](https://learn.microsoft.com/en-us/sql/relational-databases/system-stored-procedures/sys-sp-add-trusted-assembly-transact-sql). Declaring `PERMISSION_SET = SAFE` alone does not satisfy this requirement.
+
+Import `SierpinskiTriangle.dll`, register the procedure, and execute it. The DLL path is on the **SQL Server machine**, not necessarily the SSMS client:
 
 ```sql
 /* Import Assembly */
@@ -130,7 +144,7 @@ FROM 'c:\temp\SierpinskiTriangle.dll'
 WITH PERMISSION_SET = SAFE;
 GO
  
-/* Register function */
+/* Register procedure */
 CREATE PROCEDURE dbo.SierpinskiTriangle(@size int)
 AS EXTERNAL NAME SierpinskiTriangle.[ProSpatial.StoredProcedures].SierpinskiTriangle;
 GO
@@ -139,6 +153,8 @@ GO
 EXEC dbo.SierpinskiTriangle 512;
 ```
 
-Result:
+### Result
+
+Select **Spatial Results** in SSMS. With a size of `512`, the recursion stops at a half-width of `2`, producing `2,187` small triangles. Integer midpoint calculations make this a discrete approximation, not an infinitely detailed fractal.
 
 ![sp_sierpinski](_sp_sierpinski.webp)

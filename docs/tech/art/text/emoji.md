@@ -1,7 +1,7 @@
 ---
 date: 2025-06-26
 modified: 2025-06-26
-description: Emoji domains are made possible by browsers and TLD registries that support IDNA and emojis, while all underlying systems just use Punycode ASCII names ...
+description: Emoji in domain names and URL paths, plus DEC double-height terminal experiments.
 tags:
 - Tech
 - Art
@@ -11,80 +11,88 @@ tags:
 
 ## Emojis in URLs
 
-Emoji domains are made possible by browsers and TLD registries that support IDNA and emojis, while all underlying systems just use Punycode ASCII names. DNS only supports ASCII characters (letters, digits, and hyphens), so IDNA lets browsers and applications use Unicode, including emojis, by converting them into ASCII-compatible Punycode. Punycode encodes non-ASCII characters, such as emojis or accented letters, into a format that DNS can process. For example, when a user enters a domain like 🍕.ws, the browser converts it to its Punycode form (xn--vi8h.ws) before making any DNS queries. DNS servers and web hosts only see the ASCII version, so they don't need to support emojis directly.
+Punycode encodes Unicode domain labels in an ASCII-compatible form prefixed with `xn--`. For example, a browser can convert `🍕.ws` to `xn--vi8h.ws` before a DNS lookup.
 
-To use emoji domains, the browser must support IDNA and display emojis, and the TLD registry must allow emoji registrations. Only a few TLDs like .ws or .to permit this; most do not. Emojis can also be used in URL paths or queries, where browsers percent-encode them as UTF-8 and web servers interpret them if they support UTF-8.
+Strict IDNA2008 excludes emoji. Browsers commonly use [Unicode UTS #46 compatibility processing](https://www.unicode.org/reports/tr46/), which can accept symbols excluded by IDNA2008. Registration still depends on the registry's rules and the registrar's support. The `.ws` registry publishes an [emoji mapping table](https://www.website.ws/WSEmojiMappingTable.txt).
 
-Punycode examples:
+DNS itself is not limited to letters, digits, and hyphens: [RFC 2181, section 11](https://www.rfc-editor.org/rfc/rfc2181.html#section-11) permits arbitrary label bytes within its length limits. Hostname and IDNA rules are a separate layer. For IDNs used as web hostnames, DNS and web-host configuration normally use the ASCII form.
 
-| Domain     | Punycode          |
-| ---------- | ----------------- |
-| 🍕.ws      | xn--vi8h.ws       |
-| 😀.com     | xn--e28h.com      |
-| ☕️☕️.to    | xn--jv8h3vya.to   |
+### Punycode examples
+
+These show raw Punycode encoding, without IDNA mapping or registry validation:
+
+| Domain | Raw ASCII form |
+| --- | --- |
+| 🍕.ws | xn--vi8h.ws |
+| 😀.com | xn--e28h.com |
+| ☕️☕️.to | xn--53ha3896nba.to |
 | münchen.de | xn--mnchen-3ya.de |
-| café.fr    | xn--caf-dma.fr    |
-| 東京.jp      | xn--1lqs71d.jp    |
+| café.fr | xn--caf-dma.fr |
+| 東京.jp | xn--1lqs71d.jp |
 
-Who needs to support emojis in URLs?
+The coffee example contains two U+FE0F emoji-presentation selectors. Raw Punycode preserves them, but UTS #46 removes them during mapping. For example, Node.js's `domainToASCII('☕️☕️.to')` returns `xn--53ha.to`. A successful conversion of `😀.com` does not mean `.com` accepts emoji registrations.
 
-| Who/What       | Support needed | Notes                                         |
-| -------------- | -------------- | --------------------------------------------- |
-| Browser        | Yes            | Converts and displays emoji, handles Punycode |
-| Registrar      | Sometimes      | Must allow Unicode/emoji input, not all do    |
-| TLD registry   | Yes            | Must allow emoji domains, most do not         |
-| DNS hosting    | No             | Only sees Punycode                            |
-| Web hosting    | No             | Uses only ASCII/Punycode domain               |
-| CA             | Sometimes      | Must support IDN certificates for HTTPS       |
-| ICANN          | No (usually)   | Prohibits emoji in most generic TLDs          |
-| User OS/system | No (usually)   | Browser handles conversion and display        |
+### Which components matter?
+
+| Component | Role |
+| --- | --- |
+| Browser/application | Maps and validates the input. The address bar may show the ASCII form rather than emoji. |
+| Registry and registrar | Decide which labels can be registered and provide an input method for them. |
+| DNS hosting | Serves records for the ASCII form; emoji glyph rendering is irrelevant here. |
+| Web hosting | Configures the ASCII hostname for routing and virtual hosts. |
+| Certificate authority | Validates domain control and certificate eligibility. [Public TLS rules](https://cabforum.org/working-groups/server/baseline-requirements/) use ASCII names; individual CA policies also apply. |
+| Fonts and renderer | Determine whether emoji display correctly, not whether DNS resolves the name. |
+
+### Paths and queries
+
+Emoji in a URL path or query do not require an emoji domain. Browsers serialize them using UTF-8 percent-encoding; the server/application must decode that representation appropriately. For example, `https://example.com/🍕` becomes `https://example.com/%F0%9F%8D%95`.
 
 ## DECDHL
 
 ### Examples
 
-Using DECDHL (DEC Double-Height Line) escapes to change the "style" of the line. The result is bigger text:
+[DECDHL](https://invisible-island.net/xterm/ctlseqs/ctlseqs.html) (DEC Double-Height Line) uses `ESC # 3` for the top half and `ESC # 4` for the bottom half of a double-height, double-width line. Print the same text on two adjacent lines to form the complete result. `ESC # 5` selects a normal single-width line.
+
+Support depends on the terminal and font. The final `ESC # 5` below applies to the new line after the artwork, so subsequent output uses normal sizing without changing the displayed halves:
 
 ```sh
-printf '\e#3Hello world 👋\n\e#4Hello world 👋\n'
+printf '\033#3Hello world 👋\n\033#4Hello world 👋\n\033#5'
 ```
 
 ![emoji-console-large-text](_emoji-console-large-text.webp)
 
-Using this technique to combine two emojis e.g.:
+Using different emoji on the two lines creates a visual mashup of their halves:
 
 ```sh
-printf '\e#3🧠\n\e#4👽\n'
+printf '\033#3🧠\n\033#4👽\n\033#5'
 ```
 
 ```sh
-printf '\e#3😑\n\e#4😶\n'
+printf '\033#3😑\n\033#4😶\n\033#5'
 ```
 
-Example Output:
+Example output:
 
 ![emoji-console-mix](_emoji-console-mix.webp)
 
 ### Checking DECDHL Support
 
-[This script](_testDECDHL.sh) detects whether your terminal supports DEC double-height lines (DECDHL), and whether emoji are treated as double-width characters in your terminal. It sets three variables (EMOJI, DECDHL, DECDHL_EMOJI) that indicate what it found.
+[This Bash script](_testDECDHL.sh) probes cursor behavior using terminal position reports. Run it in an interactive UTF-8 terminal with `stty`, `tput`, and normal autowrap enabled. It reads replies from `/dev/tty`, times out after one second per query, and restores the terminal's input settings and the probe lines' normal sizing.
 
 ```sh
-#!/usr/bin/env bash
-getpos(){ r=; printf '\e[6n'>/dev/tty; read -d R r; echo "${r/*;}"; }
-check_decdhl(){ [ $COLUMNS ]||{ printf '\e[10000G';COLUMNS=$(getpos);printf '\e[A';}; printf '\e[G\e[K✅'; [ $(getpos) = 3 ]&&EMOJI=1||EMOJI=0; printf '\e[G\e[2K\e#3';eval "printf ' %.0s' {1..$[1+$COLUMNS/2]}";p=$(getpos);if [ $p = 2 ];then DECDHL=1;printf '\e[M\e[F';elif [ $p = $[2+$COLUMNS/2] ];then [ "$TERM_PROGRAM" = Apple_Terminal ]&&{ DECDHL=1;DECDHL_EMOJI=1;printf '\e[M\e[G\e[2K';return; }||{ printf '\e[G\e[2Kx\e[2b🤗\e[2b'; [ $(getpos) = 6 ]&&{ DECDHL=1;DECDHL_EMOJI=1;printf '\e[M\e[G\e[2K';return; }||DECDHL=0;};else DECDHL=0;fi;printf '\e[G\e[2K\e#3';eval "printf '☑️%.0s' {1..$[1+$COLUMNS/4]}";p=$(getpos);[ $p = 3 ]&&{ DECDHL_EMOJI=1;printf '\e[M\e[F'; }||DECDHL_EMOJI=0;printf '\e[M\e[G\e[2K'; }
-[ "${BASH_SOURCE[0]}" = "$0" ]&&check_decdhl&&echo "EMOJI=$EMOJI, DECDHL=$DECDHL, DECDHL_EMOJI=$DECDHL_EMOJI"
+bash _testDECDHL.sh
 ```
 
-Result:
+Example result:
 
-```sh
-./_testDECDHL.sh
+```txt
 EMOJI=1, DECDHL=0, DECDHL_EMOJI=0
 ```
 
 This output means:
 
-- EMOJI=1: Your terminal reports emoji as double-width.
-- DECDHL=0: Your terminal does not support DEC double-height lines (DECDHL).
-- DECDHL_EMOJI=0: Your terminal does not support DECDHL even with emoji.
+- `EMOJI=1`: The test glyph `✅` advanced the cursor by two columns.
+- `DECDHL=0`: The ASCII probe did not observe wrapping consistent with `ESC # 3`.
+- `DECDHL_EMOJI=0`: That wrapping behavior was not observed for the double-width test emoji, or the emoji-width test did not pass.
+
+This is a heuristic, not a portable capability query. Cursor reports do not prove that the top and bottom halves render correctly, and a zero is not definitive evidence of missing support. Use the visual examples to check the actual result. Missing or malformed cursor replies make the script exit with an error instead of reporting all zeros.

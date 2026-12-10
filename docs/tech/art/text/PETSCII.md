@@ -1,7 +1,7 @@
 ---
 date: 2025-03-25
 modified: 2025-03-25
-description: ​PETSCII (PET Standard Code of Information Interchange), is a character set developed by Commodore for their 8-bit computers. (see also CBM-ASCII or ...
+description: Commodore PETSCII graphics, editors, and a C64 screen-code picture in BASIC.
 tags:
 - Tech
 - Art
@@ -9,16 +9,16 @@ tags:
 
 # PETSCII
 
-​PETSCII (PET Standard Code of Information Interchange), is a character set developed by Commodore for their 8-bit computers. (see also CBM-ASCII or PET-ASCII). This set extends the 1963 version of ASCII, incorporating graphical symbols alongside standard alphanumeric characters. These graphical symbols enabled users to create simple, character-based graphics, facilitating game development and enhancing the visual capabilities of Commodore computers. The character set operates in two modes:​
+[PETSCII](https://www.c64-wiki.com/wiki/PETSCII) (also called CBM-ASCII or PET-ASCII) is Commodore's character set for its 8-bit computers. It is based on the 1963 version of ASCII and adds graphical symbols for character-based pictures and games. There are two character-set modes:
 
-- Unshifted Mode: Includes uppercase letters and a variety of graphical symbols.​
-- Shifted Mode: Provides both uppercase and lowercase letters, with some graphical symbols replaced by lowercase characters.​
+- Unshifted: uppercase letters and graphical symbols.
+- Shifted: uppercase and lowercase letters, with fewer graphical symbols.
 
-Users can toggle between these modes to access the desired set of characters. Additionally, PETSCII includes control characters that manage cursor movement and screen functions, such as clearing the screen or returning the cursor to the home position, allowing for dynamic text and graphics manipulation within programs. The inclusion of graphical symbols in PETSCII facilitated the creation of blocky, pixelated images, leading to a unique art form known as PETSCII art, showcasing the creative potential of character-based graphics on Commodore computers.
+On a C64, Shift + Commodore switches between them. PETSCII also includes controls for colors, cursor movement, and clearing the screen. PETSCII bytes sent through `PRINT` are not the same as the screen codes written directly to screen RAM with `POKE`.
 
 ## Editors
 
-Search for "PETSCII Editor". Here are some results:
+Some PETSCII editors:
 
 - <https://petscii.krissz.hu/>
 - <https://nurpax.github.io/petmate/>
@@ -26,21 +26,23 @@ Search for "PETSCII Editor". Here are some results:
 
 ## Examples
 
-Example ​PETSCII Art (not mine)
+Example PETSCII art (not mine).
 
 ### Stormtrooper PETSCII Image on Commodore 64
 
 Source: <https://github.com/8bitsten/public/tree/main/c64/stormtrp>
 
-stormtrp is a program written in BASIC that displays an "image" composed of 40*25 PETSCII characters on the Commodore 64 screen.
+`stormtrp` is a BASIC program that fills the C64's 40-by-25 text screen. Its `DATA` contains exactly 1,000 screen-code/color pairs. Every screen code is 160, an inverted space that forms a solid block in the standard character set; the picture comes from the cell colors.
+
+This uses the default [screen RAM](https://www.c64-wiki.com/wiki/Screen_RAM) at 1024 and color RAM at 55296. Registers 53280 and 53281 set the border and background colors. `CHR$(147)` clears the screen; `{clear}` is listing notation, not a literal string to type into BASIC. Line 150 keeps the picture visible without printing `READY`; RUN/STOP ends the loop.
 
 ```bas
-10 PRINT "{clear}"
+10 PRINT CHR$(147)
 20 POKE 53280,0
 30 POKE 53281,0
 100 FOR I=0 TO 999
-110 READS:POKE 1024+I,S
-120 READC:POKE 55296+I,C
+110 READ S:POKE 1024+I,S
+120 READ C:POKE 55296+I,C
 130 NEXT
 150 GOTO 150
 1000 DATA160,0,160,0,160,0,160,0,160,0,160,0,160,0
@@ -195,8 +197,8 @@ stormtrp is a program written in BASIC that displays an "image" composed of 40*2
 2490 DATA160,0,160,0,160,0,160,0,160,0
 ```
 
-Running this looks like this:
+Running it looks like this:
 
-![​PETSCII_stormtrooper](_​PETSCII_stormtrooper.gif)
+![Stormtrooper on a C64 screen, animated](_​PETSCII_stormtrooper.gif)
 
-![_​PETSCII_stormtrooper](_​PETSCII_stormtrooper.webp)
+![Stormtrooper on a C64 screen](_​PETSCII_stormtrooper.webp)

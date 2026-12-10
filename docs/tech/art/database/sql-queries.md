@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: The following examples are not mine but this is soooo cool :)
+description: Draw Mandelbrot approximations, Christmas trees, and a man with a hat using recursive SQL queries.
 tags:
 - Tech
 - Art
@@ -11,21 +11,15 @@ tags:
 
 The following examples are not mine but this is soooo cool :)
 
+These examples use different SQL dialects: PostgreSQL with PostGIS for geometry, SQLite for text Mandelbrot output, Oracle for the trees, and PostgreSQL for the hat. Use a monospaced result viewer that preserves leading spaces for the text drawings.
+
 ## Mandelbrot Set
+
+### PostgreSQL with PostGIS
 
 Source: <https://blog.jooq.org/fun-with-postgis-mandelbrot-set-game-of-life-and-more/>
 
-With the code below, use different values for "dims" to zoom in, e.g.
-
-``` sql
-dims (r1, r2, i1, i2, s, it, p) as (values (
-  (-0.925-0.032)::float, (-0.925+0.032)::float, 
-  (0.266-0.032)::float, (0.266+0.032)::float, 
-  0.00005::float, 100, 256.0::float)
-)
-```
-
-Code
+Requires the PostGIS extension in the current PostgreSQL database. View the returned geometry in a spatial result viewer, such as DBeaver's. The query plots points that escape within the iteration limit; reversing the final comparison gives the complementary finite approximation.
 
 ``` sql
 WITH RECURSIVE
@@ -46,7 +40,7 @@ WITH RECURSIVE
       -- The maximum number of iterations
       100, 
       
-      -- "Infinity", i.e. when to stop
+      -- Squared escape-radius threshold
       256.0::float
     )
   ),
@@ -82,8 +76,8 @@ WITH RECURSIVE
     -- The recursions stops when we reach the maximum
     WHERE g < it
     
-    -- Or, when we reach "infinity"
-    AND zr*zr + zi*zi < p
+    -- Continue on the boundary; escape requires a value greater than p
+    AND zr*zr + zi*zi <= p
   ),
   
   -- Find the last calculated value per point in the
@@ -101,9 +95,8 @@ SELECT
   )
 FROM x, sprites, dims
 
--- Retain only the points *not* belonging to the Mandelbrot set
--- You can also inverse the equation to retain the points that
--- belong to the set
+-- Retain points that escaped within the iteration limit
+-- Use <= p for the complementary finite approximation
 WHERE zr*zr + zi*zi > p;
 ```
 
@@ -111,25 +104,50 @@ Example output:
 
 ![mandelbrot](_mandelbrot.webp)
 
-Another mandlebrot alternative
+To zoom in, replace only the `dims` CTE in the full query:
+
+```sql
+dims (r1, r2, i1, i2, s, it, p) AS (VALUES (
+  (-0.925-0.032)::float, (-0.925+0.032)::float,
+  (0.266-0.032)::float, (0.266+0.032)::float,
+  0.00005::float, 100, 256.0::float
+))
+```
+
+`s` controls the sampling step, `it` the iteration limit, and `p` the squared escape radius. Keep `p` at least `4`; reducing `s` increases the number of sampled points. The fine zoom above samples `1,640,961` points; use a larger step for a smaller preview.
+
+### SQLite text output
+
+An alternative based on SQLite's [recursive query example](https://www.sqlite.org/lang_with.html#outlandish_recursive_query_examples). Integer grid indices keep the axis endpoints stable, and ordered inputs keep the characters and output rows in drawing order.
 
 ``` sql
-WITH RECURSIVE  xaxis(x) AS (VALUES(-2.0) UNION ALL SELECT x+0.05 FROM xaxis WHERE x<1.2),
-  yaxis(y) AS (VALUES(-1.0) UNION ALL SELECT y+0.1 FROM yaxis WHERE y<1.0),
+WITH RECURSIVE
+  xaxis(n, x) AS (
+    VALUES(0, -2.0)
+    UNION ALL
+    SELECT n+1, -2.0+(n+1)*0.05 FROM xaxis WHERE n<64
+  ),
+  yaxis(n, y) AS (
+    VALUES(0, -1.0)
+    UNION ALL
+    SELECT n+1, -1.0+(n+1)*0.1 FROM yaxis WHERE n<20
+  ),
   m(iter, cx, cy, x, y) AS (
     SELECT 0, x, y, 0.0, 0.0 FROM xaxis, yaxis
     UNION ALL
     SELECT iter+1, cx, cy, x*x-y*y + cx, 2.0*x*y + cy FROM m 
-     WHERE (x*x + y*y) < 4.0 AND iter<28
+     WHERE (x*x + y*y) <= 4.0 AND iter<28
   ),
   m2(iter, cx, cy) AS (
     SELECT max(iter), cx, cy FROM m GROUP BY cx, cy
   ),
-  a(t) AS (
-    SELECT group_concat( substr(' .+*#', 1+min(iter/7,4), 1), '') 
-    FROM m2 GROUP BY cy
+  a(cy, t) AS (
+    SELECT cy, group_concat(substr(' .+*#', 1+min(iter/7,4), 1), '')
+    FROM (SELECT iter, cx, cy FROM m2 ORDER BY cy, cx)
+    GROUP BY cy
   )
-SELECT group_concat(rtrim(t),x'0a') as Mandelbrot FROM a;
+SELECT group_concat(rtrim(t), char(10)) AS Mandelbrot
+FROM (SELECT t FROM a ORDER BY cy);
 ```
 
 Example output:
@@ -138,7 +156,7 @@ Example output:
 
 ## Christmas Tree
 
-ASCII art christmas tree using Recursion and CTEs.
+ASCII art Christmas trees using an **Oracle** recursive CTE (`WITH`, without PostgreSQL's `RECURSIVE` keyword).
 
 - Source: <https://learnsql.com/blog/draw-christmas-tree-sql/>
 
@@ -155,33 +173,34 @@ WITH small_tree(tree_depth,pine) AS (
   UNION ALL
   SELECT small_tree.tree_depth +1 tree_depth,
   rpad(' ',10-small_tree.tree_depth,' ') || rpad('*',small_tree.tree_depth+1,'.') || lpad('*',small_tree.tree_depth,'.')
-  || rpad(' ',20-small_tree.tree_depth-tree_depth,' ') || rpad('*',small_tree.tree_depth+1,'.') || lpad('*',small_tree.tree_depth,'.')
-  || rpad(' ',20-small_tree.tree_depth-tree_depth,' ') || rpad('*',small_tree.tree_depth+1,'.') || lpad('*',small_tree.tree_depth,'.') pine
+  || rpad(' ',20-2*small_tree.tree_depth,' ') || rpad('*',small_tree.tree_depth+1,'.') || lpad('*',small_tree.tree_depth,'.')
+  || rpad(' ',20-2*small_tree.tree_depth,' ') || rpad('*',small_tree.tree_depth+1,'.') || lpad('*',small_tree.tree_depth,'.') pine
   FROM   small_tree
   where small_tree.tree_depth < 10
 )
 SELECT pine
-FROM small_tree;
+FROM small_tree
+ORDER BY tree_depth;
 ```
 
 Result
 
 ``` txt
           *                    *                    *
-          *.*                  *.*                  *.*
+         *.*                  *.*                  *.*
         *...*                *...*                *...*
-        *.....*              *.....*              *.....*
+       *.....*              *.....*              *.....*
       *.......*            *.......*            *.......*
-      *.........*          *.........*          *.........*
+     *.........*          *.........*          *.........*
     *...........*        *...........*        *...........*
-    *.............*      *.............*      *.............*
+   *.............*      *.............*      *.............*
   *...............*    *...............*    *...............*
-  *.................*  *.................*  *.................*
+ *.................*  *.................*  *.................*
 ```
 
 ## Man with a Hat
 
-Draw a man with a hat using recursive queries and Common Table Expressions (CTEs).
+Draw a man with a hat using a **PostgreSQL** recursive CTE. The final ordering keeps the hat above the face; `CHR(92)` supplies a literal backslash independently of string-escape settings.
 
 - Source: <https://learnsql.com/blog/draw-sql-recursive-queries/>
 
@@ -191,7 +210,7 @@ Code
 WITH RECURSIVE hat
 AS (
   SELECT
-    CAST(REPEAT(' ', 11) || '/V\' AS VARCHAR(100))
+    CAST(REPEAT(' ', 11) || '/V' || CHR(92) AS VARCHAR(100))
       AS hat_pattern,
     1 AS level
   
@@ -200,21 +219,20 @@ AS (
   SELECT
     CAST(
       REPEAT(' ', 10-level) || '/'
-        || REPEAT('V', 2 * level + 1) || 'V\'
+        || REPEAT('V', 2 * level + 1) || 'V' || CHR(92)
         AS VARCHAR(100))
       AS repeated_pattern,
     hat.level + 1
   FROM hat
   WHERE level < 6
-)
-  
-  
-SELECT hat_pattern
+),
+drawing(position, line) AS (
+SELECT level, hat_pattern
 FROM hat
   
 UNION ALL
   
-SELECT
+SELECT 7,
   CAST(
     REPEAT(' ', 5) || '|' || '             ' || '|'
     AS VARCHAR(100))
@@ -222,7 +240,7 @@ SELECT
   
 UNION ALL
   
-SELECT
+SELECT 8,
   CAST(
     REPEAT(' ', 5) || '|' || '  O   /   O  ' || '|'
     AS VARCHAR(100))
@@ -230,25 +248,29 @@ SELECT
   
 UNION ALL
   
-SELECT
+SELECT 9,
   CAST(
     REPEAT(' ', 5) || '|' || '     /_      ' || '|'
     AS VARCHAR(100))
   AS nose
   
 UNION ALL
-SELECT
+SELECT 10,
   CAST(
     REPEAT(' ', 5) || '|' || '     ~~~~~   ' || '|'
     AS VARCHAR(100))
   AS mouth
   
 UNION ALL
-SELECT
+SELECT 11,
   CAST(
     REPEAT(' ', 5) || '|' || '   {  |  }   ' || '|'
     AS VARCHAR(100))
-  AS chin;
+  AS chin
+)
+SELECT line
+FROM drawing
+ORDER BY position;
 ```
 
 ![sql-hat-guy](_sql-hat-guy.webp)

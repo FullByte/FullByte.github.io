@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: This is a collection of cool programs running/creating ASCII art.
+description: ASCII-style games, terminal animations, text generators, and a GIF-to-ASCII web player.
 tags:
 - Tech
 - Art
@@ -9,13 +9,13 @@ tags:
 
 # ASCII
 
-This is a collection of cool programs running/creating ASCII art.
+This is a collection of cool programs that display or create ASCII-style art. Some also use ANSI colors or Unicode characters, and not every game runs inside a terminal. The package-installation examples below target Debian/Ubuntu.
 
 A great source for CLI/TUI ASCII demos is <https://asciinema.org>.
 
 ## Games
 
-### DWARF FORTRESS
+### Dwarf Fortress
 
 <http://www.bay12games.com/dwarves/>
 
@@ -37,17 +37,23 @@ A great source for CLI/TUI ASCII demos is <https://asciinema.org>.
 
 ### Terminal Dungeon
 
-[Terminal Dungeon](https://github.com/salt-die/terminal_dungeon) is a doom-like raycasting engine that renders to ascii for playing in terminal.
+[Terminal Dungeon](https://github.com/salt-die/terminal_dungeon) is a Doom-inspired raycasting demo rendered in a terminal.
 
 ### The Command Line Murders
 
-There's been a murder in Terminal City, and TCPD needs your help... [The Command Line Murders](https://github.com/veltman/clmystery) is a game with ASCII art and played in the CLI.
+There's been a murder in Terminal City, and TCPD needs your help... [The Command Line Murders](https://github.com/veltman/clmystery) is a detective puzzle solved by inspecting text files with command-line tools.
 
 ### awk-raycaster
 
 [AWK-raycaster](https://github.com/TheMozg/awk-raycaster) is a pseudo-3D shooter written completely in gawk using raycasting technique.
 
-Clone a copy and run it with gawk using this command: ```gawk-f awkaster.awk```
+Clone a copy and run it with GNU awk 4.0 or newer:
+
+```sh
+gawk -f awkaster.awk
+```
+
+The default view needs at least 128 terminal columns. WASD moves, J/L turns, Space shoots, and X activates the exit elevator.
 
 ![awk-raycaster](_awk-raycaster.webp)
 
@@ -61,41 +67,40 @@ View asciiquarium using curl with [asciiquarium.live](https://github.com/kilimni
 curl asciiquarium.live
 ```
 
-To run asciiquarium locally you need Term-Animation and Perl.
+To run asciiquarium locally, you need Perl, its Curses bindings, and `Term::Animation`.
 
-First install Perl:
+Install Perl, Make, and the Curses bindings:
 
 ``` sh
-sudo apt-get install libcurses-perl
+sudo apt-get install perl make libcurses-perl
 ```
 
-Download and install [Term-Animation](_term-animation-2.6.tar.gz) to /tmp
+Download and install [Term-Animation](_term-animation-2.6.tar.gz) in a new temporary build directory:
 
 ``` sh
-cd /tmp
-wget https://cpan.metacpan.org/authors/id/K/KB/KBAUCOM/Term-Animation-2.6.tar.gz
-tar -zxvf Term-Animation-2.6.tar.gz
-cd Term-Animation-2.6/
-perl Makefile.PL && make && make test
-sudo make install
+workdir=$(mktemp -d)
+cd "$workdir"
+curl --fail --location --remote-name https://cpan.metacpan.org/authors/id/K/KB/KBAUCOM/Term-Animation-2.6.tar.gz
+tar -xzf Term-Animation-2.6.tar.gz
+(cd Term-Animation-2.6 && perl Makefile.PL && make && make test && sudo make install)
 ```
 
-Download [asciiquarium](_asciiquarium.tar.gz) to /tmp
+Download [asciiquarium](_asciiquarium.tar.gz) in the same build directory:
 
 ``` sh
-cd /tmp
-wget https://robobunny.com/projects/asciiquarium/asciiquarium.tar.gz
-tar -zxvf asciiquarium.tar.gz
-cd asciiquarium_1.1/
-sudo cp asciiquarium /usr/local/bin
-sudo chmod 0755 /usr/local/bin/asciiquarium
+cd "$workdir"
+curl --fail --location --remote-name https://robobunny.com/projects/asciiquarium/asciiquarium.tar.gz
+tar -xzf asciiquarium.tar.gz
+sudo install -m 0755 asciiquarium_1.1/asciiquarium /usr/local/bin/asciiquarium
 ```
 
 Run asciiquarium
 
 ``` sh
-perl /usr/local/bin/asciiquarium
+asciiquarium
 ```
+
+Press Q to quit, P to pause, or R to redraw.
 
 [![asciiquarium.webp](_asciiquarium.webp)](_asciiquarium.mkv)
 
@@ -108,7 +113,7 @@ The one I use is cmatrix:
 - Install: ```sudo apt install cmatrix```
 - Usage: ```cmatrix```
 
-But  there are plenty more:
+But there are plenty more:
 
 - [fakesteak](https://github.com/domsson/fakesteak): ```fakesteak -d 15```
 - [cmatrix](https://github.com/abishekvashok/cmatrix) ```cmatrix -b -u 10```
@@ -150,7 +155,7 @@ Watch this video to see what it does without running it: <https://www.youtube.co
 
 ### lolcat
 
-To make any of the ASCII output more colorful use lolcat. Note: doesn't work with animations e.g. ```aafire | lolcat```
+Use lolcat to color ordinary text output. Animations that write text to stdout can also be piped through it; full-screen programs such as `aafire` use their own display backend, so `aafire | lolcat` is not an equivalent way to color them.
 
 - Link: <https://github.com/busyloop/lolcat>
 - Install: ```sudo apt install lolcat```
@@ -158,15 +163,15 @@ To make any of the ASCII output more colorful use lolcat. Note: doesn't work wit
 
 ![lolcat-fortune-cow.png](_lolcat-fortune-cow.webp)
 
-Another cool idea is to use this fo successful tests or builds e.g.:
+Another cool idea is to use it for successful tests or builds:
 
 - Store ASCII art ([pikachu.tp](_pikachu.tp)) in a folder (~/important/)
-- Set alias: ```alias success-message='if [ "$?" -eq "0" ]; then lolcat ~/important/pikachu.tp -a -s 40 -d 2; fi;'```
+- Set alias: ```alias success-message='lolcat -a -s 40 -d 2 ~/important/pikachu.tp'```
 - Usage: ```do_tests && success-message```
 
 ![pikachu.png](_pikachu.webp)
 
-It is also possible to combine lolcat with neofetch and pv e.g.: ```neofetch | pv -qL 666 | lolcat```
+It is also possible to combine lolcat with neofetch and pv: ```neofetch | pv -qL 666 | lolcat```. Neofetch is archived; this remains a historical example. [Fastfetch](https://github.com/fastfetch-cli/fastfetch) is a maintained alternative for system-information displays.
 
 ### Sneakers decryption no-more-secrets
 
@@ -177,8 +182,8 @@ It is also possible to combine lolcat with neofetch and pv e.g.: ```neofetch | p
 ### nyancat
 
 - Link: <https://github.com/klange/nyancat>
-- Install: ```git clone https://github.com/klange/nyancat && cd nyancat && make && cd src && ./nyancat```
-- Host telnet server: ```nyancat -t```
+- Build and run: ```git clone https://github.com/klange/nyancat && cd nyancat && make && ./src/nyancat```
+- Telnet output mode: ```nyancat -t```. This is the command an inetd/xinetd/systemd service runs for a connected client; it does not open a listening socket by itself. Debian/Ubuntu also provide a `nyancat-server` package for service setup.
 
 Download [nyancat.json](_nyancat.json) or view below:
 
@@ -235,20 +240,29 @@ A new implementation of cowsay written in go: [Neo-cowsay](https://github.com/Co
 Convert images to ASCII art with jp2a.
 
 - Install: ```sudo apt install jp2a```
-- Usage: ```jp2a --output=ascii.txt --colors avatar_16130457751894587.png```
+- Usage: ```jp2a --output=ascii.txt --colors input.jpg```
 - Download Example [input](_ascii_jp2a_input.webp) and [output](_ascii_jp2a_output.txt)
 
-Example
+`--colors` includes ANSI color sequences in the output; omit it for plain text. WebP support depends on the jp2a version/build. For the supplied WebP image, converting to JPEG also works with older versions. With ImageMagick 7:
+
+```sh
+magick _ascii_jp2a_input.webp input.jpg
+jp2a --output=ascii.txt --colors input.jpg
+```
+
+On Debian/Ubuntu with ImageMagick 6, the conversion command is `convert _ascii_jp2a_input.webp input.jpg`.
+
+Example:
 
 ![ascii-0xfab1net](_ascii-0xfab1net.webp)
 
-### Nurses 2
+### Nurses 2 / batgrl
 
-[nurses_2](https://github.com/salt-die/nurses_2) is a widget and async-centric terminal graphics library. View some [examples as video here](https://www.youtube.com/watch?v=LLI6ANQ6MH4).
+[nurses_2](https://github.com/salt-die/nurses_2) was a widget- and async-centric terminal graphics library, now renamed [batgrl](https://github.com/salt-die/batgrl). The original [example video](https://www.youtube.com/watch?v=LLI6ANQ6MH4) remains a useful historical demonstration.
 
 ### Befunge
 
-[Befunge](https://esolangs.org/wiki/Befunge) by [Chris Pressey](https://catseye.tc/article/General_Information#chris-pressey) is an esoteric programming languages. Here is a pseudo-quine which uses some Befunge-97 commands:
+[Befunge](https://esolangs.org/wiki/Befunge) by [Chris Pressey](https://catseye.tc/article/General_Information#chris-pressey) is an esoteric programming language. Here is Alexios Chouchoulas's pseudo-quine using the historical Befunge-97 dialect:
 
 ``` Befunge
       060p070                                                           p'O80v
@@ -304,87 +318,114 @@ NOPQRSTU   YZABCDEF HIJKLM     STUVWX ZABCDEF  IJKLMNO QRSTU     ABCDEF HIJKLM
 
 ### Image2ascii
 
-Make own ASCII animations with [image2ascii](https://github.com/michaelkofron/image2ascii).
+Make your own ASCII animations. [image2ascii](https://github.com/michaelkofron/image2ascii) and its [web-animation example](https://github.com/michaelkofron/image2ascii/blob/main/MakingWebAnimations/run.rb) inspired this recipe.
 
-Requirements:
+The converter below uses RMagick directly instead of writing temporary JPEGs through image2ascii. This avoids its terminal-dependent initialization and keeps text separate from HTML.
+
+Requirements: Ruby 3.2 or newer for current RMagick 7, ImageMagick, and FFmpeg for the optional video conversion. On Debian/Ubuntu:
 
 ``` sh
 sudo apt update
-sudo apt-get install ruby-full imagemagick libmagickwand-dev
-sudo gem install rmagick image2ascii rainbow
+sudo apt-get install ruby-full build-essential pkg-config imagemagick libmagickwand-dev ffmpeg
+sudo gem install rmagick
 ```
 
-The expected input is .gif file. I converted a video I wanted to use from mp4 to gif using [ffmpeg](https://ffmpeg.org/).
+The input is a GIF. To turn an MP4 into a looping 12-fps GIF with [FFmpeg](https://ffmpeg.org/):
 
 ``` sh
 ffmpeg -i input.mp4 -vf "fps=12,scale=480:-1:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse" -loop 0 animation.gif
 ```
 
-`run.rb` is the main script (included in the [image2ascii repo](https://github.com/michaelkofron/image2ascii/blob/main/MakingWebAnimations/run.rb). I shortend the script a little, added the option to pass an argument and use this value to create a unique json so the last one isn't overwritten.
+Save this as `run.rb`. It coalesces partial GIF frames before resizing them, preserves frame delays, and writes a JSON array of `{text, delay_ms}` objects. Delays below 20 ms use a 20-ms minimum.
 
 ``` rb title="run.rb"
 require 'rmagick'
-require 'image2ascii'
 require 'json'
-require 'fileutils'
 
-def createASCII(file)
-    animated = Magick::Image.read(file + ".gif")
-    count = 0
-    tempHash = {}
-    animated.each do |x|
-        x.write("./images/image#{count}.jpg")
-        ascii = Image2ASCII.new("./images/image#{count}.jpg")
-        ascii.chars = ascii.chars.gsub!("'", "").gsub!("<", "").gsub!(">", "")
-        text = ascii.generate(hidden: true, width: 100)
-        puts text
-        tempHash["#{count}"] = text.gsub!("\n", "<br>")
-        count = count + 1
-    end
+WIDTH = 100
+CHARS = ' .:-=+*#%@'
 
-    FileUtils.rm_rf("./images/.", secure: true)
-
-    File.open(file + ".json","w") do |f|
-        f.write(tempHash.to_json)
-    end
+def ascii_text(frame)
+  height = [(frame.rows * WIDTH.fdiv(frame.columns) / 2).round, 1].max
+  scaled = frame.resize(WIDTH, height)
+  rows = Array.new(height) { Array.new(WIDTH) }
+  scaled.each_pixel do |pixel, x, y|
+    brightness = (0.2126 * pixel.red + 0.7152 * pixel.green + 0.0722 * pixel.blue)
+    brightness *= pixel.alpha.fdiv(Magick::QuantumRange)
+    index = (brightness / Magick::QuantumRange * (CHARS.length - 1)).round
+    rows[y][x] = CHARS[index.clamp(0, CHARS.length - 1)]
+  end
+  scaled.destroy!
+  rows.map(&:join).join("\n")
 end
 
-createASCII(ARGV[0].to_s)
+abort 'Usage: ruby run.rb animation[.gif]' unless ARGV.length == 1
+input = ARGV[0]
+input += '.gif' unless File.extname(input).downcase == '.gif'
+abort "GIF file not found: #{input}" unless File.file?(input)
+
+images = Magick::ImageList.new(input).coalesce
+abort 'Input must contain GIF frames' if images.empty? || images.first.format != 'GIF'
+frames = images.map do |frame|
+  abort 'Invalid GIF tick rate' unless frame.ticks_per_second.positive?
+  delay = (1000.0 * frame.delay / frame.ticks_per_second).round
+  { text: ascii_text(frame), delay_ms: [delay, 20].max }
+end
+output = File.join(File.dirname(input), "#{File.basename(input, File.extname(input))}.json")
+File.write(output, JSON.generate(frames), encoding: 'UTF-8')
+puts "Wrote #{frames.length} frames to #{output}"
 ```
 
-Run ```ruby run.rb animation``` where `animation` is a gif in the same directory as `run.rb`; in this case "animation.gif".
+Run `ruby run.rb animation` or `ruby run.rb animation.gif`. Both read `animation.gif` and replace `animation.json` beside it.
 
 Now we can create a web page with the animated ASCII video. The script created a file named `animation.json` containing all ASCII frames.
 
-To display the ASCII video properly we need a monospaced font e.g. `courier.ttf`. Copy this font to the work directory and add the following HTML file:
+Use a monospaced font and a `<pre>` element to preserve spaces and newlines. Save the following page beside the JSON; no separate font file is needed:
 
 ``` html title="index.html"
-<html>
+<!doctype html>
+<html lang="en">
 <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>ASCII animation</title>
     <style>
-        @font-face {font-family: Courier;src: url('courier.ttf');}
-        p#ascii {font-size: 6px;color:rgb(50, 255, 50); font-family: Courier; white-space: nowrap;}
-        @media screen and (max-width: 750px){ p#text {font-size: 6px;}}
-        html {display:table; width:100%; height:100%;}
-        body {background: black;display:table-cell; text-align:center; vertical-align:middle; height:100%;}
+        body {margin: 0; min-height: 100vh; display: grid; place-content: center; background: black; color: rgb(50, 255, 50);}
+        #ascii {font: 6px/1 monospace; white-space: pre;}
     </style>
 </head>
 <body>
-    <p id="ascii"></p>
+    <pre id="ascii" aria-label="ASCII animation"></pre>
+    <p id="error" role="alert" hidden></p>
     <script>
-        array = []
+        const display = document.getElementById("ascii");
         fetch("animation.json")
-            .then(response => { return response.json(); })
-            .then(json => { for (const object in json) { array.push(json[object]) } loop(array) })
-
-        function loop(arr) {
-            let count = 0
-            let text = document.getElementById("ascii")
-            setInterval(() => {
-                text.innerHTML = arr[count]
-                if (count == arr.length - 1) { count = 0 } else { count++ }
-            }, 50)
-        }
+            .then(response => {
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                return response.json();
+            })
+            .then(frames => {
+                if (!Array.isArray(frames) || frames.length === 0 ||
+                    !frames.every(frame => frame && typeof frame.text === "string" &&
+                        Number.isInteger(frame.delay_ms) && frame.delay_ms >= 20 &&
+                        frame.delay_ms <= 2147483647)) {
+                    throw new Error("Invalid animation frames");
+                }
+                let index = 0;
+                function advance() {
+                    const frame = frames[index];
+                    display.textContent = frame.text;
+                    index = (index + 1) % frames.length;
+                    setTimeout(advance, frame.delay_ms);
+                }
+                advance();
+            })
+            .catch(error => {
+                console.error(error);
+                const message = document.getElementById("error");
+                message.textContent = `Could not load animation: ${error.message}`;
+                message.hidden = false;
+            });
     </script>
 </body>
 </html>
@@ -392,7 +433,7 @@ To display the ASCII video properly we need a monospaced font e.g. `courier.ttf`
 
 Be sure to change `fetch("animation.json")` to the correct output file in case you named it differently.
 
-To test this locally, run a webserver e.g. with python ```python -m http.server 8008 --bind 127.0.0.1``` to test this locally and open <http://127.0.0.1:8008/> in your browser.
+To test locally, run `python3 -m http.server 8008 --bind 127.0.0.1` from that directory and open <http://127.0.0.1:8008/>. Fetching JSON requires HTTP rather than opening the HTML as a `file:` URL.
 
 ### Toilet
 
@@ -446,7 +487,7 @@ while true; do clear; echo "$(date '+%D %T' | toilet -f term -F border --gay)"; 
 
 Another example: ```figlet -c -k -w 100 -f shadow 0xfab1.net```
 
-figlet -f $font 0xfab1.net
+Example output:
 
 ``` txt
   _ \           _|         |    _ |                  |
@@ -455,11 +496,19 @@ figlet -f $font 0xfab1.net
 \___/   _/\_\ _|   \__,_| _.__/  _| _) _|  _| \___| \__|
 ```
 
-You can use any tlf-font available here ```ls /usr/share/figlet/``` and loop through all options to see what looks good e.g. as such:
+FIGlet uses `.flf` fonts. Preview the installed fonts without splitting filenames:
 
 ``` sh
-for f in /usr/share/figlet/*.tlf; do file=$(echo "${f##*/}"); font=$(echo $file| cut -d'.' -f 1); figlet -f $font 0xfab1.net; done
+for font in /usr/share/figlet/*.flf; do
+    [ -f "$font" ] || continue
+    printf '\n%s\n' "${font##*/}"
+    figlet -f "$font" 0xfab1.net
+done
 ```
+
+### Font gallery
+
+These previews include Unicode/TOIlet styles. TOIlet supports `.tlf` fonts as well as FIGlet-compatible `.flf` fonts; `.tlf` files are not interchangeable with FIGlet's font format.
 
 ``` txt
 
@@ -596,7 +645,7 @@ bd .`\  ]  'mT ]bP .dm  ]  ] ] 'b/  'm
 
 ### ART
 
-ART is a Python lib for text converting to ASCII art fancy.
+ART is a Python library for decorative text and small text-art figures.
 
 - Source: <https://github.com/sepandhaghighi/art>
 - Docs: <https://www.4r7.ir/>
@@ -605,9 +654,9 @@ ART is a Python lib for text converting to ASCII art fancy.
 Example `art-example.py`
 
 ``` py
-from art import *
-Art=text2art("0xfab1",font='block',chr_ignore=True)
-print(Art)
+from art import text2art
+
+print(text2art("0xfab1", font="block", chr_ignore=True))
 ```
 
 ```txt
@@ -627,8 +676,9 @@ print(Art)
 Example `art-random-example.py`
 
 ``` py
-from art import *
-for lp in range(100):
+from art import randart
+
+for _ in range(100):
     print(randart() + "\n")
 ```
 
@@ -638,7 +688,7 @@ Don't forget to use lolcat to run this :)
 python3 art-random-example.py | lolcat
 ```
 
-output of "art-example.py"
+Sample output of `art-random-example.py` (random choices vary):
 ```
 '-=,o
 
