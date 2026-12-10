@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: CSS + HTML only art (no javascript)
+description: An animated candle drawn with HTML, CSS gradients, pseudo-elements, and keyframes
 tags:
 - Tech
 - Art
@@ -9,15 +9,19 @@ tags:
 
 # CSS
 
-CSS + HTML only art (no javascript)
+Art made with HTML and CSS, without JavaScript.
 
 ## Candle
 
 [Glowing Candle](https://codepen.io/Takuma_BMe/pen/BaVdNLK) by Takuma
 
-![candle](_candle.webp)
+The nested elements represent the wax, wick, flame, and glow. Gradients, rounded corners, shadows, and pseudo-elements draw the candle; keyframes animate the flame and flicker.
 
-```html
+Combine the HTML and CSS in a standalone page. This version keeps the artwork while omitting unused page/font styles and old vendor-prefixed gradient fallbacks. The body rule supplies the black background.
+
+![Animated CSS candle with a flame and glow](_candle.webp)
+
+``` html
 <div class="holder">
   <div class="candle">
     <div class="blinking-glow"></div>
@@ -29,57 +33,24 @@ CSS + HTML only art (no javascript)
 ```
 
 ``` css
-@import url('https://fonts.googleapis.com/css?family=Ubuntu:400,400i,700,700i');
-
-
-*, *:before, *:after {
-	margin: 0;
-	padding: 0;
-	word-break: break-all;
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
   box-sizing: border-box;
-  scroll-behavior: smooth;
-}
-
-html {
-  font-size: 10px;
 }
 
 body {
-	font-family: 'Ubuntu', sans-serif;
-	color: #6e6e6e;
-	font-size: 1.6rem;
   background: black;
 }
 
-header, footer {
-  display: block;
-}
-
-a, a:link, a:visited {
-  text-decoration: none;
-}
-
-img {
-	border: 0;
-}
-
-ul {
-	list-style: none;
-}
-
-.center {
-  width: 1170px;
-  margin: 20px auto 0;
-}
-
 .holder {
-  margin: 12rem auto 0;
+  margin: 120px auto 0;
   width: 150px;
   height: 400px;
   position: relative;
 }
 
-.holder *, .holder *:before, .holder *:after {
+.holder *, .holder *::before, .holder *::after {
   position: absolute;
   content: "";
 }
@@ -91,28 +62,19 @@ ul {
   border-radius: 150px / 70px;
   box-shadow: inset 20px -30px 50px 0 rgba(0, 0, 0, 0.4), inset -20px 0 50px 0 rgba(0, 0, 0, 0.4);
   background: #190f02;
-  background: -moz-linear-gradient(#e48825, #e78e0e, #833c03, #4c1a03 50%, #1c0900);
-  background: -webkit-linear-gradient(#e48825, #e78e0e, #833c03, #4c1a03 50%, #1c0900);
-  background: -o-linear-gradient(#e48825, #e78e0e, #833c03, #4c1a03 50%, #1c0900);
-  background: -ms-linear-gradient(#e48825, #e78e0e, #833c03, #4c1a03 50%, #1c0900);
   background: linear-gradient(#e48825, #e78e0e, #833c03, #4c1a03 50%, #1c0900);
 }
 
-.candle:before {
+.candle::before {
   width: 100%;
   height: 40px;
   border-radius: 50%;
   border: 2px solid #d47401;
   background: #b86409;
-  background: -moz-radial-gradient(#eaa121, #8e4901 45%, #b86409 80%);
-  background: -webkit-radial-gradient(#eaa121, #8e4901 45%, #b86409 80%);
-  background: -o-radial-gradient(#eaa121, #8e4901 45%, #b86409 80%);
-  background: -ms-radial-gradient(#eaa121, #8e4901 45%, #b86409 80%);
-  background: radial-gradient(#ffef80, #b86409 60%);
   background: radial-gradient(#eaa121, #8e4901 45%, #b86409 80%);
 }
 
-.candle:after {
+.candle::after {
   width: 34px;
   height: 10px;
   left: 50%;
@@ -120,14 +82,10 @@ ul {
   border-radius: 50%;
   top: 14px;
   box-shadow: 0 0 20px 0 rgba(0, 0, 0, 0.5);
-  background: -moz-radial-gradient(rgba(0, 0, 0, 0.6), transparent 45%);
-  background: -webkit-radial-gradient(rgba(0, 0, 0, 0.6), transparent 45%);
-  background: -o-radial-gradient(rgba(0, 0, 0, 0.6), transparent 45%);
-  background: -ms-radial-gradient(rgba(0, 0, 0, 0.6), transparent 45%);
   background: radial-gradient(rgba(0, 0, 0, 0.6), transparent 45%);
 }
 
-.thread {  
+.thread {
   width: 6px;
   height: 36px;
   top: -17px;
@@ -136,10 +94,6 @@ ul {
   border-radius: 40% 40% 0 0;
   transform: translateX(-50%);
   background: #121212;
-  background: -moz-linear-gradient(#d6994a, #4b232c, #121212, black, #e8bb31 90%);
-  background: -webkit-linear-gradient(#d6994a, #4b232c, #121212, black, #e8bb31 90%);
-  background: -o-linear-gradient(#d6994a, #4b232c, #121212, black, #e8bb31 90%);
-  background: -ms-linear-gradient(#d6994a, #4b232c, #121212, black, #e8bb31 90%);
   background: linear-gradient(#d6994a, #4b232c, #121212, black, #e8bb31 90%);
 }
 
@@ -152,15 +106,11 @@ ul {
   bottom: 100%;
   border-radius: 50% 50% 20% 20%;
   background: rgba(255, 255, 255, 1);
-  background: -moz-linear-gradient(white 80%, transparent);
-  background: -webkit-linear-gradient(white 80%, transparent);
-  background: -o-linear-gradient(white 80%, transparent);
-  background: -ms-linear-gradient(white 80%, transparent);
   background: linear-gradient(white 80%, transparent);
   animation: moveFlame 6s linear infinite, enlargeFlame 5s linear infinite;
 }
 
-.flame:before {
+.flame::before {
   width: 100%;
   height: 100%;
   border-radius: 50% 50% 20% 20%;
@@ -196,7 +146,7 @@ ul {
   box-shadow: 0 -40px 30px 0 #dc8a0c, 0 40px 50px 0 #dc8a0c, inset 3px 0 2px 0 rgba(0, 133, 255, .6), inset -3px 0 2px 0 rgba(0, 133, 255, .6);
 }
 
-.glow:before {
+.glow::before {
   width: 70%;
   height: 60%;
   left: 50%;
@@ -214,15 +164,17 @@ ul {
   transform: translateX(-50%);
   border-radius: 50%;
   background: #ff6000;
-  -webkit-filter: blur(50px);
-  -moz-filter: blur(60px);
-  -o-filter: blur(60px);
-  -ms-filter: blur(60px);
   filter: blur(60px);
   animation: blinkIt .1s infinite;
 }
 
 @keyframes blinkIt {
   50% { opacity: .8;}
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flame, .blinking-glow {
+    animation: none;
+  }
 }
 ```
