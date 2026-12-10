@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: Plank and press the button if flashing. Light will start flashing after some (random time again). The inspiration comes from this product ...
+description: A Creative Coder reaction-game prototype using gestures, LEDs and a random timer.
 tags:
 - Tech
 - Hardware
@@ -11,16 +11,19 @@ tags:
 
 ## Fitness app
 
-Plank and press the button if flashing. Light will start flashing after some (random time again).
-The inspiration comes from this product: <https://blazepod.eu/collections>
+The idea is a reaction game while holding a plank: respond when the light starts flashing, then wait for another randomly timed signal. The inspiration comes from <https://blazepod.eu/collections>.
+
+The prototype below responds to the Creative Coder's **SHAKE, POW and WHEEL gestures**, not to a button press. A detected gesture restarts a random timer between 10 and 45 seconds. While the timer is running, it shows LED patterns; when the timer is not running, it blinks red. This is a prototype of the idea, not a complete button-based reaction-time measurement.
 
 GUI
 
 ![creative-coder](_creative-coder.webp)
 
-Code
+Generated code excerpt
 
-``` sh
+The code uses the environment-provided `mover` API and gesture constants. It belongs inside that environment's generated program; it is neither a shell script nor a standalone C++ file. Its five-second `wait` and explicit timer adjustment mean you should verify actual timing and gesture responsiveness on the device, rather than treating the random timer bounds as a measured reaction interval.
+
+``` cpp
 gesture activeGestures[3] = { SHAKE, POW, WHEEL };
 mover.setActiveGestures(3, activeGestures);
 

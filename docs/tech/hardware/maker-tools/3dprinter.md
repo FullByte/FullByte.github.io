@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: '- <https://github.com/Klipper3d/klipper> - <https://www.klipper3d.org/>'
+description: 3D printer firmware, Anycubic Cura profiles and the differences between skirts, brims and rafts.
 tags:
 - Tech
 - Hardware
@@ -9,12 +9,16 @@ tags:
 
 # 3D Printing
 
-## 3d-printer firmware
+## 3D printer firmware
+
+Klipper splits printer control between a host computer and firmware on the printer's microcontroller. It requires a configuration matching the controller, pin assignments and printer mechanics; it is not a drop-in firmware image for every printer.
 
 - <https://github.com/Klipper3d/klipper>
 - <https://www.klipper3d.org/>
 
-## G-code generator for 3D printers
+## Slicer
+
+A slicer turns a model into layer-by-layer toolpaths and printer-specific G-code. SuperSlicer is one option:
 
 - <https://github.com/supermerill/SuperSlicer>
 
@@ -22,7 +26,9 @@ tags:
 
 [Cura profile](_vyper.curaprofile) for the Anycubic Vyper.
 
-Firmware Upgrade: Don't forget the display :)
+This is a PLA print-settings profile, not firmware or a full machine definition. It records a 200 °C nozzle, 60 °C bed and 80 mm/s print speed; individual features such as outer walls use different speeds.
+
+Firmware upgrade: don't forget the display :) Use the matching mainboard and display packages and the update order specified for the Vyper release.
 
 ![Anycubic Vyper](_anycubic-vyper-fw-upgrade1.webp)
 
@@ -30,7 +36,11 @@ Firmware Upgrade: Don't forget the display :)
 
 [Cura profile](_kobra2.curaprofile) for the Anycubic Kobra 2.
 
-Set up Anycubic Kobra 2 in Cura:
+Set up the machine before importing the print profile. The screenshot uses a 222 × 222 × 250 mm build volume, 1.75 mm filament and Marlin-flavored G-code. Check these against your exact model; Kobra 2 variants are not interchangeable.
+
+The supplied profile retains `anycubic_vyper` in its internal entry names. Those names do not define the build volume or start/end G-code. Import it with the correct machine active, then inspect the effective settings. It records 215 °C nozzle temperature, 150 mm/s general print speed, 60 mm/s outer-wall speed and 6 mm retraction; these are saved values, not recommendations for every filament or extruder.
+
+The screenshots show machine settings, setting visibility, then profile import/activation:
 
 ![Kobra2Cura](_kobra_cura_setting1.webp)
 
@@ -38,15 +48,15 @@ Set up Anycubic Kobra 2 in Cura:
 
 ![Kobra2Cura](_kobra_cura_setting3.webp)
 
-## Skirt Brim and Raft
+## Skirt, brim and raft
 
-When 3D printing, the process of printing some lines around the object before starting the actual print is known as a "skirt" or sometimes a "brim". The purpose of these lines is multifaceted:
+| Option | Placement | Purpose |
+|--------|-----------|---------|
+| Skirt | Separate lines around the model | Prime extrusion and inspect first-layer consistency; it does not hold the model to the bed. |
+| Brim | Lines attached to the model's first-layer edges (or separated by a configured small gap) | Increase the first-layer footprint to help adhesion and resist lifting. |
+| Raft | A sacrificial platform underneath the model | Separate the model from the bed surface; uses more material and can leave a rougher underside after removal. |
 
-- Priming the Nozzle: It helps in priming the nozzle, ensuring that the filament is flowing smoothly before the actual object begins to print. This is especially important if the printer has been idle for some time or if it's the first print of the day.
-- Adhesion and Warping Prevention: For a 'brim', which is similar to a skirt but attaches to the edges of the print, it increases the surface area of the first layer, improving bed adhesion. This is particularly useful for materials prone to warping or for prints with small footprints on the build plate.
-- Leveling and Calibration Check: These initial lines can also act as a last-minute check for bed leveling. If the skirt is not laying down properly, it's an indication that the bed might need to be re-leveled.
-- Cleaning: It can also help in cleaning any residual or burnt filament from the nozzle, ensuring a cleaner start to the print.
-- Temperature Stabilization: It allows the printer to stabilize its temperature, particularly for the print bed and the extruder, ensuring a consistent environment for the print.
+Uneven or poorly adhered skirt lines can indicate an incorrect nozzle-to-bed distance, but also extrusion, temperature or bed-cleanliness problems. A skirt does not replace bed leveling, nozzle cleaning or waiting for the bed and nozzle to reach their intended temperatures.
 
 Setting in Cura:
 

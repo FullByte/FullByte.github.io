@@ -1,7 +1,7 @@
 ---
 date: 2025-03-25
 modified: 2025-12-09
-description: '- [ ] Alles anschalten nach der Reihenfolge Beschriftung (Reminder: Karte besorgen [Schritt 5])'
+description: Hafven-CNC-Notizen zu Einrichtung, QCAD, Estlcam, Fräsern und LinuxCNC-Befehlen.
 tags:
 - Tech
 - Hardware
@@ -10,6 +10,8 @@ tags:
 # CNC
 
 ## Getting Started Hafven CNC
+
+Diese Checkliste gehört zur Einrichtung im Hafven, einschließlich Werkzeug 99 und dem Programm „XYZ Tastplatte“. Sie ersetzt nicht die dortige Einweisung. Referenzfahrt, Werkstücknullpunkt und Werkzeuglängenkorrektur sind unterschiedliche Schritte.
 
 - [ ] **Alles anschalten** nach der Reihenfolge Beschriftung (Reminder: Karte besorgen [Schritt 5])
 
@@ -43,7 +45,7 @@ tags:
 
 ### Installation 
 
-Pro Version herunterladen und auf Community Version herunterstufen. Dazu müssen ein paar DLLs gelöscht werden. Hier zu kann dieses Skript genutzt werden:
+Die QCAD-Testversion kann durch Entfernen der Professional-Erweiterungen als Community Edition verwendet werden. Die für die installierte Version angezeigte Liste ist maßgeblich. Das folgende Windows-Skript verschiebt bekannte Plugin-DLLs nach Bestätigung in einen Sicherungsordner, statt sie zu löschen. Zum Wiederherstellen QCAD schließen und die Dateien nach `plugins` zurückverschieben. Unter `Program Files` können dafür Administratorrechte erforderlich sein.
 
 ```ps1
 $ErrorActionPreference = "Stop"
@@ -87,12 +89,8 @@ try {
         "qcadspatialindexpro.dll"
         "qcadtrace.dll"
         "qcadvcd.dll"
-        "qcadwig.dll"
+        "qcadwvg.dll"
     )
-
-    # Dateinamen entsprechend der angezeigten QCAD-Liste:
-    $dateien[-2] = "qcadvcd.dll"
-    $dateien[-1] = "qcadwvg.dll"
 
     $vorhanden = @(
         foreach ($datei in $dateien) {
@@ -139,7 +137,7 @@ try {
 ### Tipps
 
 - Rotieren: Objekte markiert lassen und Modifizieren → Rotieren wählen. (Tastenkürzel: R, dann O.)
-- Verschiesben: Wird durch ausschneiden und einfügen gelöst.
+- Verschieben: Objekte markieren und Modifizieren → Verschieben/Kopieren verwenden. Ausschneiden und Einfügen ist eine Alternative, erfordert aber ebenfalls einen passenden Bezugspunkt.
 
 
 ## EstlCAM
@@ -147,6 +145,8 @@ try {
 Link: <https://www.estlcam.de/>
 
 Vorbereitung für Hafven:
+
+Die verlinkten Dateien sind historische Voreinstellungen mit Versionsfeldern `11236` bzw. `12123`, nicht zwei identische Estlcam-12-Exporte. Nach dem Import die tatsächlich übernommenen Einstellungen und den erzeugten NGC-Code prüfen; neuere Estlcam-Versionen können andere Felder verwenden.
 
 - [ ] In Estlcam unter Einstellungen/Grundeinstellungen LinuxCNC als CNC-Programm auswählen.
 - [ ] Unter Einstellungen/CNC Programme auf "Einstellungen öffnen" klicken.
@@ -156,68 +156,61 @@ Verzeichnis speichern.
 
 Hinweise:
 
-- Spindel (U/min) = 24.000
-- Nullpunkt definieren (werkstück messen)
-- Vorschub (mm/min) und Spindel (U/min) pro Werkzeug in der Tabelle festlegen; maximal 80 % des Herstellerwerts als Startwert.
-- Tauchtiefe pro Durchgang konservativ wählen (0,5–1× Werkzeug-Ø) und bei harten Materialien reduzieren.
+- Die notierten 24.000 U/min sind kein allgemeiner Wert für jedes Werkzeug und Material.
+- Werkstücknullpunkt und Werkzeuglänge nach der Hafven-Anleitung bestimmen.
+- Vorschub, Drehzahl und Zustellung passend zu Werkzeug, Werkstoff und Maschine festlegen. Eine pauschale Reduktion auf 80 % oder eine Zustellung von 0,5–1× Werkzeugdurchmesser ist nicht für alle Fräser geeignet.
 - Immer vor dem Export mit Vorschau und 3D-Darstellung prüfen – verdeckte Bereiche kontrollieren, Kollisionen erkennen.
 - Zum Schluss "als CNC-Programm speichern"
 
-### Tastenkürzel
+Die Datei „ohne Werkzeugwechsel“ enthält trotzdem `M00` mit einer Aufforderung zum manuellen Werkzeugwechsel und endet mit `G28`. Die andere Datei verwendet `M06`. Außerdem enthält sie Kühlmittelzuordnungen (`M08` für Nebel und `M10`/`M11` für Flut), die nicht den Standard-LinuxCNC-Codes `M7`/`M8`/`M9` entsprechen. Diese Felder vor Verwendung mit der konkreten Hafven-Konfiguration abgleichen; die Dateien nicht als allgemein gültige LinuxCNC-Postprozessoren behandeln.
 
-| Taste/Schaltfläche | Funktion                                     |
-|--------------------|----------------------------------------------|
-| **F2**             | Konturpfad definieren (Innen/Außen)          |
-| **F3**             | Taschen-(Pocket)-Pfad anlegen                |
-| **F4**             | Bohrzyklen-Menü öffnen                       |
-| **F5**             | 3D-Relief Pfad (Konturnachführung)           |
-| **STRG + O**       | Projekt öffnen                               |
-| **STRG + S**       | Projekt speichern                            |
-| **F9**             | G-Code exportieren (Postprozessor-Dialog)    |
-| **S**              | Simulation starten/pausieren                 |
-| **+ / −**          | Zoom in der Vorschau                         |
-| **Rechtsklick**    | Ursprung-/Nullpunkt setzen                   |
-| **Hilfe-Button**   | Kontext-Hilfe für Parameter und Pfade öffnen |
+### Bedienung
+
+Tastenkürzel anhand der Hilfe der installierten Estlcam-Version prüfen. CAM-Funktionen zum Erstellen einer Fräsbahn sind nicht mit den Bedienelementen der CNC-Steuerung gleichzusetzen. Für den Export „Als CNC-Programm speichern“ verwenden und anschließend den passenden LinuxCNC-Postprozessor kontrollieren.
 
 ### Teil Schnitt
 
-Ausschnitt benötigen die Brettdicke und Anbindungspunkte damit sich das Brett nicht bewegt wenn es freigeschnitten wurde.
+Ausschnitte benötigen die gemessene Brettdicke und geeignete Anbindungspunkte, damit das Teil beim Freischneiden gehalten wird.
 
 - "Teil" wählen und die geschlossene Außenkontur anklicken.
 - Frästiefe prüfen (z.B. 18,4 mm bei gemessenen 18,0 mm Brettdicke und geeigneter Opferplatte.)
-- Anbindungslänge und Höhe einstellen, als besprochener Ausgangspunkt 8 mm Länge und 3 mm Höhe statt "Voll".
+- Anbindungslänge und Höhe einstellen; die hier besprochenen 8 mm Länge und 3 mm Höhe statt „Voll“ waren projektbezogene Werte.
 - "Anbinden" wählen und die gewünschten Stellen auf der Fräsbahn anklicken.
 
 ## Fräser
 
 Liste alle Fräser, die ich aktuell nutze.
 
-### Schaftfräser
+### Fasenfräser
 
-- **Anwendung**: Ideal für präzise Eckrund- bzw. Fasen-Profiles und zum sauberen Entfernen von Graten.
-- **Bezichung**: Eckrundung Fräse Schaftfräser 3-12 mm Entgraten CNC Holz Metall Fräser Anfasfräser Ecke Rund über Bit
+- **Anwendung**: Fasen und Entgraten; die abgebildeten Werkzeuge haben eine konische Spitze, keinen Rundungsradius.
+- **Bezeichnung**: ECP3F-Fasenfräser. „R60“ im Artikelnamen bezeichnet hier laut Abbildung den Spitzenwinkel von 60°, nicht einen Radius von 60 mm.
 
-| Item           | Quantity | D(mm) | L(mm) | R  | Image                                       |
+| Item           | Quantity | D(mm) | L(mm) | Winkel (°) | Image                              |
 |----------------|----------|-------|-------|----|---------------------------------------------|
 | ECP3F-D4.0-R60 | 2        | 4     | 50    | 60 | ![ECP3F-D4.0-R60](_CNC_ECP3F-D4.0-R60.webp)  |
 | ECP3F-D6.0-R60 | 2        | 6     | 50    | 60 | ![ECP3F-D6.0-R60 ](_CNC_ECP3F-D6.0-R60.webp) |
 
+Die folgende historisch benannte Bilddatei zeigt ebenfalls Fasenfräser und deren Maßtabelle:
+
+![Fasenfräser: Durchmesser, Länge und Spitzenwinkel](_CNC_Kugelkopffräser.webp)
+
 ### Kugelkopffräser
 
 - **Anwendung**: 3D-Kontur- und Flächen-Finishing mittlerer Detailstufe in Holz, Kunststoffen und NE-Metallen; sanftes Glätten von Konturen und Ecken.
-- **Bezichung**: Wolfram-Vollhartmetall-beschichteter Kegel-Kugelkopf-Bit CNC-Fräser Fräser für Holz und Fräser für Metall-Schaftfräser
+- **Bezeichnung**: Kegel-Kugelkopffräser; Werkstoff und Beschichtung anhand der tatsächlichen Werkzeugdaten prüfen.
 
-| Item         | Quantity | D(mm) | L(mm) | R   | L(mm) | Image                                  |
-|--------------|----------|-------|-------|-----|-------|----------------------------------------|
-| R0.25-15-D4  | 2        | 4     | 15    | N/A | 0,25  | ![R0.25-15-D4](_CNC_R0.25-15-D4.webp)   |
-| R1.0-30.5-D6 | 2        | 6     | 30    | N/A | 1,00  | ![R1.0-30.5-D6](_CNC_R1.0-30.5-D6.webp) |
+| Item         | Quantity | D laut Bezeichnung (mm) | L laut Notiz (mm) | Spitzenradius (mm) | Image |
+|--------------|----------|-------------------------|-------------------|--------------------|-------|
+| R0.25-15-D4  | 2        | 4                       | 15                | 0,25               | ![R0.25-15-D4](_CNC_R0.25-15-D4.webp) |
+| R1.0-30.5-D6 | 2        | 6                       | 30                | 1,00               | ![R1.0-30.5-D6](_CNC_R1.0-30.5-D6.webp) |
 
-![Kugelkopffräser](_CNC_Kugelkopffräser.webp)
+Bei „R1.0-30.5-D6“ weicht die notierte Länge 30 mm von der Artikelbezeichnung ab. Vor Übernahme in die Werkzeugtabelle messen und klären, ob Schneidenlänge oder Gesamtlänge gemeint ist.
 
 ### 2-schneidiger Spiralfräser
 
-- **Anwendung**: Universell für Nuten, Taschen und Kantenbearbeitung in Holz, MDF und beschichteten Platten; saubere Spanführung dank Down-Cut.
-- **Bezichung**: DLC-Beschichtung Vollhartmetall-Fräser 3.1 4 6 8 6,35 mm 2-schneidiger Spiralfräser Schaftfräser Holz MDF Down Cut
+- **Anwendung**: Nuten, Taschen und Kantenbearbeitung in Holz, MDF und beschichteten Platten. Down-Cut drückt die Späne nach unten und kann die Oberkante sauber halten; in tiefen Nuten ist die Spanabfuhr deshalb besonders zu beachten.
+- **Bezeichnung**: 2-schneidiger Down-Cut-Spiralfräser; Beschichtung und Eignung anhand der Werkzeugdaten prüfen.
 
 | Item            | Quantity | D(mm) | L(mm) | Image                                        |
 |-----------------|----------|-------|-------|----------------------------------------------|
@@ -229,24 +222,29 @@ Liste alle Fräser, die ich aktuell nutze.
 
 ![Spiralfräser](_CNC_Spiralfräser_DWD2F.webp)
 
-### 4-schneidiger Spiralfräse
+### 4-schneidiger Spiralfräser
 
-- **Anwendung**: Fein- und Schlichtfräsen von Stahl, Edelstahl, Guss und NE-Metallen – glatte Oberflächen durch hohe Schnittkante/Zahnzahl. In Holz/Kunststoff meiste Schneiden überdimensioniert – besser 2–3-Schneider verwenden.
+- **Anwendung**: Die Eignung für Holz, Kunststoff oder Metall hängt von Geometrie, Werkstoff und Beschichtung ab, nicht nur von der Schneidenzahl. Mehr Schneiden lassen bei gleichem Durchmesser weniger Platz für die Spanabfuhr.
+
+Die aufgezeichnete Bezeichnung `DWD2F-D4.0-L22` passt weder zur angegebenen Schneidenzahl noch zu den notierten Maßen 6 × 13 mm. Das Werkzeug vor Verwendung identifizieren:
 
 | Item           | Quantity | D(mm) | L(mm) |
 |----------------|----------|-------|-------|
-| DWD2F-D4.0-L22 | 1        | 6     | 13    |
+| Ungeklärt     | 1        | 6     | 13    |
 
 ## G Codes
 
-Wichtige G-Codes & HAL-Befehle
+Wichtige [LinuxCNC-G-Codes](https://linuxcnc.org/docs/stable/html/gcode/g-code.html) und [M-Codes](https://linuxcnc.org/docs/stable/html/gcode/m-code.html), keine HAL-Befehle:
 
 | Befehl             | Beschreibung                     | Beispiel                              |
 |--------------------|----------------------------------|---------------------------------------|
-| `M6 Txx`           | Werkzeugwechsel (mit Tool-Table) | `M6 T03`                              |
-| `G28` / `G30`      | Heimkehr-Positionen              | `G28 X0 Y0`                           |
-| `M3`               | Spindel ein / Stopp              | `M3 S12000`                           |
-| `G10 L20 P1 Z0`    | Y Null Punkt Manuell setzten     | `G10 L20 P1 Z0`                       |
+| `Txx M6`           | Werkzeug auswählen und wechseln; Ablauf ist maschinenabhängig | `T3 M6` |
+| `G43`              | Werkzeuglängenkorrektur aktivieren; `M6` allein ändert sie nicht | `G43 H3` |
+| `G28` / `G30`      | Gespeicherte Maschinenposition anfahren, keine Referenzfahrt | `G28` |
+| `M3` / `M5`        | Spindel im Uhrzeigersinn starten / stoppen | `M3 S12000` / `M5` |
+| `G10 L20 P1 Z0`    | G54-Z-Offset so berechnen, dass die aktuelle Position Z=0 erhält | `G10 L20 P1 Z0` |
+
+Die Beispiele erklären die Syntax und sind keine vollständigen Maschinenprogramme. `G28 X0 Y0` fährt zunächst über eine Zwischenposition im aktiven Koordinaten- und Distanzmodus; es bedeutet nicht einfach „sicher nach Hause fahren“.
 
 ## Examples
 

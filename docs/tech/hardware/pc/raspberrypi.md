@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2024-02-23
-description: 'Alternative OS: <https://dietpi.com/>'
+description: Raspberry Pi OS headless setup, current and legacy display/network configuration, discovery and connection diagnostics.
 tags:
 - Tech
 - Hardware
@@ -11,71 +11,85 @@ tags:
 
 Alternative OS: <https://dietpi.com/>
 
+The settings below depend on the operating system and release. Raspberry Pi OS uses NetworkManager by default from **Bookworm onwards**; older guides often assume a standalone `wpa_supplicant`/dhcpcd setup. DietPi and other distributions can differ.
+
 ## Config
 
 ### Display Rotation
 
-Edit ```/boot/config.txt```
+For a current desktop installation, use its display configuration tool to select the monitor and orientation. Recent Raspberry Pi OS versions provide this under **Control Centre → Screens**; Bookworm uses its screen-configuration tools. For a console-only KMS installation, use the display settings in the kernel command line as described in the [official configuration guide](https://www.raspberrypi.com/documentation/computers/configuration.html).
 
-``` sh
-display_rotate=0
-display_rotate=1 # 90 degress
-display_rotate=2 # 180 degrees
-display_rotate=3 # 270 degrees
+`display_rotate` belongs to the legacy firmware display stack, not a general desktop-rotation command for modern KMS systems. On an older installation that supports it, put **one** selected value in `/boot/config.txt`:
+
+``` ini
+display_rotate=1
 ```
+
+The legacy values are `0` for no rotation, `1` for 90°, `2` for 180° and `3` for 270°. Listing all four assignments would leave the last one effective rather than offer four choices. Current Raspberry Pi OS normally mounts its boot configuration under `/boot/firmware/`; changing the path does not make a legacy setting work with KMS.
 
 ### Headless Setup
 
-Enable SSH by placing a file named "ssh" onto the boot partition of the SD card.
+When writing a fresh Raspberry Pi OS image, use **Raspberry Pi Imager's customization settings** to create your user, set a hostname, configure Wi-Fi/country and enable SSH with password or public-key authentication. Do not assume the old `pi`/`raspberry` credentials exist.
+
+An empty file named `ssh` on the boot partition can also enable the SSH server. On a Linux computer with the SD card mounted, use its actual boot-volume mount point:
 
 ``` sh
-touch /path/to/sd/card/volume/ssh
+touch "/path/to/sd/card/boot-volume/ssh"
 ```
+
+The file must be named `ssh`, not `ssh.txt`. Enabling SSH alone does not create a user or configure networking. Once the device is reachable, connect with your configured username and hostname/IP.
 
 ### Configure WiFi
 
+On a current Raspberry Pi OS installation, use the desktop network menu or NetworkManager. Check the actual interface name before using the example `wlan0`:
+
 ``` sh
-sudo nano /etc/wpa_supplicant/wpa_supplicant.conf
+nmcli device status
+nmcli device wifi list ifname wlan0
+sudo nmcli --ask device wifi connect "WiFi" ifname wlan0
+ip -brief address show wlan0
+```
+
+`--ask` prompts for the password rather than placing it directly in the command. Set the WLAN country through Imager or `sudo raspi-config` if it has not been configured.
+
+### Legacy Wi-Fi configuration
+
+Only on an installation already using standalone `wpa_supplicant`, edit `/etc/wpa_supplicant/wpa_supplicant.conf` and add a network block like this, preserving its existing country and control-interface settings:
+
+``` ini
 network={
     ssid="WiFi"
     psk="WiFiPassword"
 }
-sudo wpa_cli reconfigure
 ```
 
-eventually reboot and/or try this:
+Ask that running instance to reload the configuration:
 
 ``` sh
-sudo ifconfig wlan0 down
-sudo ifconfig wlan0 up
-sudo ifconfig wlan0 | grep inet
-sudo service networking restart
+sudo wpa_cli -i wlan0 reconfigure
 ```
 
-Test Config:
-
-``` sh
-wpa_supplicant -i wlan0 -D wext -c /etc/wpa_supplicant/wpa_supplicant.conf -d
-```
+This requires its control socket to be available. Do not launch a second `wpa_supplicant` over the instance managed by NetworkManager. Repeated `ifdown`/`ifup` or restarting `networking` does not fix an incorrect password, country setting or a different network manager, and can interrupt remote access.
 
 ## Helper
 
 ### Find Raspberry Pi in network
 
-Find Pi with an ARP scan filtering for known Pi MAC Addresses
+Start with the router's DHCP leases or the configured hostname, such as `raspberrypi.local`, when mDNS is available on your network. On the Pi itself, `hostname -I` prints its assigned addresses.
 
-From windows:
+Windows' ARP cache can provide clues:
 
 ```cmd
-arp -a | findstr b8-27-eb
+arp -a
 ```
 
-From linux
+On Linux, `arp-scan` can discover IPv4 devices on the directly connected network. Use your actual network interface:
 
 ``` sh
-arp-scan --localnet --interface=eth0 | grep b8:27:eb
-arp-scan --localnet --interface=wlan0 | grep b8:27:eb
+sudo arp-scan --localnet --interface=eth0
 ```
+
+The old filter `b8:27:eb` matches only some Raspberry Pi network adapters. Newer boards, USB adapters and randomized addresses can have other prefixes. Neither the Windows ARP cache nor an ARP scan guarantees identification of every Pi or reaches devices across routers.
 
 ### Stress test
 
@@ -87,46 +101,24 @@ Tools to stress test your Raspberry Pi:
 
 ### Stable Wi-Fi and Bluetooth
 
-Making your Raspberry Pi resilient to Wi-Fi and Bluetooth connection failures involves a combination of software configurations, scripts, and sometimes additional hardware. Here are some steps you can take:
+Diagnose which layer failed before resetting anything: Wi-Fi association, DHCP addressing, routing, DNS or the remote service. A failed `ping google.com` can be a DNS, Internet or ICMP issue rather than a Wi-Fi failure, so it is not a sound trigger for an endless reconnect loop.
 
-1. **Persistent Wi-Fi Connection**:
-   - **WPA_Supplicant**: Ensure your `/etc/wpa_supplicant/wpa_supplicant.conf` is correctly set up. This is the primary configuration file for Wi-Fi.
-   - **Auto-Reconnect Script**: Create a script that checks the Wi-Fi connection periodically and tries to reconnect if the connection is lost.
-     ```bash
-     #!/bin/bash
-     while true; do
-       if ! ping -c 1 google.com; then
-         sudo ifdown wlan0 && sudo ifup wlan0
-       fi
-       sleep 60
-     done
-     ```
-     Save the script, make it executable with `chmod +x script_name.sh`, and consider adding it to your crontab or systemd to run on boot.
+For a NetworkManager installation:
 
-2. **Persistent Bluetooth Connection**:
-   - **Bluetoothctl**: Use `bluetoothctl` to pair and trust devices. Once a device is trusted, it will attempt to auto-reconnect.
-   - **Auto-Reconnect Script**: Similar to Wi-Fi, you can create a script that checks the Bluetooth connection and tries to reconnect if it's lost. This might be a bit more complex, depending on the Bluetooth service you're using (like BlueZ).
+``` sh
+nmcli device status
+nmcli -f NAME,TYPE,DEVICE connection show
+ip -brief address
+ip route
+journalctl -u NetworkManager -b --no-pager
+```
 
-3. **Network Manager**:
-   - Consider using a more robust network manager like `NetworkManager` or `ConnMan`. These tools often handle reconnections better than the default setup.
+Check that the intended saved profile permits autoconnection. If a manual reconnect is needed, use that profile's actual name:
 
-4. **External Watchdog**:
-   - Some advanced users employ an external hardware watchdog. This is a separate piece of hardware that monitors the Raspberry Pi and can reset it if it detects a failure. This is a more extreme solution and is typically used in scenarios where the Raspberry Pi must remain operational.
+``` sh
+sudo nmcli connection up "WiFi"
+```
 
-5. **External Antenna**:
-   - If you're experiencing connection drops due to weak signals, consider using a Raspberry Pi variant or a Wi-Fi/Bluetooth dongle that supports external antennas. An external antenna can significantly improve connection stability.
+Pairing and trusting a Bluetooth device with `bluetoothctl` does not guarantee automatic reconnection. It also depends on the device, Bluetooth profile and managing application. Inspect `bluetoothctl info` with the device address and `journalctl -u bluetooth -b --no-pager` for the actual state.
 
-6. **Regular Updates**:
-   - Ensure your Raspberry Pi's OS and packages are regularly updated. Updates often contain bug fixes and improvements for hardware drivers, including Wi-Fi and Bluetooth.
-
-7. **Logs and Monitoring**:
-   - Regularly check system logs for any Wi-Fi or Bluetooth-related errors. The `dmesg` and `journalctl` commands can be useful.
-   - Consider setting up monitoring tools like `iftop`, `nmon`, or `bmon` to keep an eye on network activities.
-
-8. **Static IP**:
-   - Assigning a static IP to your Raspberry Pi can sometimes help in scenarios where the DHCP server is causing connectivity issues.
-
-9. **Power Supply**:
-   - Ensure you're using a reliable power supply. Insufficient power can cause a myriad of issues, including unstable network connections.
-
-Remember, the key to resilience is redundancy and regular monitoring. By setting up scripts to auto-reconnect and regularly checking the health of your connections, you can ensure that your Raspberry Pi remains connected most of the time.
+Check the power supply, radio signal and OS/firmware updates when investigating drops. A USB wireless adapter with an external antenna can help some setups, but the built-in radio does not necessarily provide an antenna connector. A DHCP reservation can make the address predictable; it does not repair a failing wireless link.

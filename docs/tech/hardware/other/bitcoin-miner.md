@@ -11,40 +11,47 @@ tags:
 
 Bitcoin miner using ASIC Chips attached via USB (2015)
 
+These are historical notes for USB ASICs, not a current mining-profitability guide. Pool addresses, Raspberry Pi packages and startup methods have changed since 2015. Use the [BFGMiner build documentation](https://github.com/luke-jr/bfgminer/blob/bfgminer/README) and [ASIC notes](https://github.com/luke-jr/bfgminer/blob/bfgminer/README.ASIC) for the checkout and device you actually use.
+
 ## Install and configure BFGMiner
 
-Install and build
+Install the build tools and required development libraries first; `./configure` reports missing dependencies. On Debian-derived systems, the core requirements include:
 
 ``` sh
-git clone https://github.com/luke-jr/bfgminer
-cd bfgminer
-./autogen.sh
-./configure
+sudo apt install git build-essential autoconf automake libtool pkg-config \
+    libcurl4-gnutls-dev libjansson-dev uthash-dev libusb-1.0-0-dev libudev-dev
+```
+
+Then build from the checkout. Optional interfaces can require additional libraries:
+
+``` sh
+git clone https://github.com/luke-jr/bfgminer &&
+cd bfgminer &&
+./autogen.sh &&
+./configure &&
 make
 ```
 
-For Raspberry Pi:
+An old Raspberry Pi workaround added `slub_debug=FP` to the single line in `/boot/cmdline.txt`. It enables kernel slab debugging; it is not a general mining requirement. Do not copy it to a current system without a reason relevant to that kernel.
+
+Configure BFGMiner using your pool's current Stratum endpoint and worker credentials. The following endpoint and credentials are placeholders, not a working pool. Start with the device's default clock rather than assuming an old frequency register applies:
 
 ``` sh
-sudo nano /boot/cmdline.txt
-Add "slub_debug=FP" to the code at the end of the first line (same line)
+./bfgminer -S antminer:all -o stratum+tcp://pool.example.invalid:3333 \
+    -u USERNAME.WORKER -p POOL_PASSWORD
 ```
 
-Configure bfgminer
+### Historical autostart
 
-``` sh
-sudo ./bfgminer -S antminer:all -o stratum.bitcoin.cz:3333 -u 0xfab1.worker1 -p xyzdu2ee --set-device antminer:freq=4F02
-```
-
-Add to autostart
+The old setup used `/etc/rc.local`. That method is not enabled by default on every modern distribution. `PiMiner.py` also belongs to a separate PiMiner/LCD project; it is not supplied by the BFGMiner checkout.
 
 ``` sh
 sudo nano /etc/rc.local
 ```
 
-Add the following lines at the bottom but above "exit 0" :
+The following original excerpt was intended to go before `exit 0`, but its pool command lines are **truncated**. Preserve it as a record, not something to paste into a startup file:
 
-``` sh
+``` txt
 cd /home/pi/PiMiner
 sudo python PiMiner.py &
 
@@ -57,36 +64,39 @@ cd /home/pi/bfgminer
 sudo screen -S bfgminder -d -m sudo ./bfgminer -S antminer:all -o eu-stratum.bt$
 ```
 
-Now with the following command you can access the bfgminer screen:
+The historical session name also contains a typo, `bfgminder`. List existing Screen sessions and attach to the actual one rather than assuming a unique session:
 
 ``` sh
-sudo screen -r
+sudo screen -ls
+sudo screen -r bfgminder
 ```
 
-Kill mining task
+Stop a foreground miner with Ctrl+C, including after attaching to Screen. If a process must be stopped by PID, identify it first and send a normal termination signal to that specific process:
 
 ``` sh
-ps aux | grep PiMiner
-sudo kill <processID>
-ps aux | grep bfgminer
-sudo kill <processID>
+pgrep -af '(^|[[:space:]/])(PiMiner\.py|bfgminer)([[:space:]]|$)'
 ```
 
-AntMiner U1 over clocking Settings Frequency
+Use the actual PID from that output, for example `kill -TERM 1234`; use elevated privileges only if the process belongs to another account.
 
-```
-Hash Rate	(GH/s) 	–bmsc-freq Setting
-200 		1.6 	0781 (Default)
-225 		1.8 		0881
-250 		2.0 		0981
-275 		2.2 		0A81
-```
+### Historical AntMiner U1 frequency table
+
+The original `--bmsc-freq` reference is not the same option as a BFGMiner `--set`/`--set-device` setting. The hash rates are nominal reference values, not measured results or recommendations to overclock another device:
+
+| Clock (MHz) | Nominal hash rate (GH/s) | Historical `--bmsc-freq` value |
+|-------------|-------------------------|-------------------------------|
+| 200 | 1.6 | 0781 (Default) |
+| 225 | 1.8 | 0881 |
+| 250 | 2.0 | 0981 |
+| 275 | 2.2 | 0A81 |
 
 ## Setup GPIO for visual output on attached LCD board
 
-Run the following commands
+### Historical LCD setup
 
-``` sh
+The following commands use an old Adafruit repository and Python 2 packages. They document the 2015 setup, not a current Python 3 installation recipe:
+
+``` txt
 sudo apt update
 sudo apt install git
 git clone http://github.com/adafruit/Adafruit-Raspberry-Pi-Python-Code.git
@@ -94,33 +104,31 @@ sudo apt install python-dev
 sudo apt install python-rpi.gpio
 ```
 
-Edit modules
+The original `/etc/modules` additions were:
 
-``` sh
-sudo nano /etc/modules
+``` text
 i2c-bcm2708
 i2c-dev
 ```
 
-check for newest version
+The old dependency commands were:
 
-``` sh
+``` txt
 sudo apt install python-smbus
 sudo apt install i2c-tools
 ```
 
-IF this file exists (/etc/modprobe.d/raspi-blacklist.conf) do...
+The old `/etc/modprobe.d/raspi-blacklist.conf` workaround commented out these lines:
 
-Comment out these 2 lines:
-
-``` sh
-sudo nano /etc/modprobe.d/raspi-blacklist.conf
+``` text
 #blacklist spi-bcm2708
 #blacklist i2c-bcm2708
 ```
 
-Test connection
+For a current Raspberry Pi, enable I2C through `sudo raspi-config`, use the appropriate Python 3 library for the actual LCD, and inspect available buses before choosing a number:
 
 ``` sh
-sudo i2cdetect -y 1
+i2cdetect -l
 ```
+
+The historical bus-1 check was `sudo i2cdetect -y 1`. A bus scan is not a functional test of the LCD or proof that the old PiMiner code is compatible.

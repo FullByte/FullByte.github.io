@@ -9,21 +9,23 @@ tags:
 
 # ESP32
 
-Esptool.py is a Python-based, open source, platform independent utility to communicate with the ROM bootloader in [Espressif SoCs](https://www.espressif.com/en/products/socs).
+Esptool is a Python-based, open-source utility for communicating with the ROM bootloader in [Espressif SoCs](https://www.espressif.com/en/products/socs). It can identify the chip and attached flash, as well as read or program firmware.
 
-Get Esptool.py by running this command:
-
-```sh
-pip install esptool
-```
-
-Run the follwing command to connect with the ESP32 device and get some details on the tpye of hardware:
+The current release requires Python 3.10 or newer. Install it in a dedicated virtual environment or use the esptool supplied by your ESP-IDF environment, rather than upgrading an SDK's dependencies independently. With the intended environment active:
 
 ```sh
-esptool.py -p COM4 flash_id
+python -m pip install esptool
 ```
 
-Example output:
+Use the actual serial port from Windows Device Manager (`COM4` here), or a Linux device such as `/dev/ttyUSB0`. Close other applications using that port. With esptool v5:
+
+```sh
+python -m esptool --port COM4 flash-id
+```
+
+`flash-id` reads the external flash ID and detected size; the connection output also identifies the ESP chip. It does not verify the contents or compatibility of installed firmware. Boards without automatic bootloader entry may need their board-specific BOOT/EN procedure.
+
+Older v4 instructions used `esptool.py -p COM4 flash_id`. The [v5 migration guide](https://docs.espressif.com/projects/esptool/en/latest/esp32/migration-guide.html) explains the command-name changes. The screenshot below is historical output:
 
 ![esptool](_esptool1.webp)
 

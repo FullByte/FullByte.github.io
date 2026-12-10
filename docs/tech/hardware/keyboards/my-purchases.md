@@ -9,6 +9,8 @@ tags:
 
 # My Keyboards
 
+These are my keyboard purchases and configurations, not a current product comparison. Photos and accessory plans reflect the setup at the time of writing.
+
 ## Durgod Fusion Navigator
 
 The [Durgod](https://www.durgodkeyboard.com/) [Fusion Navigator](https://www.youtube.com/watch?v=i-ufQMgYPVI) is a wireless 65% keyboard. I use MX Brown switches in this one.
@@ -19,13 +21,17 @@ The [Durgod](https://www.durgodkeyboard.com/) [Fusion Navigator](https://www.you
 
 [Ultimate Hacking Keyboard](https://ultimatehackingkeyboard.com/) v2 Regular with regular blue switches in yellow and with a wooden palm rest.
 
+The UHK 60 v2 is a split 60% keyboard with programmable layers. [Agent and the UHK 60 v2 manual](https://uhk.io/manuals/uhk60v2) cover its configuration; use the v2 instructions rather than those for the UHK 80 or other models.
+
 I am considering adding a track-point module to the right and a key cluster module to the left...
 
 ![uhk-60-v2](_uhk-60-v2-regular-blue.webp)
 
 ## Ducky One 2 Mini
 
-[Ducky](https://www.duckychannel.com.tw) One 2 Mini with cherry MX mechanical switches
+[Ducky](https://www.duckychannel.com.tw) One 2 Mini, a 60% keyboard with Cherry MX mechanical switches. Navigation and function keys are available through its Fn combinations.
+
+Recorded specifications for this model:
 
 - Dimensions: 302 x 108 x 40 mm
 - Weight: 590g
@@ -38,9 +44,9 @@ I am considering adding a track-point module to the right and a key cluster modu
 
 ![logitech-g910](_logitech-g910.webp)
 
-## Steelseries 6G V2
+## SteelSeries 6G v2
 
-Steelseries 6G V2
+SteelSeries 6G v2
 
 ![steelseries-6gv2](_steelseries-6gv2.webp)
 

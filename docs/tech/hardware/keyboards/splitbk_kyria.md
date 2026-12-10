@@ -1,7 +1,7 @@
 ---
 date: 2024-09-27
 modified: 2024-12-05
-description: Kyria Acrylic Plate Case Clear Kailh Low Profile Choc Switches - Silver (linear) Kailh Choc Transparent Keycaps Elite-C Low Profile (rev4) Microcontroller ...
+description: Splitkb Kyria components, PCB-revision-specific QMK compilation and Elite-C firmware flashing.
 tags:
 - Tech
 - Hardware
@@ -21,25 +21,28 @@ tags:
 
 ## Components
 
-Kyria Acrylic Plate Case Clear
-Kailh Low Profile Choc Switches - Silver (linear)
-Kailh Choc Transparent Keycaps
-Elite-C Low Profile (rev4) Microcontroller
-Kyria PCB Kit - Black
-Kyria rev2 PCB Kit
-SSD1306 OLED Display 128x64
+- Kyria acrylic plate case, clear
+- Kailh Low Profile Choc switches, Silver (linear)
+- Kailh Choc transparent keycaps
+- Elite-C Low Profile (rev4) microcontrollers
+- Kyria PCB kit, black; the purchase notes list a rev2 kit
+- SSD1306 OLED display, 128 × 64
+
+The Elite-C's **rev4** is the controller revision, not the Kyria PCB revision. Check the revision printed on each Kyria PCB before choosing firmware. Choc keycaps need the matching low-profile switch stems, not ordinary MX keycaps.
 
 ## Firmware
 
-Assuming QMK MSYS is configured (`qmk setup`) and has the latest clone of `qmk/qmk_firmware` I compiled the firmware with this command:
+With [QMK MSYS configured](https://docs.qmk.fm/newbs_getting_started) (`qmk setup`), run the build from the `qmk_firmware` checkout. The [QMK Kyria readme](https://github.com/qmk/qmk_firmware/blob/master/keyboards/splitkb/kyria/readme.md) maps revision 2.x to `rev2` and revision 1.4 or earlier to `rev1`.
+
+For the **rev2 PCB listed above**, compile:
 
 ``` sh
-qmk compile -kb splitkb/kyria/rev1 -km default
+qmk compile -kb splitkb/kyria/rev2 -km default
 ```
 
-The result should look like this:
+Use `rev1` only if the actual PCB is revision 1.4 or earlier. The original command was `qmk compile -kb splitkb/kyria/rev1 -km default`; its historical log below is preserved as a **rev1 build**, not evidence that rev1 firmware is correct for a rev2 board:
 
-``` sh
+``` txt
 Ψ Compiling keymap with make -r -R -f builddefs/build_keyboard.mk -s KEYBOARD=splitkb/kyria/rev1/base KEYMAP=default KEYBOARD_FILESAFE=splitkb_kyria_rev1_base TARGET=splitkb_kyria_rev1_base_default VERBOSE=false COLOR=true SILENT=false QMK_BIN="qmk"
 
 
@@ -135,13 +138,17 @@ Checking file size of splitkb_kyria_rev1_base_default.hex                       
  * The firmware size is fine - 27000/28672 (94%, 1672 bytes free)
 ```
 
-The file `splitkb_kyria_rev1_base_default.hex` is now in the `qmk_firmware` folder. Type `pwd` and look for a folder named `qmk_firmware` in that path. The `*.hex` file should be located there.
+The historical build copied `splitkb_kyria_rev1_base_default.hex` into the root of `qmk_firmware`. A rev2 build has a different filename: use the exact file reported by your successful build, not the rev1 file from this transcript. `pwd` shows the current working directory, not a search result for the firmware.
 
-Time to flash the firmware using `QMK Toolbox`. Load the firmware and selet `ATmega32U4` as MCU, then connect the Microcontroller and press `Flash`.
+### Flashing the Elite-C
 
-The result should look like this:
+In [QMK Toolbox](https://docs.qmk.fm/newbs_flashing), load the matching firmware and select **ATmega32U4** for the Elite-C. Connect one half by USB and enter its bootloader using the controller's reset button. Wait for Toolbox to report the Atmel DFU device, then press **Flash**; connecting USB in normal keyboard mode is not enough.
 
-```sh
+Flash both halves with firmware matching their PCB revision, following the split keyboard's handedness configuration. A successful write verifies programming, not the selected keymap or PCB compatibility. Afterwards, check both halves, layers and the configured OLED behavior.
+
+Historical Toolbox output for the rev1 file:
+
+``` txt
 Atmel DFU device connected (WinUSB): Atmel Corp. ATm32U4DFU (03EB:2FF4:0000)
 Attempting to flash, please don't remove device
 > dfu-programmer.exe atmega32u4 erase --force

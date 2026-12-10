@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2024-07-12
-description: 'My work environment:'
+description: Laser cutter reference settings for Epilog Zing and Trotec Speedy 360, plus local Boxes.py setup.
 tags:
 - Tech
 - Hardware
@@ -17,13 +17,15 @@ Some example results:
 
 ![LaserCutterResults](_LaserCutterResults.webp)
 
-## EpilogZing 6040
+## Epilog Zing (40 W)
 
-The Lasercutter [EpilogZing](https://www.epiloglaser.de/) 6030 is a 40 Watt CO2-Laser.
+The [Epilog Zing](https://www.epiloglaser.de/) in these notes uses a 40 W CO2 laser. The recorded 609 × 304 mm work area corresponds to the Zing 24 format; “6030” and “6040” are not the model names to use when selecting its driver or manual.
 
-Dimensions: 609 x 304 x 197 mm
+Recorded work area: 609 × 304 mm. Maximum material height is configuration-dependent; 197 mm refers to the Zing 24's maximum clearance, not the machine's external dimensions.
 
-Note: With floor-piece hight is only 130mm (required for cutting)
+With the cutting table installed, my notes list approximately 130 mm usable height. Check the installed table and focus arrangement rather than assuming the full clearance is available for cutting.
+
+The tables below preserve settings from specific jobs, not universal material presets. Material composition, focus, thickness and machine condition affect the result. Record those details with each test. Epilog's **frequency** setting belongs to vector processing; raster engraving uses a separate **DPI resolution**.
 
 ### 3mm HDF
 
@@ -31,7 +33,8 @@ Note: With floor-piece hight is only 130mm (required for cutting)
 |----------|------------------|--------------|
 | Speed    | 58%              | 50%          |
 | Power    | 50%              | 100%         |
-| Freq     | 2500 Hz          | 2500 Hz      |
+| Resolution | 500 DPI        | —            |
+| Frequency | —              | 2500 Hz      |
 
 [Example EpilogZing Printer Settings](_epilog-zing-printer-settings.webp)
 
@@ -43,7 +46,9 @@ Note: With floor-piece hight is only 130mm (required for cutting)
 |----------|------------------|--------------|
 | Speed    | 100%             | 100%         |
 | Power    | 36%              | 62%          |
-| Freq     | 5000 Hz          | 5000 Hz      |
+| Frequency | —              | 5000 Hz      |
+
+Raster resolution and the fleece's fiber composition were not recorded; “fleece” alone is not a material specification.
 
 ### Paper
 
@@ -53,13 +58,15 @@ Note: With floor-piece hight is only 130mm (required for cutting)
 | Power    | 6%             | 25%             |
 | Freq     | 2500 Hz        | 2500 Hz         |
 
-### Metal
+### Coated or anodized metal
+
+This is a raster-marking example, not a recipe for cutting bare metal. A CO2 laser can mark suitable coatings or anodizing; bare-metal marking may require a compatible marking compound. The exact surface treatment used in this recorded job is not documented.
 
 | Variable | Engrave |
 |----------|---------|
 | Speed    | 24%     |
 | Power    | 100%    |
-| Freq     | 2500 Hz |
+| Resolution | 500 DPI |
 
 Change "Rastermuster" to "Stucki"!
 
@@ -69,12 +76,12 @@ Change "Rastermuster" to "Stucki"!
 
 [Trotec Speedy 360](https://www.troteclaser.com)
 
-Cut MDF
+Recorded MDF cutting jobs. Laser wattage, focus and the velocity unit were not recorded, so these settings are incomplete and cannot be transferred directly to another machine.
 
 | Variable | Cut 4mm MDF | Cut 5mm MDF |
 |----------|-------------|-------------|
 | Power    | 80,00       | 100         |
-| Velocity | 1           | 3           |
+| Velocity (unit not recorded) | 1 | 3 |
 | PPI/Hz   | 1000        | 1000        |
 | Runs     | 3           | 2           |
 
@@ -82,63 +89,56 @@ Cut MDF
 
 ### Boxes.py
 
-[Boxes.py](https://github.com/florianfesti/boxes) is an [online](https://www.festi.info/boxes.py/index.html) and [Inkscape plug-in](https://github.com/florianfesti/boxes) with ready-to-use, fully parametrized generators for various boxes.
+[Boxes.py](https://github.com/florianfesti/boxes) offers an [online generator](https://boxes.hackerspace-bamberg.de/) and Inkscape extensions for parametrized boxes. Set the measured material thickness and calibrate the `burn` compensation with a joint test before generating the complete design.
 
-This script installs all requirements using chocolatey, python-pip and downloads boxes-py to serve it locally on Windows 10:
+For local use, install Python and Git first. The current project's [package metadata](https://github.com/florianfesti/boxes/blob/master/pyproject.toml) requires Python **3.11 or newer**. Install from the checkout with `pip install .`, which reads its dependencies, instead of assuming an old `requirements.txt` is present.
 
-``` ps1 title="run_boxes-py.ps1"
-#Requires -RunAsAdministrator
-
-# Install/Update tools
-if (!(Test-Path "$($env:ProgramData)\chocolatey\choco.exe")) { Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://chocolatey.org/install.ps1')) }
-choco install -y python git
-
-# Install/Update boxes
-$boxes = "${PSScriptRoot}\boxes" 
-if (Test-Path $boxes) { git --work-tree=$boxes --git-dir=$boxes\.git pull }
-else { git clone https://github.com/florianfesti/boxes.git $boxes } 
-
-# Install dependencies
-python -m pip install --upgrade pip 
-pip install -r $boxes\requirements.txt
-
-# Run Boxes
-Start-Process python $boxes\scripts\boxesserver
-Start-Process http://localhost:8000
-```
-
-One-liner executing the code above:
+From the parent directory where you want to create a new `boxes` checkout, run the following in PowerShell. It uses a private virtual environment and keeps server output visible:
 
 ``` ps1
-iex ((New-Object System.Net.WebClient).DownloadString('https://raw.githubusercontent.com/FullByte/scripts/main/powershell/boxes.py/start_boxes.ps1'))
+$ErrorActionPreference = "Stop"
+git clone https://github.com/florianfesti/boxes.git boxes
+if ($LASTEXITCODE -ne 0) { throw "Boxes.py clone failed." }
+Set-Location -LiteralPath .\boxes
+python -m venv .venv
+if ($LASTEXITCODE -ne 0) { throw "Virtual environment creation failed." }
+& .\.venv\Scripts\python.exe -m pip install .
+if ($LASTEXITCODE -ne 0) { throw "Boxes.py installation failed." }
+& .\.venv\Scripts\python.exe -m boxes.scripts.boxesserver --host 127.0.0.1 --port 8000
+if ($LASTEXITCODE -ne 0) { throw "Boxes.py server failed." }
 ```
 
-If you have everything you need in place and just want to start boxes.py run this command from the main folder of boxey.py, then  open <http://localhost:8000>
+Open <http://127.0.0.1:8000> in another window after the server reports that it is serving. Stop it with Ctrl+C. The module invocation also avoids relying on the repository's `scripts/boxesserver` symbolic link, which may be checked out as a plain text file on Windows.
+
+For an existing installation, start it from the `boxes` checkout:
 
 Windows
 
-``` py
-pip install -r "boxes\requirements.txt"
-python "boxes\scripts\boxesserver"
+``` ps1
+& .\.venv\Scripts\python.exe -m boxes.scripts.boxesserver --host 127.0.0.1 --port 8000
 ```
 
-Linux
+Linux installation from a new checkout (Python 3.11+ and its `venv` support must be installed):
 
-``` py
-apt-get update
-pip install -r "boxes/requirements.txt"
-python3 "boxes/scripts/boxesserver"
+``` sh
+git clone https://github.com/florianfesti/boxes.git boxes &&
+cd boxes &&
+python3 -m venv .venv &&
+.venv/bin/python -m pip install . &&
+.venv/bin/python -m boxes.scripts.boxesserver --host 127.0.0.1 --port 8000
 ```
+
+SVG output does not need a format-conversion helper. Some other formats, including DXF and G-code, require `pstoedit`; consult the [installation documentation](https://florianfesti.github.io/boxes/html/install.html) for its platform-specific setup. Inkscape extensions need separate installation.
 
 ## Project Ideas
 
-Further ressources and links to pages for templates and ideas:
+Further resources and links to templates and ideas:
 
 Everything
 
 - Instructables <https://www.instructables.com/>
 - Make <https://make.co/>
-- Pintrest <https://www.pinterest.de/>
+- Pinterest <https://www.pinterest.de/>
 - Hackster <https://www.hackster.io/projects?ref=topnav>
 
 Laser cutter & CNC
@@ -150,4 +150,4 @@ Laser cutter & CNC
 - <https://de.makercase.com/>
 - <http://jeromeleary.com/laser/>
 - maze generator <http://www.mazegenerator.net/>
-- Create Puzzle <https://cdn.rawgit.com/Draradech/35d36347312ca6d0887aa7d55f366e30/raw/b04cf9cd63a59571910cb226226ce2b3ed46af46/jigsaw.html>
+- Create Puzzle <https://draradech.github.io/jigsaw/index.html>
