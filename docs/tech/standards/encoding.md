@@ -854,7 +854,7 @@ Links:
 
 These characters have different functions; they are not interchangeable spaces. Joiners can affect shaping and emoji sequences, soft hyphens can become visible at line breaks, and blank-looking characters can still occupy width.
 
-U+FEFF is used as a byte-order mark at the start of an encoded stream; its use as an in-text zero-width no-break space is deprecated in favor of U+2060. The legacy formatting controls U+206A-U+206F are also deprecated.
+U+FEFF is used as a byte-order mark at the start of an encoded stream. For in-text word joining, [Unicode strongly prefers U+2060 WORD JOINER in new text](https://www.unicode.org/versions/Unicode18.0.0/core-spec/chapter-23/); existing U+FEFF word-joining behavior remains supported for compatibility. The legacy formatting controls U+206A-U+206F are deprecated.
 
 Tool to view invisible unicode characters: <https://invisible-characters.com/view.html>
 
@@ -915,7 +915,7 @@ Tool to view invisible unicode characters: <https://invisible-characters.com/vie
 | U+1D179   | MUSICAL SYMBOL BEGIN PHRASE  |
 | U+1D17A   | MUSICAL SYMBOL END PHRASE    |
 
-### Unicode block ranges
+### Unicode block ranges { #list-of-unicode-characters }
 
 This is a selected list of blocks, not a complete character inventory. A block can contain unassigned code points; the surrogate blocks are not Unicode scalar values. For current definitions and character charts, use the Unicode Consortium's resources:
 
