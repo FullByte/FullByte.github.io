@@ -1,227 +1,142 @@
 ---
 date: 2023-12-22
 modified: 2025-01-10
-description: 'Create a CognitiveServices resource from the type TextTranslation:'
+description: Create a network-restricted Translator resource, call its text translation API, and transcribe WAV audio with the Speech SDK.
 tags:
 - Tech
 - Cloud
 ---
 
-# Cogntive Services
+# Cognitive Services
 
 ## Text Translation
 
-Create a CognitiveServices resource from the type TextTranslation:
+Create a `TextTranslation` resource in public Azure. Sign in and select the subscription first as described in [Azure PowerShell](../scripts/az-powershell.md). Change the globally unique account/subdomain name and replace `YOUR_PUBLIC_EGRESS_IP` with the public outbound IP of the machine making translation requests.
 
 ``` ps1
 Import-Module Az.CognitiveServices
 $resourceGroup = "rg-Translate"
-$AccountName = "acs-translation"
-New-AzCognitiveServicesAccount -ResourceGroupName $resourceGroup -Name $AccountName -Type TextTranslation -SkuName F0 -Location westeurope
-Start-Sleep -s 15
-Add-AzCognitiveServicesAccountNetworkRule -ResourceGroupName $resourceGroup -Name $AccountName -IpAddressOrRange "200.0.0.0/24","28.2.0.0/16"
-Write-Host("Ocp-Apim-Subscription-Key: " + (Get-AzCognitiveServicesAccountKey -ResourceGroupName $resourceGroup -Name $AccountName).Key1)
-Write-Host("Ocp-Apim-Subscription-Region: " + (Get-AzCognitiveServicesAccount -ResourceGroupName $resourceGroup -Name $AccountName).Location)
-Write-Host("Endpoint: "+(Get-AzCognitiveServicesAccount -ResourceGroupName $resourceGroup -Name $AccountName).Endpoint +"translate")
+$AccountName = "youruniquetranslatorname"
+$clientIp = "YOUR_PUBLIC_EGRESS_IP"
+
+New-AzResourceGroup -Name $resourceGroup -Location westeurope -ErrorAction Stop
+New-AzCognitiveServicesAccount -ResourceGroupName $resourceGroup -Name $AccountName `
+    -Type TextTranslation -SkuName F0 -Location westeurope -CustomSubdomainName $AccountName `
+    -NetworkRuleSet @{DefaultAction='Deny'} -ErrorAction Stop
+Add-AzCognitiveServicesAccountNetworkRule -ResourceGroupName $resourceGroup -Name $AccountName `
+    -IpAddressOrRange $clientIp -ErrorAction Stop
+
+$account = Get-AzCognitiveServicesAccount -ResourceGroupName $resourceGroup -Name $AccountName -ErrorAction Stop
+$env:TRANSLATOR_KEY = (Get-AzCognitiveServicesAccountKey -ResourceGroupName $resourceGroup -Name $AccountName -ErrorAction Stop).Key1
+$env:TRANSLATOR_REGION = $account.Location
+$env:TRANSLATOR_ENDPOINT = "https://$AccountName.cognitiveservices.azure.com/translator/text/v3.0"
 ```
 
-Test the translation service with this python script:
+`DefaultAction='Deny'` makes the allowlist effective; adding an IP rule alone does not restrict a resource whose default action is Allow. Selected networks require the **custom endpoint**, not `https://api.cognitive.microsofttranslator.com`. The F0 free tier is subject to availability and account limits.
+
+Install `requests` with `python -m pip install requests`. Run the following script from the same PowerShell session, or set the three environment variables in the shell where Python runs. This example deliberately uses the supported **3.0** request format; newer API versions have a different body/query contract.
 
 ``` py
-import requests, uuid
+import os
+import uuid
 
-# Input variables (get this from your azure translate resource)
-location = "westeurope"
-key = ""
-url = "https://api.cognitive.microsofttranslator.com/translate"
+import requests
 
-# Translate text in various languages
-def translate(text:'str', output:'dict'=[])-> 'dict':
-    body = [{ 'text': text}]
-    params = {'api-version': '3.0', 'from': 'en', 'to': ['de', 'ru', 'yue', 'tlh-Latn', 'ko', 'ku', 'mn-Cyrl', 'mn-Mong', 'ne', 'th', 'yua', 'ja', 'el']} #https://docs.microsoft.com/en-us/azure/cognitive-services/translator/language-support
-    headers = {'Ocp-Apim-Subscription-Key': key, 'Ocp-Apim-Subscription-Region': location, 'Content-type': 'application/json', 'X-ClientTraceId': str(uuid.uuid4())}
-    request = requests.post(url, params=params, headers=headers, json=body)
-    result = request.json()[0]['translations']
-    dict = {}
-    print("-----------------------------------------------\n| ClientTraceId:\t" + str(uuid.uuid4()))
-    print("| Chars to translate:\t" + str(len(result)))
-    print("| Input:\t\t" + text + "\n-----------------------------------------------")
-    for language in result:
-        print(language['to'] + "\t" + language['text'])
-        dict[language['to']] = language['text']
 
-    return dict
+def translate(text: str) -> dict[str, str]:
+    trace_id = str(uuid.uuid4())
+    params = {
+        "api-version": "3.0",
+        "from": "en",
+        "to": [
+            "de", "ru", "yue", "tlh-Latn", "ko", "ku", "mn-Cyrl",
+            "mn-Mong", "ne", "th", "yua", "ja", "el",
+        ],
+    }
+    headers = {
+        "Ocp-Apim-Subscription-Key": os.environ["TRANSLATOR_KEY"],
+        "Ocp-Apim-Subscription-Region": os.environ["TRANSLATOR_REGION"],
+        "Content-Type": "application/json",
+        "X-ClientTraceId": trace_id,
+    }
+    url = os.environ["TRANSLATOR_ENDPOINT"].rstrip("/") + "/translate"
+    response = requests.post(
+        url, params=params, headers=headers, json=[{"Text": text}], timeout=30
+    )
+    response.raise_for_status()
+    translations = response.json()[0]["translations"]
+    result = {item["to"]: item["text"] for item in translations}
 
-translate("This is a test azure translation test!")
+    print(f"ClientTraceId: {trace_id}")
+    print(f"Input characters: {len(text)}")
+    print(f"Input: {text}")
+    for language, translated_text in result.items():
+        print(f"{language}\t{translated_text}")
+    return result
+
+
+if __name__ == "__main__":
+    translate("This is a test azure translation test!")
 ```
 
-Import [this](_texttranslate-postman.json) to Postman and add a valid Ocp-Apim-Subscription-Key to make the following example work:
+The return value maps language codes to translated strings. HTTP errors are raised before indexing the response, and the printed trace ID is the one sent with the request.
+
+### Postman
+
+Import the [Translator collection](_texttranslate-postman.json). Set `TRANSLATOR_ENDPOINT` to the same custom endpoint base used above, `TRANSLATOR_REGION` to the resource's region, and `TRANSLATOR_KEY` in your Postman environment. The exported collection contains no key.
+
+The request uses POST with `api-version=3.0`, `from=en`, and repeated `to` query parameters. Set **Content-Type** to `application/json`, plus **Ocp-Apim-Subscription-Key** and **Ocp-Apim-Subscription-Region**. Its raw JSON body is:
 
 ``` json
-{
-    "info": {
-        "_postman_id": "e9ea56cc-e63d-468a-a88a-5d0a3761faab",
-        "name": "MS Translator",
-        "schema": < https: //schema.getpostman.com/json/collection/v2.1.0/collection.json>
-    },
-    "item": [{
-        "name": "Translate from EN to various",
-        "protocolProfileBehavior": {
-            "disabledSystemHeaders": {
-                "content-length": true
-            }
-        },
-        "request": {
-            "auth": {
-                "type": "apikey",
-                "apikey": [{
-                        "key": "value",
-                        "value": "",
-                        "type": "string"
-                    },
-                    {
-                        "key": "key",
-                        "value": "Ocp-Apim-Subscription-Key",
-                        "type": "string"
-                    }
-                ]
-            },
-            "method": "POST",
-            "header": [{
-                    "key": "Content-Type",
-                    "value": "application/json",
-                    "type": "text"
-                },
-                {
-                    "key": "Ocp-Apim-Subscription-Region",
-                    "value": "westeurope",
-                    "type": "text"
-                }
-            ],
-            "body": {
-                "mode": "raw",
-                "raw": "[{'Text':'Hello, what is your name?'}]",
-                "options": {
-                    "raw": {
-                        "language": "json"
-                    }
-                }
-            },
-            "url": {
-                "raw": < https: //api.cognitive.microsofttranslator.com/translate?api-version=3.0&from=en&to=de&to=ru&to=yue&to=tlh-Latn&to=ko&to=ku>,
-                    "protocol": "https",
-                "host": [
-                    "api",
-                    "cognitive",
-                    "microsofttranslator",
-                    "com"
-                ],
-                "path": [
-                    "translate"
-                ],
-                "query": [{
-                        "key": "api-version",
-                        "value": "3.0"
-                    },
-                    {
-                        "key": "from",
-                        "value": "en"
-                    },
-                    {
-                        "key": "to",
-                        "value": "de"
-                    },
-                    {
-                        "key": "to",
-                        "value": "ru"
-                    },
-                    {
-                        "key": "to",
-                        "value": "yue"
-                    },
-                    {
-                        "key": "to",
-                        "value": "tlh-Latn"
-                    },
-                    {
-                        "key": "to",
-                        "value": "ko"
-                    },
-                    {
-                        "key": "to",
-                        "value": "ku"
-                    },
-                    {
-                        "key": "to",
-                        "value": "mn-Mong"
-                    },
-                    {
-                        "key": "to",
-                        "value": "ne"
-                    },
-                    {
-                        "key": "to",
-                        "value": "th"
-                    },
-                    {
-                        "key": "to",
-                        "value": "yua"
-                    }
-                ]
-            }
-        },
-        "response": []
-    }]
-}
+[{"Text": "Hello, what is your name?"}]
 ```
+
+Double quotes are required in JSON; Python-style single-quoted dictionaries are not a valid request body. A successful call returns HTTP `200` with a `translations` array.
+
+References: [Translate 3.0](https://learn.microsoft.com/en-us/azure/ai-services/translator/text-translation/reference/v3/translate), [Translator firewalls](https://learn.microsoft.com/en-us/azure/ai-services/translator/how-to/use-firewalls), and [supported languages](https://learn.microsoft.com/en-us/azure/ai-services/translator/language-support).
 
 ## Speech Service
 
 Azure offers a service to convert text to speech and speech to text. Here are some examples on how this works.
 
-I followed this guide: <https://docs.microsoft.com/en-us/azure/cognitive-services/speech-service/index-speech-to-text>.
+I followed this guide: <https://learn.microsoft.com/en-us/azure/ai-services/speech-service/get-started-speech-to-text>.
 
 Here are the steps i took to make it work.
 
 **Convert input to wav**
 
-Make sure the input is a wav file. You can use FFMPEG for this task e.g.
+Use a WAV file containing 16-bit PCM, mono audio at 16 kHz. FFMPEG can convert an audio or video input:
 
 ```sh
-ffmpeg -i input.mp4 -vn -acodec pcm_s16le -ar 44100 -ac 2 output.wav
+ffmpeg -i input.mp4 -vn -acodec pcm_s16le -ar 16000 -ac 1 output.wav
 ```
 
 For more options view my [FFMPEG notes](../../../tools/cli/ffmpeg.md) or visit <https://ffmpeg.org/documentation.html>
 
-**Install required tools**
+**Create a new C# project**
+
+Install a supported [.NET SDK](https://dotnet.microsoft.com/download). VS Code and its C# extension are optional; Chocolatey and PowerShell `Install-Package` are not required. Add the Speech NuGet package **after** creating the project:
 
 ```ps1
-Install-Package Microsoft.CognitiveServices.Speech # If not possible, run: Register-PackageSource -Name MyNuGet -Location https://www.nuget.org/api/v2 -ProviderName NuGet
-Set-ExecutionPolicy Bypass -Scope Process -Force; [System.Net.ServicePointManager]::SecurityProtocol = [System.Net.ServicePointManager]::SecurityProtocol -bor 3072; iex ((New-Object System.Net.WebClient).DownloadString('https://chocolatey.org/install.ps1'))
-choco install -y vscode # vscode
-choco install -y dotnet # .NET
-Start-Process "vscode:extension/ms-dotnettools.csharp"
-dotnet add package Microsoft.CognitiveServices.Speech # Speech Package
-```
-
-**Create new Csharp Project**
-
-```ps1
-New-Item -Path SpeechTest -Type Directory 
-cd SpeechTest
-dotnet new console
+dotnet new console -o SpeechTest
+Set-Location SpeechTest
+dotnet add package Microsoft.CognitiveServices.Speech
 ```
 
 **Create new azure speech service resource**
 
-I create this manually as I was to lazy to script this:
-Fill out the form: <https://portal.azure.com/#create/Microsoft.CognitiveServicesAllInOne>
-And you are ready to go.
+I created this manually as I was too lazy to script this: <https://portal.azure.com/#create/Microsoft.CognitiveServicesAllInOne>.
+
+Use a Speech-capable Azure AI services resource, or a dedicated Speech resource. Use its key and region, not the Translator resource's key. In the shell where you run the project:
+
+```ps1
+$env:SPEECH_KEY = "YOUR_SPEECH_KEY"
+$env:SPEECH_REGION = "westeurope"
+```
 
 **Code of Program.cs**
 
-The program is not optimized, kept simple and is based on the example provided by the microsoft guide.
-Change the parts where comments are added to make it work for you.
+The program is kept simple and based on Microsoft's example. Place `output.wav` in the project directory and replace `Program.cs`. It appends final recognized sentences to `Output.txt` and finishes automatically at end-of-file or cancellation.
 
 ```csharp
 using System;
@@ -234,52 +149,62 @@ namespace SpeechTest
 {
     class Program
     {
-        async static Task Main(string[] args)
+        static async Task Main(string[] args)
         {
-            var speechConfig = SpeechConfig.FromSubscription("Cognitive Service API KEY1", "WestEurope"); //change
-            speechConfig.SpeechRecognitionLanguage = "de-de"; // change
-            using var audioConfig = AudioConfig.FromWavFileInput("Path\\File.wav"); // change
+            var key = Environment.GetEnvironmentVariable("SPEECH_KEY")
+                ?? throw new InvalidOperationException("SPEECH_KEY is not set.");
+            var region = Environment.GetEnvironmentVariable("SPEECH_REGION")
+                ?? throw new InvalidOperationException("SPEECH_REGION is not set.");
+            var speechConfig = SpeechConfig.FromSubscription(key, region);
+            speechConfig.SpeechRecognitionLanguage = "de-DE";
+            using var audioConfig = AudioConfig.FromWavFileInput("output.wav");
+            using var recognizer = new SpeechRecognizer(speechConfig, audioConfig);
+            var completed = new TaskCompletionSource<bool>(
+                TaskCreationOptions.RunContinuationsAsynchronously);
 
-            using (var recognizer = new SpeechRecognizer(speechConfig, audioConfig))
+            recognizer.Recognizing += (s, e) =>
+                Console.WriteLine($"RECOGNIZING: Text={e.Result.Text}");
+            recognizer.Recognized += (s, e) =>
             {
-                recognizer.Recognizing += (s, e) => { Console.WriteLine($"RECOGNIZING: Text={e.Result.Text}"); };
-
-                recognizer.Recognized += (s, e) => {
-                    var result = e.Result;
-                    Console.WriteLine($"Reason: {result.Reason.ToString()}");
-
-                    switch (result.Reason)
+                if (e.Result.Reason == ResultReason.RecognizedSpeech)
+                {
+                    Console.WriteLine($"Final result: {e.Result.Text}");
+                    try
                     {
-                        case ResultReason.RecognizedSpeech:
-                            Console.WriteLine($"Final result: Text: {result.Text}.");
-                            File.AppendAllText("Output.txt", Environment.NewLine);
-                            File.AppendAllText("Output.txt", result.Text);
-                            break;
-                        case ResultReason.NoMatch:
-                            Console.WriteLine($"NOMATCH: Speech could not be recognized.");
-                            break;
-                        case ResultReason.Canceled:
-                            var cancellation = CancellationDetails.FromResult(result);
-                            Console.WriteLine($"CANCELED: Reason={cancellation.Reason}");
-                            if (cancellation.Reason == CancellationReason.Error)
-                            {
-                                Console.WriteLine($"CANCELED: ErrorCode={cancellation.ErrorCode}");
-                                Console.WriteLine($"CANCELED: ErrorDetails={cancellation.ErrorDetails}");
-                                Console.WriteLine($"CANCELED: Did you update the subscription info?");
-                            }
-                            break;
+                        File.AppendAllText("Output.txt", e.Result.Text + Environment.NewLine);
                     }
-                };
+                    catch (Exception error) when (error is IOException or UnauthorizedAccessException)
+                    {
+                        completed.TrySetException(error);
+                    }
+                }
+                else if (e.Result.Reason == ResultReason.NoMatch)
+                {
+                    Console.WriteLine("NOMATCH: Speech could not be recognized.");
+                }
+            };
+            recognizer.Canceled += (s, e) =>
+            {
+                Console.Error.WriteLine($"CANCELED: {e.Reason}, {e.ErrorCode}, {e.ErrorDetails}");
+                if (e.Reason == CancellationReason.Error)
+                {
+                    completed.TrySetException(new InvalidOperationException(
+                        $"Speech recognition failed: {e.ErrorCode}: {e.ErrorDetails}"));
+                }
+                else
+                {
+                    completed.TrySetResult(true);
+                }
+            };
+            recognizer.SessionStopped += (s, e) => completed.TrySetResult(true);
 
-                recognizer.Canceled += (s, e) => { Console.WriteLine($"\n    Canceled. Reason: {e.Reason.ToString()}, CanceledReason: {e.Reason}"); };
-                recognizer.SessionStarted += (s, e) => { Console.WriteLine("\n    Session started event."); };
-                recognizer.SessionStopped += (s, e) => { Console.WriteLine("\n    Session stopped event."); };
-
-                await recognizer.StartContinuousRecognitionAsync().ConfigureAwait(false);
-
-                do { Console.WriteLine("Press Enter to stop");
-                } while (Console.ReadKey().Key != ConsoleKey.Enter);
-
+            await recognizer.StartContinuousRecognitionAsync().ConfigureAwait(false);
+            try
+            {
+                await completed.Task.ConfigureAwait(false);
+            }
+            finally
+            {
                 await recognizer.StopContinuousRecognitionAsync().ConfigureAwait(false);
             }
         }
@@ -293,6 +218,6 @@ Run the code with:
 dotnet run
 ```
 
-This example output shows how the program first checks word for word and once the sentence  is over commits a sentence. Sometimes content of the sentence changes based on the following word(s). The example is analyzing a story by Nils Holgersson in german language:
+`Recognizing` reports partial hypotheses, which can change as more audio arrives. `Recognized` reports final results. The historical screenshot shows a German Nils Holgersson story:
 
 ![speechtotext](_speechtotext.webp)

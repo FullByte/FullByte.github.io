@@ -189,7 +189,7 @@ static void sendTelemetry()
       MQTT_QOS1,
       DO_NOT_RETAIN_MSG);
 
-  if (msg_id == 0)
+  if (msg_id < 0)
   {
     Logger.Error("Failed publishing");
   }

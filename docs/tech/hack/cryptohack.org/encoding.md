@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: Notes from challenges I did @ <https://cryptohack.org>.
+description: Decode CryptoHack's five encoding formats and handle the JSON challenge protocol.
 tags:
 - Tech
 - Security
@@ -9,11 +9,11 @@ tags:
 
 # Encoding
 
-Notes from challenges I did @ <https://cryptohack.org>.
-
-Encoding Challenge
+The [Encoding Challenge](https://cryptohack.org/challenges/general/) serves JSON challenges on `socket.cryptohack.org:13377`. Each answer must contain decoded text, not a Python representation of a `bytes` object.
 
 ## Server
+
+This is the supplied challenge source, with a placeholder flag. Its `utils.listener` is CryptoHack's server framework, not an arbitrary package named `utils`; it also expects `/usr/share/dict/words`. The client connects to the hosted challenge and does not need either.
 
 ``` python
 #!/usr/bin/env python3
@@ -81,55 +81,57 @@ listener.start_server(port=13377)
 
 ## Client
 
+Run the TCP client in Linux or WSL with `python -m pip install pwntools`. The reader skips plaintext banners but lets malformed JSON and connection errors surface.
+
 ``` python
-from pwn import * # pip3 install pwntools
-import json
-from Crypto.Util.number import bytes_to_long, long_to_bytes
 import base64
 import codecs
-import random
+import json
 
-r = remote('socket.cryptohack.org', 13377, level = 'debug') 
+from pwn import remote
 
-def json_recv():
-    line = r.recvline()
-    return json.loads(line.decode())
 
-def json_send(jsonstring):
-    request = json.dumps(jsonstring).encode()
-    r.sendline(request)
+def receive_json(connection):
+    while True:
+        line = connection.recvline(timeout=10)
+        if not line:
+            raise TimeoutError("No JSON response before timeout or connection closure")
+        if line.lstrip().startswith(b"{"):
+            return json.loads(line)
 
-count = 0
-while (count < 100):     
-    count = count + 1
-    print("--------------" + str(count) + "--------------") 
 
-    received = json_recv()
+def decode_message(encoding, encoded):
+    if encoding == "base64":
+        return base64.b64decode(encoded, validate=True).decode("utf-8")
+    if encoding == "hex":
+        return bytes.fromhex(encoded).decode("utf-8")
+    if encoding == "rot13":
+        return codecs.decode(encoded, "rot_13")
+    if encoding == "bigint":
+        number = int(encoded, 16)
+        return number.to_bytes(max(1, (number.bit_length() + 7) // 8), "big").decode("utf-8")
+    if encoding == "utf-8":
+        return "".join(chr(code_point) for code_point in encoded)
+    raise ValueError(f"Unknown encoding: {encoding}")
 
-    receivedtype = received["type"]
-    encoded = received["encoded"]
 
-    if receivedtype == "base64":
-        decoded = base64.b64decode(encoded)
-    elif receivedtype == "hex":
-        decoded =  bytearray.fromhex(encoded).decode()
-    elif receivedtype == "rot13":
-        decoded = codecs.decode(encoded, 'rot_13')
-    elif receivedtype == "bigint":
-        decoded = bytearray.fromhex(encoded[2:]).decode()
-    elif receivedtype == "utf-8":
-        decoded_temp = [chr(b) for b in encoded]
-        decoded = ''.join([str(elem) for elem in decoded_temp]) 
+def main():
+    with remote("socket.cryptohack.org", 13377, timeout=10) as connection:
+        while True:
+            response = receive_json(connection)
+            if "error" in response:
+                raise RuntimeError(response["error"])
+            if "flag" in response:
+                print(response["flag"])
+                return
+            decoded = decode_message(response["type"], response["encoded"])
+            connection.sendline(json.dumps({"decoded": decoded}).encode())
 
-    to_send = {
-        "decoded": str(decoded)
-    }
 
-    print(to_send)
-
-    json_send(to_send)    
-
-else: 
-    print("We are done here")
-    json_recv()
+if __name__ == "__main__":
+    main()
 ```
+
+The `utf-8` challenge contains Unicode code points rather than raw UTF-8 bytes. Integer decoding uses whole bytes even when the hexadecimal representation has an odd number of digits; leading zero bytes cannot be recovered from an integer alone.
+
+The supplied server returns the flag when `stage == 100`, before checking the final submitted answer. That is a detail of this reference implementation, not a reason to stop reading after a fixed number of responses.

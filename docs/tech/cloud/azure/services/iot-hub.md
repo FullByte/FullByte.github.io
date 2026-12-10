@@ -1,7 +1,7 @@
 ---
 date: 2024-12-17
 modified: 2025-01-10
-description: Install iot extension
+description: Simulate IoT Hub devices, send JSON telemetry from Python, and connect an ESP32 with a BME280 sensor.
 tags:
 - Tech
 - Cloud
@@ -11,122 +11,145 @@ tags:
 
 ## Getting started
 
-Install iot extension
+Use an existing IoT Hub and sign in to its subscription. The cloud-to-device examples require a Free or Standard-tier hub. Install or update the IoT extension:
 
-```shell
-az extension add --name azure-iot
+```sh
+az extension add --name azure-iot --upgrade
+az login
+az account set --subscription YOUR_SUBSCRIPTION_ID
 ```
 
-add device:
+Replace `YOUR_IOT_HUB_NAME` below with the hub's name or hostname; both are accepted. These CLI examples use key-based hub authentication, so the signed-in account needs permission to list the hub's keys.
 
-```shell
-az iot hub device-identity create -d simDevice -n iothub.azure-devices.net
+Create a device identity:
+
+```sh
+az iot hub device-identity create -d simDevice -n YOUR_IOT_HUB_NAME
 ```
 
-simulate activity:
+Simulate activity in one terminal:
 
-```shell
-az iot device simulate -d simDevice -n iothub.azure-devices.net
+```sh
+az iot device simulate -d simDevice -n YOUR_IOT_HUB_NAME --msg-count 100 --msg-interval 5
 ```
 
-View Events:
+View device-to-cloud telemetry in another terminal. Start the monitor before sending messages if you want to see the first ones:
 
-```shell
-az iot hub monitor-events --output table -p all -n iothub.azure-devices.net
+```sh
+az iot hub monitor-events --output table -p all -d simDevice -n YOUR_IOT_HUB_NAME
 ```
 
-Example message with no properties
+The simulator also receives and acknowledges cloud-to-device messages. The following simplified records illustrate those incoming messages, not the telemetry returned by `monitor-events`. `devicebound` means cloud-to-device.
+
+Example message with no custom properties:
 
 ```json
-{ 'Message Properties': { 'content_encoding': 'utf-8',
-                          'content_type': 'text/plain; charset=UTF-8'},
-  'Payload': 'lol',
-  'Topic': '/devices/simDevice/messages/devicebound'}
+{
+  "Message Properties": {
+    "content_encoding": "utf-8",
+    "content_type": "text/plain; charset=UTF-8"
+  },
+  "Payload": "lol",
+  "Topic": "/devices/simDevice/messages/devicebound"
+}
 ```
 
-Example message with one property
+Example message with one custom property:
 
 ```json
-{ 'Message Properties': { 'content_encoding': 'utf-8',
-                          'content_type': 'text/plain; charset=UTF-8',
-                          'key_test': 'value_test'},
-  'Payload': 'test',
-  'Topic': '/devices/simDevice/messages/devicebound'}
- ```
-
-Example message with multiple properties
-
-```json
-{ 'Message Properties': { '1': '1',
-                          '2': '2',
-                          'content_encoding': 'utf-8',
-                          'content_type': 'text/plain; charset=UTF-8',
-                          'key_test': 'value_test'},
-  'Payload': 'multi test',
-  'Topic': '/devices/simDevice/messages/devicebound'}
+{
+  "Message Properties": {
+    "content_encoding": "utf-8",
+    "content_type": "text/plain; charset=UTF-8",
+    "key_test": "value_test"
+  },
+  "Payload": "test",
+  "Topic": "/devices/simDevice/messages/devicebound"
+}
 ```
 
-One you have devices it is possible to query the device data e.g.:
+Example message with multiple custom properties:
+
+```json
+{
+  "Message Properties": {
+    "1": "1",
+    "2": "2",
+    "content_encoding": "utf-8",
+    "content_type": "text/plain; charset=UTF-8",
+    "key_test": "value_test"
+  },
+  "Payload": "multi test",
+  "Topic": "/devices/simDevice/messages/devicebound"
+}
+```
+
+Once you have devices, query their identity/twin metadata rather than a nonexistent `devices.jobs` object:
 
 ```sql
-SELECT devices.jobs.deviceId, devices.jobs.status, devices.jobs.connectionState FROM devices
+SELECT deviceId, status, connectionState FROM devices
 ```
+
+```sh
+az iot hub query -n YOUR_IOT_HUB_NAME --query-command "SELECT deviceId, status, connectionState FROM devices"
+```
+
+`status` indicates whether the identity is enabled. `connectionState` can lag the actual connection and is not a reliable real-time health check. Twin queries do not return historical telemetry.
 
 ## Ubuntu Demo
 
-Requirements
+Create a virtual environment and install the device SDK:
 
-```py
-pip3 install azure-iot-device
+```sh
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install azure-iot-device
+export IOTHUB_DEVICE_CONNECTION_STRING='HostName=YOUR_HUB.azure-devices.net;DeviceId=simDevice;SharedAccessKey=YOUR_DEVICE_KEY'
 ```
 
+Use the **device's** connection string, not an IoT Hub policy connection string. Save this as `telemetry.py` and run `python telemetry.py`; Ctrl+C stops the simulation.
+
 ```py
-import time
+import json
+import os
 import random
+import time
+
 from azure.iot.device import IoTHubDeviceClient, Message
 
-# Replace with your device's connection string from the IoT Hub device details page (see devices)
-CONNECTION_STRING = "HostName=<your-iot-hub-hostname>;DeviceId=<your-device-id>;SharedAccessKey=<your-device-key>"
 
-# Define a telemetry format
-MSG_TXT = '{{"temperature": {temperature}, "humidity": {humidity}}}'
-
-def main():
-    # Create a device client
-    device_client = IoTHubDeviceClient.create_from_connection_string(CONNECTION_STRING)
-
-    # Connect to IoT Hub
-    print("Connecting to IoT Hub...")
-    device_client.connect()
-    print("Connected.")
+def main() -> None:
+    connection_string = os.environ["IOTHUB_DEVICE_CONNECTION_STRING"]
+    device_client = IoTHubDeviceClient.create_from_connection_string(connection_string)
 
     try:
+        print("Connecting to IoT Hub...")
+        device_client.connect()
+        print("Connected.")
         while True:
-            # Generate random telemetry data
-            temperature = 20.0 + (5.0 * random.random())
-            humidity = 60.0 + (10.0 * random.random())
+            payload = {
+                "temperature": 20.0 + 5.0 * random.random(),
+                "humidity": 60.0 + 10.0 * random.random(),
+            }
+            message = Message(json.dumps(payload))
+            message.content_type = "application/json"
+            message.content_encoding = "utf-8"
 
-            # Create the message by formatting the JSON payload
-            msg_text_formatted = MSG_TXT.format(temperature=temperature, humidity=humidity)
-            message = Message(msg_text_formatted)
-
-            # (Optional) Add custom application properties if needed
-            # message.custom_properties["sensortype"] = "bme280"
-
-            print("Sending message: {}".format(message))
+            print(f"Sending message: {message}")
             device_client.send_message(message)
             print("Message successfully sent.")
-
-            # Wait some time before sending the next message
             time.sleep(5)
     except KeyboardInterrupt:
         print("Simulation stopped by user.")
     finally:
-        device_client.disconnect()
+        device_client.shutdown()
+
 
 if __name__ == "__main__":
     main()
 ```
+
+The JSON content type and UTF-8 encoding let IoT Hub routing inspect the message body. Add application properties through `message.custom_properties` when needed.
 
 ## ESP32 Weather Report
 
@@ -157,23 +180,24 @@ Once you are done, your IoT Device should look like this or better:
 
 ### Prepare PC
 
-Install azure-iot:
+Install Azure CLI using the [Azure CLI notes](../scripts/az-cli.md), then install or update the IoT extension:
 
 ```ps1
-az extension add --name azure-iot
+az extension add --name azure-iot --upgrade
 ```
 
 or
 
 ```sh
-curl -sL https://aka.ms/InstallAzureCLIDeb | sudo bash
-az extension add --name azure-iot
+set -o pipefail
+curl -fsSL https://aka.ms/InstallAzureCLIDeb | sudo bash
+az extension add --name azure-iot --upgrade
 ```
 
-Install Arduino IDE and make sure the following Additional Boards manger URLs are added (comma separated): 
+Install Arduino IDE and add the following **Additional Boards Manager URL**, then install **esp32 by Espressif Systems**:
 
 ```txt
-https://dl.espressif.com/dl/package_esp32_index.json,https://espressif.github.io/arduino-esp32/package_esp32_index.json
+https://espressif.github.io/arduino-esp32/package_esp32_index.json
 ```
 
 Connect the ESP32 and check if you see the device on any COM port.
@@ -183,21 +207,17 @@ On Windows, your attached ESP32 should appear in the device manager for example 
 
 ### Arduino IDE
 
-Install the Azure SDK for Embedded C library:
+Install the Azure SDK for Embedded C and the BME280 libraries through **Sketch > Include Library > Manage Libraries**:
 
-- Go to Sketch, Include Library, Manage Libraries... and search for and install azure-sdk-for-c.
+- Azure SDK for C (`azure-sdk-for-c`)
+- Adafruit BME280 Library and its Adafruit Unified Sensor/BusIO dependencies
 
-Here is the example code i used (other parts where not modified):
+Here is the example code I used:
 
 - [Azure_IoT_Hub_ESP32.ino](_Azure_IoT_Hub_ESP32.ino)
 - [Variables in iot_config.h](_Variables in iot_config.h)
 
-You need to change the variables in "Variables in iot_config.h".
-
-Then install the following libraries:
-
-- Adafruit_BME280_Library
-- Azure SDK for C
+The sketch includes `iot_configs.h` (plural). Merge the linked configuration values into that file, setting the Wi-Fi credentials, IoT Hub hostname, device ID, and device key.
 
 Installed libraries for reference should look like this (probably newer versions):
 
@@ -205,12 +225,14 @@ Installed libraries for reference should look like this (probably newer versions
 
 ![library_microsoft_c](_library_microsoft_c.webp)
 
-Now follow these instructions
+Now follow these instructions:
 
-- Then go to menu File, Examples, azure-sdk-for-c and click on az_esp32 to open the sample.
-- Enter your Azure IoT Hub and WIFI information into the sample's iot_configs.h.
-- Go to menu Tools, Board and select ESP32.
-- Upload the sketch by navigating to Sketch and click on Upload.
+1. Open **File > Examples > azure-sdk-for-c > az_esp32**.
+2. Replace the sample's main `.ino` file with the linked sketch; do not add a second `.ino` with another `setup()`/`loop()`.
+3. Keep the sample's `AzIoTSasToken.h/.cpp`, `SerialLogger.h/.cpp`, and configuration files. Installing the library alone does not supply those files beside a standalone sketch.
+4. Select the matching ESP32 board and COM port under **Tools**, then upload through **Sketch > Upload**.
+
+Select a compatible **Arduino-ESP32 3.x** release in Boards Manager for the linked sketch. It uses ESP-IDF 5-style nested MQTT configuration fields and is not compatible unchanged with the 2.x core. Its BME280 address is `0x76`; change `I2C_ADDRESS` to `0x77` if that is your module's configured address. The wiring and board settings here describe the pictured classic ESP32, not every ESP32 variant.
 
 Optionally check the configure settings under the Tools menu, set the following:
 
@@ -219,3 +241,9 @@ Optionally check the configure settings under the Tools menu, set the following:
 - Flash Frequency: 40 MHz.
 - Partition Scheme: Use "Default 4MB with spiffs" unless you have a specific reason to choose another.
 - Port: Select the COM port that appears when you connect the ESP32 to your computer.
+
+References:
+
+- [IoT device simulation](https://learn.microsoft.com/en-us/cli/azure/iot/device#az-iot-device-simulate)
+- [Device twins](https://learn.microsoft.com/en-us/azure/iot-hub/iot-hub-devguide-device-twins)
+- [Device connection state](https://learn.microsoft.com/en-us/azure/iot-hub/monitor-device-connection-state)

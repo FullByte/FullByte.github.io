@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: Just a bunch of links for further tools, tips and lists on messing with the network, servers and clients.
+description: Cryptography exercises, capture-the-flag write-ups, and a little hacking wisdom.
 tags:
 - Tech
 - Security
@@ -9,7 +9,14 @@ tags:
 
 # Wisdom
 
-Just a bunch of links for further tools, tips and lists on messing with the network, servers and clients.
+Cryptography exercises, capture-the-flag write-ups, and a little hacking wisdom.
+
+## Write-ups
+
+- **CryptoHack:** [encoding](cryptohack.org/encoding.md), [XOR](cryptohack.org/xor.md), [Favourite byte](cryptohack.org/favbyte.md), [Lemur XOR](cryptohack.org/lemur-xor.md), [Gotta Go Fast](cryptohack.org/gotta-go-fast.md), and [No Leaks](cryptohack.org/no-leaks-13372.md).
+- **HackTheBox:** [CubeMadness1](hackthebox.com/CubeMadness1.md) and [LightningFast](hackthebox.com/LightningFast.md).
+- **TryHackMe:** [Kenobi](tryhackme.com/kenobi.md), [Mr. Robot](tryhackme.com/mr-robot.md), and [Wonderland](tryhackme.com/wonderland.md).
+- **Historical ciphers:** [Zodiac Z13](ciphers/zodiac-z13.md).
 
 ## Quotes
 

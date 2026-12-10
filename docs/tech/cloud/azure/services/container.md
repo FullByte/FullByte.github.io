@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: 'To run croc locally in docker we can run:'
+description: Run a croc relay locally, import its image into Azure Container Registry, and deploy it to Azure Container Instances.
 tags:
 - Tech
 - Cloud
@@ -9,67 +9,105 @@ tags:
 
 # Container
 
-## Example using an existing docker container hosted on docker (croc)
+## Run a croc relay locally
 
-To run [croc](https://github.com/schollz/croc) locally in docker we can run:
+The [croc](https://github.com/schollz/croc) image is hosted on Docker Hub. The following **Bash** example runs a relay locally and exposes the same five TCP ports used by the Azure deployment below:
 
-```docker
-docker run -d -p 9009-9013:9009-9013 -e CROC_PASS='YOURPASSWORD' schollz/croc
-croc --pass YOURPASSWORD --relay "localhost:9009" send file.txt
+```sh
+export CROC_PASS='YOURPASSWORD'
+docker run -d --name croc-relay -p 9009-9013:9009-9013 \
+  -e CROC_PASS -e CROC_RELAY_PORTS=9009,9010,9011,9012,9013 schollz/croc:latest
+croc --pass "$CROC_PASS" --relay "localhost:9009" send file.txt
 ```
 
-To do the same in [azure](https://portal.azure.com) we need to do the following:
+The receiver must use the same relay and password. `latest` is mutable; use a matching release tag when you need a repeatable image version.
 
-First, login to azure and use the correct subscription:
+## Prepare Azure resources
 
-```az
+Run the Azure examples in the **same Bash session**. They require resource creation permissions and permission to assign a role on the registry. Change the subscription, registry name, DNS label, and relay password; registry names must be globally unique lowercase alphanumeric names.
+
+```sh
+set -euo pipefail
 az login
-az account set --subscription xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
+az account set --subscription YOUR_SUBSCRIPTION_ID
+
+rg=croc-rg
+location=westeurope
+registry=youruniqueacrname
+dnsLabel=youruniquecrocrelay
+export CROC_PASS='YOURPASSWORD'
+
+az group create --name "$rg" --location "$location"
+az acr create --resource-group "$rg" --name "$registry" --sku Basic \
+  --admin-enabled false --role-assignment-mode rbac
+
+registryId=$(az acr show --name "$registry" --query id --output tsv)
+loginServer=$(az acr show --name "$registry" --query loginServer --output tsv)
 ```
 
-Now, if not available, we need to create a container registry:
+## Import the image
 
-```az
-TODO: Create container registry
+Import the Docker Hub image without a local Docker engine:
+
+```sh
+az acr import --name "$registry" --source docker.io/schollz/croc:latest --image croc:latest
+az acr repository list --name "$registry" --output table
 ```
 
-Now we need add the desired existing docker container to our container registry
+Alternatively, use local Docker to pull, tag, and push it. Run this **instead of** the import command:
 
-```az
-az acr login --name fab1container --expose-token
-docker login fab1container.azurecr.io
-az acr update -n fab1container --admin-enabled true
-
-docker pull schollz/croc
-docker push fab1container.azurecr.io/croc schollz/croc
-docker tag schollz/croc fab1container.azurecr.io/croc
-
-az acr repository list --name fab1container --output table
+```sh
+az acr login --name "$registry"
+docker pull schollz/croc:latest
+docker tag schollz/croc:latest "$loginServer/croc:latest"
+docker push "$loginServer/croc:latest"
 ```
 
-This container within the container registry can then be linked with a container instance.
+## Deploy Azure Container Instances
 
-```az
-TODO: Create container instance
+Give a user-assigned managed identity permission to pull from the registry. This registry uses RBAC-only permissions, for which `AcrPull` is the appropriate role.
+
+```sh
+az identity create --resource-group "$rg" --name croc-pull
+identityId=$(az identity show --resource-group "$rg" --name croc-pull --query id --output tsv)
+principalId=$(az identity show --resource-group "$rg" --name croc-pull --query principalId --output tsv)
+az role assignment create --assignee-object-id "$principalId" \
+  --assignee-principal-type ServicePrincipal --scope "$registryId" --role AcrPull
 ```
 
-Now we run the container instance using the desired
+Allow the role assignment to propagate before the first image pull. Create the container group:
 
-```az
-docker run -d -p 9009-9013:9009-9013 -e CROC_PASS='long-awesome-password' fab1container.azurecr.io/croc
+```sh
+az container create --resource-group "$rg" --name croc-relay --location "$location" \
+  --image "$loginServer/croc:latest" --os-type Linux --cpu 1 --memory 1 \
+  --assign-identity "$identityId" --acr-identity "$identityId" \
+  --ip-address Public --ports 9009 9010 9011 9012 9013 --dns-name-label "$dnsLabel" \
+  --restart-policy Always \
+  --environment-variables CROC_RELAY_PORTS=9009,9010,9011,9012,9013 \
+  --secure-environment-variables "CROC_PASS=$CROC_PASS"
 ```
 
-The setup is complete and we should be able to use croc.
+`az container create` provisions the Azure container group. A local `docker run` does not deploy anything to Azure. The registry admin account is not needed for this setup.
 
-Example on how to use croc with the azure hosted relay:
+Inspect the state and logs, then retrieve the actual assigned hostname rather than constructing it:
 
-I added a CNAME entry (croc) to my DNS entry `service.0xfab1.net` and added the alias: `xfab1.westeurope.azurecontainer.io` so that i can call the service @ `croc.service.0xfab1.net`.
+```sh
+az container show --resource-group "$rg" --name croc-relay --query instanceView.state --output tsv
+az container logs --resource-group "$rg" --name croc-relay
+fqdn=$(az container show --resource-group "$rg" --name croc-relay --query ipAddress.fqdn --output tsv)
+croc --pass "$CROC_PASS" --relay "$fqdn:9009" send geohashing.png
+```
 
-``` sh
-croc --relay "croc.service.0xfab1.net:9009" send geohashing.png
+## Custom DNS
+
+My original setup used a CNAME named `croc` under `service.0xfab1.net`, pointing to `xfab1.westeurope.azurecontainer.io`, so I could use `croc.service.0xfab1.net`. That target is a historical example; point your CNAME to the hostname returned for your own container group.
+
+```sh
+croc --pass "$CROC_PASS" --relay "croc.service.0xfab1.net:9009" send geohashing.png
 ```
 
 Sources:
 
-- <https://docs.microsoft.com/de-de/azure/container-registry/container-registry-authentication#admin-account>
-- <https://docs.microsoft.com/de-de/azure/container-registry/container-registry-get-started-azure-cli>
+- <https://learn.microsoft.com/en-us/azure/container-registry/container-registry-get-started-azure-cli>
+- <https://learn.microsoft.com/en-us/azure/container-registry/container-registry-import-images>
+- <https://learn.microsoft.com/en-us/azure/container-instances/using-azure-container-registry-mi>

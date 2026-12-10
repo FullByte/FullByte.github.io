@@ -1,57 +1,86 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: Notes from challenges I did @ <https://cryptohack.org>.
+description: Recover the CryptoHack No Leaks flag by observing which ciphertext byte never appears.
 tags:
 - Tech
 - Security
 ---
 
-# No Leaks 13372
+# No Leaks 13370
 
-Notes from challenges I did @ <https://cryptohack.org>.
+The [No Leaks](https://cryptohack.org/challenges/misc/) challenge listens on `socket.cryptohack.org:13370`, not `13372`. The old page filename is retained for existing links.
 
-Little note:
+## Why rejection leaks information
 
-![13372_notes](_13372.drawio.svg)
+A fresh, uniformly random one-time pad normally hides the plaintext. This server rejects an entire sample whenever any ciphertext byte equals the corresponding flag byte. In accepted samples, each position can therefore take only the other **255** byte values. Collect those values: the one that never appears is the plaintext byte.
 
-**Decode**
+Historical notes (the original diagram filename is unchanged):
+
+![No Leaks notes](_13372.drawio.svg)
+
+## Client
+
+Run in Linux or WSL with `python -m pip install pwntools`. Requests are `{"msg": "request"}`; successful replies contain Base64 `ciphertext`. `"Leaky ciphertext"` is an expected rejected sample, while other errors must stop the client.
+
+The request limit includes rejected samples. Recovery is probabilistic: reaching the limit with unresolved bytes raises an error, rather than printing a guessed flag.
 
 ``` python
-from pwn import * # pip3 install pwntools
+import base64
 import json
-import time
-from Crypto.Util.number import long_to_bytes
-import hashlib
 
-def GetChallenge(JSON):
-    r.sendline(json.dumps(JSON).encode())
-    return r.recvline()
-    
-def encrypt(b):
-    key = hashlib.sha256(long_to_bytes(int(time.time()))).digest()
-    ciphertext = b''
-    for i in range(len(b)):
-        ciphertext += bytes([b[i] ^ key[i]])
-    return ciphertext.hex()
+from pwn import remote
 
-# Connect
-r = remote('socket.cryptohack.org', 13372) 
-getFlagJSON = { "option": str("get_flag") } # JSON string to get flag
-GetChallenge(getFlagJSON) # Say Hi
+MAX_REQUESTS = 5000
 
-# Do This While there is no error
-result = None
-while result is None:
-    try:
-        receivedflag = json.loads(GetChallenge(getFlagJSON).decode())['encrypted_flag'] #63727970746f7b7430305f663473745f7430305f667572693075357d
-        result = bytearray.fromhex(encrypt(bytes.fromhex(receivedflag))).decode()
-        print(result)
-    except:
-         pass
+
+def receive_json(connection):
+    while True:
+        line = connection.recvline(timeout=10)
+        if not line:
+            raise TimeoutError("No JSON response before timeout or connection closure")
+        if line.lstrip().startswith(b"{"):
+            return json.loads(line)
+
+
+def recover_flag(connection, max_requests=MAX_REQUESTS):
+    candidates = None
+    for _ in range(max_requests):
+        connection.sendline(json.dumps({"msg": "request"}).encode())
+        response = receive_json(connection)
+        if "error" in response:
+            if response["error"] == "Leaky ciphertext":
+                continue
+            raise RuntimeError(response["error"])
+        ciphertext = base64.b64decode(response["ciphertext"], validate=True)
+        if not ciphertext:
+            raise ValueError("Empty ciphertext")
+        if candidates is None:
+            candidates = [set(range(256)) for _ in ciphertext]
+        elif len(ciphertext) != len(candidates):
+            raise ValueError("Ciphertext length changed")
+
+        for possible_bytes, byte in zip(candidates, ciphertext):
+            possible_bytes.discard(byte)
+            if not possible_bytes:
+                raise ValueError("Samples contradict the excluded-byte model")
+        if all(len(possible_bytes) == 1 for possible_bytes in candidates):
+            return bytes(next(iter(possible_bytes)) for possible_bytes in candidates).decode("ascii")
+    raise RuntimeError(f"Flag not recovered after {max_requests} requests")
+
+
+def main():
+    with remote("socket.cryptohack.org", 13370, timeout=10) as connection:
+        print(recover_flag(connection))
+
+
+if __name__ == "__main__":
+    main()
 ```
 
-**Program**
+## Server
+
+Supplied challenge source, including its placeholder flag. `utils.listener` belongs to CryptoHack's server framework; the client does not need it. The 20-byte pad limits the ciphertext to at most 20 bytes, so this solver recovers the complete flag only when the flag fits in that pad.
 
 ``` python
 import base64
