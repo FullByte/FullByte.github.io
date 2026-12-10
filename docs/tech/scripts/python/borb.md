@@ -1,43 +1,38 @@
 ---
 date: 2023-12-28
-modified: 2023-12-28
-description: borb is a library for reading, creating and manipulating PDF files in python.
+modified: 2026-12-10
+description: Create a single-page PDF with the borb 3.x Python API.
 tags:
 - Tech
 - Scripting
 ---
 
-# Borb
+# borb
 
-[borb](https://github.com/jorisschellekens/borb) is a library for reading, creating and manipulating PDF files in python.
+[borb](https://github.com/jorisschellekens/borb) is a Python library for reading, creating and manipulating PDF files.
 
-Install borb: `pip install borb`
+## Install
 
-Example:
+This example uses the **3.x API**:
+
+``` sh
+python -m pip install "borb>=3,<4"
+```
+
+## Create a PDF
 
 ``` py
 from pathlib import Path
+from borb.pdf import Document, Page, SingleColumnLayout, Paragraph, PDF
 
-from borb.pdf.canvas.layout.page_layout.multi_column_layout import SingleColumnLayout
-from borb.pdf.canvas.layout.text.paragraph import Paragraph
-from borb.pdf.document import Document
-from borb.pdf.page.page import Page
-from borb.pdf.pdf import PDF
-
-# create an empty Document
 pdf = Document()
-
-# add an empty Page
 page = Page()
 pdf.append_page(page)
 
-# use a PageLayout (SingleColumnLayout in this case)
 layout = SingleColumnLayout(page)
+layout.append_layout_element(Paragraph("Hello World!"))
 
-# add a Paragraph object
-layout.add(Paragraph("Hello World!"))
-    
-# store the PDF
-with open(Path("output.pdf"), "wb") as pdf_file_handle:
-    PDF.dumps(pdf_file_handle, pdf)
+PDF.write(what=pdf, where_to=Path("output.pdf"))
 ```
+
+The result is a one-page `output.pdf` in the current working directory. `SingleColumnLayout` positions the paragraph on the page; `PDF.write` serializes the document. Earlier borb examples using deep `canvas.layout` imports, `layout.add` and `PDF.dumps` target an older API and should not be mixed with this one.
