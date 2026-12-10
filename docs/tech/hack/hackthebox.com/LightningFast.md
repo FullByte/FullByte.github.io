@@ -112,7 +112,7 @@ Then paste only the adjusted request, using your instance's setter path and `Hos
 
 ``` telnet
 POST /moupNn HTTP/1.1
-Host: 206.189.117.48:31690
+Host: YOUR_INSTANCE_IP:YOUR_INSTANCE_PORT
 User-Agent: UnityPlayer/2021.1.12f1 (UnityWebRequest/1.0, libcurl/7.75.0-DEV)
 Accept: /
 Accept-Encoding: identity
