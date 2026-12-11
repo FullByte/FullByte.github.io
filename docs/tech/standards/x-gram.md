@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
-modified: 2023-12-22
-description: A pangram is a sentence using every letter of a given alphabet at least once. Pangrams have been used to display typefaces, test equipment, and develop ...
+modified: 2026-12-11
+description: English and German pangrams for letter coverage, plus an example of ambigram lettering.
 tags:
 - Tech
 - Standards
@@ -11,10 +11,13 @@ tags:
 
 ## Pangram
 
-A pangram is a sentence using every letter of a given alphabet at least once. Pangrams have been used to display typefaces, test equipment, and develop skills in handwriting, calligraphy, and typing.
+A pangram uses every letter of a specified alphabet at least once. Pangrams help display typefaces, test equipment, and practice handwriting, calligraphy, and typing. A **perfect pangram** uses each letter exactly once; the examples below are not required to be perfect.
 
-English
+Pangram coverage is not complete font coverage: uppercase/lowercase forms, digits, punctuation, accented characters, and other scripts may still need separate tests.
 
+**English (a–z)**
+
+- The quick brown fox jumps over the lazy dog.
 - The five boxing wizards jump quickly.
 - Pack my box with five dozen liquor jugs.
 - Go, lazy fat vixen; be shrewd, jump quick.
@@ -25,7 +28,9 @@ English
 - Brawny gods just flocked up to quiz and vex him.
 - Watch “Jeopardy!”, Alex Trebek’s fun TV quiz game.
 
-German
+**German (a–z)**
+
+These original examples cover the 26 basic Latin letters. For German typography, also test **ä, ö, ü, and ß**; they are not all included in these sentences.
 
 - Vogel Quax zwickt Johnys Pferd Bim.
 - Sylvia wagt quick den Jux bei Pforzheim.
@@ -35,8 +40,12 @@ German
 - Bei jedem klugen Wort von Sokrates rief Xanthippe zynisch: Quatsch!
 - Stanleys Expeditionszug quer durch Afrika wird von jedermann bewundert.
 
+An example covering a–z **and** ä, ö, ü, ß:
+
+- Zwölf Boxkämpfer jagen Viktor quer über den großen Sylter Deich.
+
 ## Ambigram
 
-An ambigram is a calligraphic composition of glyphs (letters, numbers, symbols or other shapes) that can yield different meanings depending on the orientation of observation.
+An ambigram is designed lettering or another glyph composition that can be read in more than one orientation, for example after rotation or reflection. Depending on the design, it can show **the same word or a different word**; different meanings are not required. Simply rotating ordinary text does not necessarily produce an ambigram.
 
-![fertig-ambigram](_fertig-ambigram.webp)
+![Ambigram of the word fertig](_fertig-ambigram.webp)

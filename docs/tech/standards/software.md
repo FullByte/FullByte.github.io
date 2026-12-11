@@ -1,7 +1,7 @@
 ---
 date: 2026-02-24
-modified: 2026-02-24
-description: === "EN"
+modified: 2026-12-11
+description: English and German engineering guidance for reliable web applications, Azure infrastructure, secure GitHub delivery, and customer trust.
 tags:
 - Tech
 - Standards
@@ -20,6 +20,8 @@ tags:
     Every piece of software has limits. System scope is explicit about what systems are **not** designed to do. Misusing a system outside its intended scope—such as using a standard web app for high-frequency trading or life-critical control systems—leads to failure and unhappy customers. Operational boundaries are defined clearly to deliver excellence within them.
 
     This guide serves as an engineering standard. It is organised by topic, with a specific focus on **General Engineering Principles**, **Web Applications on Azure**, and **GitHub-based Deployment**.
+
+    This is a project baseline, not a universal certification or a substitute for a threat model or legal assessment. Check service tiers, licences, and legal applicability for the actual deployment.
 
     Each chapter contains:
 
@@ -41,6 +43,8 @@ tags:
 
     Dieser Leitfaden dient als technischer Standard. Er ist nach Themen gegliedert, mit besonderem Fokus auf **Allgemeine Entwicklungsprinzipien**, **Webanwendungen auf Azure** und **Deployment mit GitHub**.
 
+    Dies ist eine Projekt-Baseline, keine allgemeingültige Zertifizierung und kein Ersatz für ein Bedrohungsmodell oder eine rechtliche Prüfung. Prüfe Service-Tarife, Lizenzen und rechtliche Anwendbarkeit für den konkreten Einsatz.
+
     Jedes Kapitel enthält:
 
     - **Allgemein**: Universelle Prinzipien, die unabhängig vom Technologie-Stack gelten. **Hier beginnen.**
@@ -58,7 +62,7 @@ tags:
     **CIA Triad**
 
     - **Confidentiality**: Only authorised parties access data (access control, encryption).
-    - **Integrity**: Data and systems remain accurate and unaltered (checksums, signing, audit logs).    
+    - **Integrity**: Data and systems are protected from unauthorised modification (authenticated integrity checks, signing, audit logs). Unkeyed checksums alone do not prove authenticity.
     - **Availability**: Systems and data are available when needed (redundancy, resilience, DDoS mitigation).
     
     **Least Privilege**: Users and services get only the minimum permissions required for their role or task.
@@ -71,7 +75,7 @@ tags:
     
     **Confidentiality**
 
-    - All internet-facing endpoints use TLS 1.3.
+    - All internet-facing endpoints enforce TLS 1.2 or newer; prefer TLS 1.3 where supported and configure secure cipher suites.
     - Secrets are only stored in a vault, never in source control.
     - Access to production data is role-based and logged.
     
@@ -112,7 +116,7 @@ tags:
     **CIA-Triade (Schutzziele)**
 
     - **Vertraulichkeit (Confidentiality)**: Nur autorisierte Parteien haben Zugriff auf Daten (Zugriffskontrolle, Verschlüsselung).
-    - **Integrität (Integrity)**: Daten und Systeme bleiben korrekt und unverändert (Prüfsummen, Signaturen, Audit-Logs).
+    - **Integrität (Integrity)**: Daten und Systeme werden vor unbefugten Änderungen geschützt (authentisierte Integritätsprüfungen, Signaturen, Audit-Logs). Prüfsummen ohne geheimen Schlüssel allein belegen keine Authentizität.
     - **Verfügbarkeit (Availability)**: Systeme und Daten sind verfügbar, wenn sie benötigt werden (Redundanz, Resilienz, DDoS-Schutz).
     
     **Least Privilege (Geringstes Privileg)**: Nutzer und Dienste erhalten nur die minimalen Berechtigungen, die für ihre Rolle oder Aufgabe erforderlich sind.
@@ -125,7 +129,7 @@ tags:
     
     **Vertraulichkeit**
 
-    - Alle öffentlich zugänglichen Endpunkte nutzen TLS 1.3.
+    - Alle öffentlich zugänglichen Endpunkte erzwingen TLS 1.2 oder neuer; bevorzuge TLS 1.3, wo unterstützt, und konfiguriere sichere Cipher Suites.
     - Geheimnisse (Secrets) werden nur in einem Vault gespeichert, niemals in der Versionsverwaltung.
     - Der Zugriff auf Produktionsdaten ist rollenbasiert und protokolliert.
     
@@ -185,23 +189,23 @@ tags:
 
     - **Microsoft Entra ID (Azure AD)**: Use for user and service identities. Enforce MFA via Conditional Access.
     - Assign only required **Azure roles** (e.g. Contributor, Reader) and scope them to resource groups or resources. Prefer **managed identities** for apps (e.g. App Service, Functions) so no passwords are stored.
-    - Use **Conditional Access** for location, device, or risk-based access where appropriate.
+    - Use **Conditional Access** for location, device, or risk-based access where appropriate. Core Conditional Access requires Entra ID P1 or an included equivalent licence; risk-based policies require P2 or an equivalent entitlement.
 
 === "DE"
 
     - **Microsoft Entra ID (Azure AD)**: Verwende es für Benutzer- und Dienstidentitäten. Erzwinge MFA über Conditional Access.
     - Weise nur erforderliche **Azure-Rollen** (z. B. Contributor, Reader) zu und beschränke ihren Geltungsbereich auf Ressourcengruppen oder Ressourcen. Bevorzuge **Managed Identities** für Apps (z. B. App Service, Functions), um das Speichern von Passwörtern zu vermeiden.
-    - Nutze **Conditional Access** für standort-, geräte- oder risikobasierten Zugriff, wo dies sinnvoll ist.
+    - Nutze **Conditional Access** für standort-, geräte- oder risikobasierten Zugriff, wo dies sinnvoll ist. Conditional Access benötigt Entra ID P1 oder eine entsprechende enthaltene Lizenz; risikobasierte Richtlinien benötigen P2 oder eine gleichwertige Berechtigung.
 
 **GitHub**
 === "EN"
 
-    - Use **GitHub** as the identity for CI/CD: authenticate Actions with OIDC or fine-grained tokens where possible instead of long-lived secrets.
+    - Use **GitHub Actions OIDC** for cloud federation and the short-lived **GITHUB_TOKEN** for supported GitHub API operations. Use fine-grained personal access tokens only when needed, with minimal permissions and an expiry; they are still stored credentials.
     - Restrict repository and organisation access with teams and least-privilege permissions; require 2FA for organisation members.
 
 === "DE"
 
-    - Nutze **GitHub** als Identität für CI/CD: Authentifiziere Actions über OIDC oder fein granulare Tokens anstelle von langlebigen Secrets.
+    - Nutze **GitHub Actions OIDC** für Cloud-Föderation und das kurzlebige **GITHUB_TOKEN** für unterstützte GitHub-API-Aufrufe. Nutze feingranulare Personal Access Tokens nur bei Bedarf, mit minimalen Rechten und Ablaufdatum; sie bleiben gespeicherte Zugangsdaten.
     - Beschränke den Zugriff auf Repositories und Organisationen durch Teams und Least-Privilege-Berechtigungen; fordere 2FA für Organisationsmitglieder.
 
 ## User Management
@@ -232,27 +236,27 @@ tags:
 **Azure**
 === "EN"
 
-    - **Entra ID (Azure AD)**: Use **users** and **groups** for human access; use **app roles** or **groups** for application-level authorisation (e.g. “Admin”, “Reader” in your app). For multi-tenant SaaS, use **Entra ID tenants** per customer or **B2B** guest users in a single tenant; document whether you use single-tenant (one directory per customer) or multi-tenant (one directory, tenant ID in app data).
-    - **Azure RBAC**: Use **custom roles** only when built-in roles are insufficient; scope assignments to resource groups or resources so one customer’s Azure resources are not visible to another. For “tenant = customer”, use separate resource groups or subscriptions per tenant and assign Azure roles accordingly.
-    - **Managed identities**: Prefer managed identities for app-to-Azure access; avoid service accounts with long-lived secrets. Use **user-assigned** identities when the same identity is shared across components.
+    - **Entra ID (Azure AD)**: Use **users**, **groups**, and **app roles** for application access. A **single-tenant app registration** accepts accounts in its home directory, including B2B guests; a **multitenant registration** can accept accounts from other directories. This sign-in audience is distinct from your application's customer-tenancy model: multiple customers can share one directory, and one customer can use multiple directories. Validate token issuer/audience and explicitly authorise the customer scope.
+    - **Azure RBAC**: Use **custom roles** only when built-in roles are insufficient. Scope assignments to the required Azure resources and account for inherited grants. Azure RBAC controls resource management and supported data-plane operations, not your app's business roles or customer isolation. Separate resource groups/subscriptions can support an isolation design but do not replace application and database controls.
+    - **Managed identities**: Prefer managed identities for app-to-Azure access; avoid long-lived secrets. Use **user-assigned** identities for independent lifecycle or deliberate sharing, but separate identities when components need different privileges.
 
 === "DE"
 
-    - **Entra ID (Azure AD)**: Nutzen Sie **Nutzer** und **Gruppen** für menschlichen Zugriff; nutzen Sie **App Roles** oder **Gruppen** für Autorisierung auf Anwendungsebene. Für SaaS nutzen Sie **Entra ID Tenants** pro Kunde oder **B2B**-Gastnutzer in einem einzelnen Tenant; dokumentieren Sie, ob Sie Single-Tenant (ein Verzeichnis pro Kunde) oder Multi-Tenant (ein Verzeichnis, Tenant-ID in App-Daten) nutzen.
-    - **Azure RBAC**: Nutzen Sie **Custom Roles** nur, wenn integrierte Rollen nicht ausreichen; beschränken Sie Zuweisungen auf Ressourcengruppen, damit die Ressourcen eines Kunden für andere nicht sichtbar sind.
-    - **Managed Identities**: Bevorzugen Sie Managed Identities für den Zugriff von Apps auf Azure-Ressourcen; vermeiden Sie Service Accounts mit langlebigen Secrets. Nutzen Sie **User-Assigned Identities**, wenn dieselbe Identität von mehreren Komponenten geteilt wird.
+    - **Entra ID (Azure AD)**: Nutze **Nutzer**, **Gruppen** und **App Roles** für Anwendungszugriff. Eine **Single-Tenant-App-Registrierung** akzeptiert Konten im eigenen Verzeichnis einschließlich B2B-Gästen; eine **Multitenant-Registrierung** kann Konten aus anderen Verzeichnissen akzeptieren. Diese Anmeldezielgruppe ist nicht das Kunden-Mandantenmodell deiner Anwendung: Mehrere Kunden können ein Verzeichnis teilen, ein Kunde kann mehrere Verzeichnisse nutzen. Prüfe Token-Aussteller/Zielgruppe und autorisiere den Kundenscope explizit.
+    - **Azure RBAC**: Nutze **Custom Roles** nur, wenn integrierte Rollen nicht ausreichen. Beschränke Zuweisungen auf benötigte Azure-Ressourcen und berücksichtige geerbte Rechte. Azure RBAC steuert Ressourcenverwaltung und unterstützte Datenzugriffe, nicht Geschäftsrollen oder Kundentrennung deiner App. Separate Ressourcengruppen/Subscriptions können das Isolationsdesign unterstützen, ersetzen aber keine Anwendungs- und Datenbankkontrollen.
+    - **Managed Identities**: Bevorzuge Managed Identities für App-zu-Azure-Zugriffe statt langlebiger Secrets. Nutze **User-Assigned Identities** für unabhängigen Lebenszyklus oder bewusstes Teilen; trenne Identitäten bei unterschiedlichen Berechtigungsbedarfen.
 
 **GitHub**
 === "EN"
 
     - **Organisations and repos**: Use **teams** to group people and assign repository and org permissions (Read, Write, Admin). Prefer team-based access so adding/removing someone is one change.
-    - **Roles**: Use the built-in roles (Member, Admin, etc.) and repository roles; avoid over-customising unless necessary. For “tenant = customer”, you may use separate organisations or repos per customer and grant access via teams; document the chosen model.
+    - **Roles**: Distinguish organisation roles (e.g. Owner, Member) from repository roles (Read, Triage, Write, Maintain, Admin); avoid over-customising unless necessary. For “tenant = customer”, you may use separate organisations or repos per customer and grant access via teams; document the chosen model.
     - **Fine-grained permissions**: Prefer **fine-grained** personal access tokens and **OIDC** for Actions so each integration has minimal scope.
 
 === "DE"
 
     - **Organisationen und Repos**: Nutzen Sie **Teams**, um Personen zu gruppieren und Berechtigungen zuzuweisen. Bevorzuge teambasierten Zugriff, damit das Hinzufügen/Entfernen einer Person nur eine Änderung erfordert.
-    - **Rollen**: Nutzen Sie die integrierten Rollen (Member, Admin etc.); vermeiden Sie Überanpassung, wenn nicht notwendig.
+    - **Rollen**: Unterscheide Organisationsrollen (z. B. Owner, Member) von Repository-Rollen (Read, Triage, Write, Maintain, Admin); vermeide unnötige Sonderrollen.
     - **Fine-grained Permissions**: Bevorzuge **feingranulare** Personal Access Tokens und **OIDC** für Actions, damit jede Integration nur minimalen Zugriff hat.
 
 ## Frontend vs. Backend
@@ -346,7 +350,7 @@ tags:
     - **UI Hints**: The UI guides the user (e.g., input masks, validation feedback) but is never the only line of defense.
     - **Risk - Manipulation**: Users can modify URL parameters or API calls to bypass UI restrictions. The backend must validate every input.
     - **Risk - Data Leakage**: Never put secrets (passwords, tokens, PII) in URL parameters, as they are logged in browser history and proxies.
-    - **Mitigation**: Validate all inputs on the backend. Use headers/body for secrets. Ensure GET requests are idempotent (read-only).
+    - **Mitigation**: Validate all inputs on the backend. Send secrets only over HTTPS in appropriate headers/body and exclude them from logs. GET must be **safe** (no requested state-changing action) and **idempotent** (repeating it has the same intended effect); incidental logging is allowed. Idempotence alone does not mean read-only: PUT and DELETE are also idempotent.
 
 === "DE"
 
@@ -361,7 +365,7 @@ tags:
     - **UI-Hinweise**: Die UI führt den Nutzer (z. B. Eingabemasken, Validierungsfeedback), darf aber nie die einzige Verteidigungslinie sein.
     - **Risiko - Manipulation**: Nutzer können URL-Parameter oder API-Aufrufe ändern, um UI-Beschränkungen zu umgehen. Das Backend muss jede Eingabe prüfen.
     - **Risiko - Datenlecks**: Niemals Geheimnisse (Passwörter, Tokens, PII) in URL-Parameter packen, da diese in Browserverlauf und Proxies protokolliert werden.
-    - **Mitigation**: Validiere alle Eingaben im Backend. Nutze Header/Body für Secrets. Stelle sicher, dass GET-Requests idempotent (nur lesend) sind.
+    - **Mitigation**: Validiere alle Eingaben im Backend. Übertrage Secrets nur über HTTPS in geeigneten Headern/im Body und schließe sie aus Logs aus. GET muss **safe** sein (keine angeforderte Zustandsänderung) und **idempotent** (Wiederholung hat denselben beabsichtigten Effekt); begleitendes Logging ist erlaubt. Idempotenz bedeutet nicht automatisch nur lesend: Auch PUT und DELETE sind idempotent.
 
 ## Role Matrix
 
@@ -411,13 +415,13 @@ tags:
 **Azure**
 === "EN"
 
-    - Map roles to Entra groups + Azure RBAC scopes (subscription/resource group/resource).
+    - Map infrastructure roles to Entra groups + Azure RBAC scopes (subscription/resource group/resource). Map product roles such as User/Support to application authorisation separately; an Azure Reader role is not an app's Reader role.
     - Prefer managed identities for services instead of client secrets.
     - Use Privileged Identity Management (PIM) or equivalent for just-in-time elevation.
 
 === "DE"
 
-    - Rollen auf Entra-Gruppen + Azure RBAC Scopes (Subscription/Ressourcengruppe/Ressource) abbilden.
+    - Infrastrukturrollen auf Entra-Gruppen + Azure RBAC Scopes (Subscription/Ressourcengruppe/Ressource) abbilden. Produktrollen wie Benutzer/Support separat in der Anwendung autorisieren; Azure Reader ist keine Reader-Rolle deiner App.
     - Bevorzuge Managed Identities für Dienste anstelle von Client Secrets.
     - Nutze Privileged Identity Management (PIM) für Just-in-Time-Rechteerweiterung.
 
@@ -456,7 +460,7 @@ tags:
     **Tenant/customer separation by design**:
 
     - Every write/read path must be tenant-scoped.
-    - Enforce tenant isolation on more than one layer (application + database policy/index/partition).
+    - Enforce tenant isolation on more than one layer (application + database access policy). An index or partition key alone is not an access-control boundary.
     - Prevent cross-tenant analytics/export by default; allow only via explicit audited flows.
     
     **Database security basics**:
@@ -499,7 +503,7 @@ tags:
     **Mandantentrennung (Tenant Isolation) per Design**:
 
     - Jeder Schreib-/Lesezugriff muss auf den Mandanten beschränkt sein.
-    - Setzen Sie Isolierung auf mehreren Ebenen durch (Anwendung + Datenbank-Policy/Index/Partition).
+    - Setze Isolierung auf mehreren Ebenen durch (Anwendung + Datenbank-Zugriffspolicy). Ein Index oder Partitionsschlüssel allein ist keine Zugriffskontrolle.
     - Verhindern Sie mandantenübergreifende Exporte standardmäßig; erlauben Sie sie nur über explizit auditierte Wege.
   
     **Datenbank-Sicherheitsbasics**:
@@ -540,13 +544,13 @@ tags:
   
     **Data minimisation**
 
-    - Example: do not store full birth date when age band is enough; do not store plaintext IP forever if hashed/truncated fulfills the use case.
+    - Example: do not store full birth date when age band is enough; minimise IP storage/retention where possible. Hashing or truncating an IP does not automatically anonymise it; pseudonymised data can remain personal data.
     - What to check: every stored field has a documented purpose and retention period.
   
     **Tenant separation by design**
 
-    - Example: every query includes tenant scope (`WHERE tenant_id = :tenant_id`), backed by DB-level row-level security (where supported) and unique indexes including `tenant_id`.
-    - What to check: automated tests for cross-tenant access attempts fail by default.
+    - Example: every query includes tenant scope (`WHERE tenant_id = :tenant_id`) derived from the authenticated, authorised context, not an unchecked client parameter. Add DB-level row-level security where supported; tenant-aware unique indexes enforce uniqueness, not authorisation.
+    - What to check: automated tests pass by asserting that unauthorised cross-tenant reads/writes are denied.
   
     **Encryption in transit and at rest**
 
@@ -589,13 +593,13 @@ tags:
 
     **Datenminimierung**
 
-    - Beispiel: Kein volles Geburtsdatum speichern, wenn Altersband reicht; keine Klartext-IP dauerhaft speichern, wenn Hash/Trunkierung reicht.
+    - Beispiel: Kein volles Geburtsdatum speichern, wenn Altersband reicht; IP-Speicherung/Aufbewahrung möglichst minimieren. Hashing oder Kürzung einer IP anonymisiert sie nicht automatisch; pseudonymisierte Daten können personenbezogen bleiben.
     - Was prüfen: Jedes gespeicherte Feld hat Zweck und Retention-Periode dokumentiert.
 
     **Mandantentrennung per Design**
 
-    - Beispiel: Jede Query enthält Tenant-Scopes (`WHERE tenant_id = :tenant_id`), gestützt durch DB-Row-Level-Security (wo verfügbar) und eindeutige Indizes inkl. `tenant_id`.
-    - Was prüfen: Automatisierte Tests für Cross-Tenant-Zugriffsversuche scheitern standardmäßig.
+    - Beispiel: Jede Query enthält Tenant-Scopes (`WHERE tenant_id = :tenant_id`) aus dem authentifizierten, autorisierten Kontext, nicht aus ungeprüften Client-Parametern. Ergänze DB-Row-Level-Security, wo verfügbar; mandantenbezogene eindeutige Indizes sichern Eindeutigkeit, nicht Autorisierung.
+    - Was prüfen: Automatisierte Tests bestehen, indem sie die Ablehnung unbefugter mandantenübergreifender Lese-/Schreibzugriffe prüfen.
 
     **Verschlüsselung in Transit und at rest**
 
@@ -628,7 +632,7 @@ tags:
 === "EN"
 
     - Prefer managed data services with built-in security features and enable encryption defaults.
-    - Use separate databases/schemas/partitions per tenant where risk/regulatory needs require stronger isolation.
+    - Use separate databases/schemas with appropriate permissions where risk/regulatory needs require stronger isolation. Partitioning can support data organisation and performance, but does not enforce tenant access by itself.
     - Use **Private Endpoints**, firewall rules, and network restrictions so databases are not publicly exposed.
     - Use **Managed Identity** and **Key Vault** for database auth/secrets; rotate credentials/keys with documented process.
     - Enable auditing/diagnostics for database access and security events; send to Log Analytics for retention and investigation.
@@ -637,7 +641,7 @@ tags:
 === "DE"
 
     - Bevorzuge Managed Data Services mit eingebauten Sicherheitsfeatures und aktiviere Standardverschlüsselung.
-    - Nutze separate Datenbanken/Schemata/Partitionen pro Mandant, wenn Risiken dies erfordern.
+    - Nutze separate Datenbanken/Schemata mit passenden Berechtigungen, wenn Risiken stärkere Isolation erfordern. Partitionierung unterstützt Datenorganisation und Performance, erzwingt aber allein keinen Mandantenzugriff.
     - Nutze **Private Endpoints**, Firewalls und Netzwerkbeschränkungen, um Datenbanken nicht öffentlich zu exponieren.
     - Nutze **Managed Identity** und **Key Vault** für Datenbankzugriffe; rotiere Credentials dokumentiert.
     - Aktiviere Auditing/Diagnose für Datenbankzugriffe und Sicherheitsereignisse (Log Analytics).
@@ -665,7 +669,7 @@ tags:
 
     Proper handling of credentials and encryption keys protects sensitive information.
 
-    - Never store secrets (API keys, connection strings, certificates) in source code or version control.
+    - Never store secrets (API keys, credential-bearing connection strings, private keys or certificate bundles containing them) in source code or version control. Public certificates are not secrets, though their authenticity and lifecycle still matter.
     - Use a dedicated secrets store or vault; reference secrets at runtime or in the pipeline, never commit them.
     - Encrypt sensitive data at rest and in transit; enforce **TLS 1.2+** for all external endpoints.
 
@@ -673,7 +677,7 @@ tags:
 
     Der korrekte Umgang mit Zugangsdaten und Schlüsseln schützt sensible Informationen.
 
-    - Speichere niemals Geheimnisse (API-Schlüssel, Verbindungszeichenfolgen, Zertifikate) im Quellcode oder in der Versionsverwaltung.
+    - Speichere niemals Geheimnisse (API-Schlüssel, Verbindungszeichenfolgen mit Zugangsdaten, private Schlüssel oder Zertifikatsbundles mit privaten Schlüsseln) im Quellcode oder in der Versionsverwaltung. Öffentliche Zertifikate sind keine Secrets; Authentizität und Lebenszyklus bleiben wichtig.
     - Nutze einen dedizierten Secrets-Store oder Vault; referenziere Secrets zur Laufzeit oder in der Pipeline, committe sie nie.
     - Verschlüssele sensible Daten im Ruhezustand und bei der Übertragung; erzwinge **TLS 1.2+** für alle externen Endpunkte.
 
@@ -681,23 +685,23 @@ tags:
 === "EN"
 
     - **Azure Key Vault**: Store API keys, database credentials, and certificates. Grant access via managed identities or Entra ID with minimal permissions. Reference Key Vault from App Service, Functions, or pipelines.
-    - Rely on Azure’s default encryption at rest and in transit; configure apps to use TLS 1.2+ only.
+    - Verify encryption-at-rest settings for each service and enforce TLS for app and dependency connections; do not assume every connection is encrypted by default. Require TLS 1.2+ and prefer TLS 1.3 where supported.
 
 === "DE"
 
     - **Azure Key Vault**: Speichere API-Schlüssel, Datenbank-Credentials und Zertifikate. Gewähre Zugriff über Managed Identities oder Entra ID mit minimalen Rechten. Referenziere Key Vault aus App Service, Functions oder Pipelines.
-    - Verlasse dich auf die Standardverschlüsselung von Azure (Ruhezustand/Übertragung); konfiguriere Apps so, dass sie nur TLS 1.2+ nutzen.
+    - Prüfe die Verschlüsselung im Ruhezustand pro Dienst und erzwinge TLS für App- und Abhängigkeitsverbindungen; nicht jede Verbindung ist automatisch verschlüsselt. Fordere TLS 1.2+ und bevorzuge TLS 1.3, wo unterstützt.
 
 **GitHub**
 === "EN"
 
     - Use **GitHub Secrets** (and optionally **Environments** with secrets) for deployment credentials and API keys. Never log or echo secrets in workflow output.
-    - Ensure **Dependabot** and **Code Scanning** are enabled so dependency and code issues are caught; avoid committing even example or test credentials.
+    - Enable **Dependabot**, **Code Scanning**, and secret-leak controls where supported; these detect different issue classes. Use clearly nonfunctional placeholders in examples/tests, never real credentials.
 
 === "DE"
 
     - Nutze **GitHub Secrets** (und optional **Environments** mit Secrets) für Deployment-Credentials und API-Keys. Logge oder gib niemals Secrets in der Workflow-Ausgabe aus.
-    - Stelle sicher, dass **Dependabot** und **Code Scanning** aktiviert sind, um Abhängigkeits- und Codeprobleme zu finden; vermeide das Einchecken von Beispiel-Credentials.
+    - Aktiviere **Dependabot**, **Code Scanning** und Secret-Leak-Kontrollen, wo unterstützt; sie erkennen unterschiedliche Problemklassen. Nutze eindeutig funktionslose Platzhalter in Beispielen/Tests, niemals echte Zugangsdaten.
 
 ## Network
 
@@ -707,7 +711,7 @@ tags:
     Network segmentation and defense layers limit the blast radius of attacks.
 
     - Segment networks and restrict access to backend services; avoid exposing databases or internal APIs directly to the internet.
-    - Put a **Web Application Firewall (WAF)** in front of web applications to mitigate common attacks (e.g. OWASP Top 10).
+    - Put a **Web Application Firewall (WAF)** in front of web applications to mitigate selected HTTP attacks. It does not fix all OWASP Top 10 risks or replace application authorisation and secure code.
     - Use **HTTPS** everywhere; prefer TLS 1.2+ and automatic certificate management where possible.
     - Consider DDoS mitigation for public-facing production systems.
 
@@ -716,41 +720,41 @@ tags:
     Netzwerksegmentierung und Verteidigungsschichten begrenzen den Schaden bei Angriffen.
 
     - Segmentiere Netzwerke und beschränke den Zugriff auf Backend-Dienste; vermeide die direkte Exponierung von Datenbanken oder internen APIs ins Internet.
-    - Setze eine **Web Application Firewall (WAF)** vor Webanwendungen, um gängige Angriffe (z. B. OWASP Top 10) abzuwehren.
+    - Setze eine **Web Application Firewall (WAF)** vor Webanwendungen, um bestimmte HTTP-Angriffe abzuwehren. Sie behebt nicht alle OWASP-Top-10-Risiken und ersetzt weder Anwendungsautorisierung noch sicheren Code.
     - Nutze überall **HTTPS**; bevorzuge TLS 1.2+ und automatisches Zertifikatsmanagement.
     - Ziehe DDoS-Schutz für öffentliche Produktionssysteme in Betracht.
 
 **Azure**
 === "EN"
 
-    - Use **Private Endpoints** or **VNet Integration** for Azure Web Apps and backend services (databases, storage) to reduce public internet exposure.
+    - Use **Private Endpoints** for private **inbound** access to App Service and supported backend services. Disable public network access separately when isolation is required and configure private DNS, including the deployment/SCM endpoint. **App Service VNet Integration** provides **outbound** access to a VNet; it does not make the app's inbound endpoint private.
     - Put **Azure Application Gateway** or **Front Door** with **WAF** in front of web apps.
     - Use **WAF policy tuning**: start with detection mode, review false positives, then enforce prevention mode for production.
     - Restrict traffic by source where possible: use **IP allowlists**, access restrictions, and NSG rules for admin/endpoints.
     - Apply **geo/IP restrictions** (country/region filtering) on edge/WAF level when your business model allows it.
     - Use **Azure Firewall** (and Firewall Policy) for centralized egress/ingress control in larger network topologies.
-    - Enable **Azure DDoS Protection Standard** for production workloads where appropriate.
-    - Azure Web Apps support HTTPS and managed certificates by default; enforce minimum TLS version in configuration.
+    - Evaluate **Azure DDoS Network Protection** or **IP Protection** for eligible public IP resources. These are not directly attachable to a multitenant App Service public endpoint; choose appropriate edge and application-layer protection for that architecture.
+    - App Service provides HTTPS for its default `*.azurewebsites.net` name. Custom domains require a certificate binding; free managed certificates have tier, DNS, and reachability limitations. Configure HTTPS-only and minimum TLS explicitly.
 
 === "DE"
 
-    - Nutze **Private Endpoints** oder **VNet-Integration** für Azure Web Apps und Backend-Dienste (Datenbanken, Storage), um die öffentliche Exponierung zu minimieren.
+    - Nutze **Private Endpoints** für privaten **eingehenden** Zugriff auf App Service und unterstützte Backend-Dienste. Deaktiviere öffentlichen Netzwerkzugriff separat, wenn Isolation erforderlich ist, und konfiguriere privates DNS einschließlich Deployment-/SCM-Endpunkt. **App Service VNet-Integration** ermöglicht **ausgehenden** Zugriff auf ein VNet; sie macht den eingehenden App-Endpunkt nicht privat.
     - Setze **Azure Application Gateway** oder **Front Door** mit **WAF** vor Web Apps.
     - **WAF-Policy-Tuning**: Starte im Erkennungsmodus, prüfe False-Positives und aktiviere dann den Präventionsmodus für die Produktion.
     - Beschränke Traffic nach Quelle, wo möglich: Nutze **IP-Allowlists**, Zugriffsbeschränkungen und NSG-Regeln für Admin-Endpunkte.
     - Wende **Geo/IP-Beschränkungen** (Länderfilter) auf Edge/WAF-Ebene an, wenn das Geschäftsmodell dies erlaubt.
     - Nutze **Azure Firewall** für zentralisierte Egress/Ingress-Kontrolle in größeren Netzwerken.
-    - Aktiviere **Azure DDoS Protection Standard** für Produktionsworkloads, wo angemessen.
-    - Azure Web Apps unterstützen standardmäßig HTTPS und Managed Certificates; erzwinge die minimale TLS-Version in der Konfiguration.
+    - Prüfe **Azure DDoS Network Protection** oder **IP Protection** für geeignete öffentliche IP-Ressourcen. Sie lassen sich nicht direkt einem öffentlichen Multitenant-App-Service-Endpunkt zuweisen; wähle passende Edge- und Anwendungsschutzmaßnahmen für diese Architektur.
+    - App Service bietet HTTPS für den Standardnamen `*.azurewebsites.net`. Custom Domains benötigen eine Zertifikatsbindung; kostenlose Managed Certificates haben Tarif-, DNS- und Erreichbarkeitsgrenzen. Konfiguriere HTTPS-only und minimale TLS-Version explizit.
 
 **GitHub**
 === "EN"
 
-    - GitHub hosts the repository and runners; ensure you do not rely on public runner IPs for allowlisting in Azure. Prefer **GitHub Actions OIDC** with Azure so no long-lived secrets are needed for deployment.
+    - Standard GitHub-hosted runner IP ranges are broad/shared and unsuitable as a narrow allowlist. Use eligible **larger runners with static IPs/private networking** or appropriately isolated **self-hosted runners** when network restrictions require it. **GitHub Actions OIDC** removes stored cloud credentials but does not provide network connectivity to a private endpoint.
 
 === "DE"
 
-    - GitHub hostet das Repository und die Runner; verlasse dich nicht auf öffentliche Runner-IPs für Allowlists in Azure. Bevorzuge **GitHub Actions OIDC** mit Azure, damit keine langlebigen Secrets für Deployments nötig sind.
+    - IP-Bereiche normaler GitHub-hosted Runner sind breit/geteilt und keine enge Allowlist. Nutze geeignete **Larger Runner mit statischen IPs/privatem Netzwerk** oder passend isolierte **Self-Hosted Runner**, wenn Netzwerkregeln dies verlangen. **GitHub Actions OIDC** ersetzt gespeicherte Cloud-Credentials, schafft aber keine Netzwerkverbindung zu privaten Endpunkten.
 
 ## Domain Trust
 
@@ -778,7 +782,7 @@ tags:
 
     - Configure and validate **SPF**, **DKIM**, and **DMARC** for all sending domains.
     - Start DMARC with monitoring (`p=none`), review reports, then move to stricter policy (`quarantine`/`reject`) when stable.
-    - Ensure sender alignment (`From` domain aligns with SPF/DKIM domains).
+    - DMARC requires at least one **passing, aligned** mechanism: SPF's authenticated envelope sender domain or DKIM's signing `d=` domain must align with the visible `From` domain. Configure both SPF and DKIM for resilience, but DMARC does not require both to pass.
     - Use dedicated subdomains for transactional/bulk mail if needed (e.g. `mail.example.com`).
 
     **Operational checks**
@@ -810,8 +814,8 @@ tags:
 
     - Konfiguriere und validiere **SPF**, **DKIM** und **DMARC** für alle sendenden Domains.
     - Starte DMARC im Monitoring (`p=none`), prüfe Berichte und wechsle dann zu strengerer Richtlinie (`quarantine`/`reject`), wenn stabil.
-    - Stelle die Absender-Ausrichtung (Alignment) sicher (`From`-Domain stimmt mit SPF/DKIM überein).
-    - Nutze dedizierte Subdomains für Transaktions-/Massen-Mails (z. B. `mail.beispiel.de`).
+    - DMARC benötigt mindestens einen **erfolgreichen, ausgerichteten** Mechanismus: Die per SPF authentifizierte Envelope-Absenderdomain oder die DKIM-Signaturdomain `d=` muss zur sichtbaren `From`-Domain passen. Konfiguriere SPF und DKIM für Robustheit; DMARC verlangt aber nicht, dass beide bestehen.
+    - Nutze dedizierte Subdomains für Transaktions-/Massen-Mails (z. B. `mail.example.com`).
 
     **Operative Checks**
 
@@ -855,17 +859,20 @@ tags:
 
     Use this as a starting point and adapt values to your provider and domain model.
 
+    These are illustrative values, not deployable DNS configuration. Replace reserved example domains/addresses, provider SPF includes, and DKIM keys with your provider's actual instructions.
+
     | Record | Example value | Check interval | Owner |
     | :--- | :--- | :--- | :--- |
-    | `A` / `AAAA` (`app.example.com`) | `app.example.com -> 203.0.113.10` (or provider-managed target) | Weekly + after infrastructure changes | Platform / Cloud Ops |
+    | `A` (`app.example.com`) | `203.0.113.10` (documentation IPv4 address) | Weekly + after infrastructure changes | Platform / Cloud Ops |
+    | `AAAA` (`app.example.com`) | `2001:db8::10` (documentation IPv6 address; publish only if IPv6 is supported) | Weekly + after infrastructure changes | Platform / Cloud Ops |
     | `CNAME` (`www.example.com`) | `www.example.com -> app.example.com` | Weekly | Platform / Cloud Ops |
-    | `CAA` (`example.com`) | `0 issue "letsencrypt.org"` (plus chosen CA) | Monthly | Security + Platform |
+    | `CAA` (`example.com`) | `0 issue "letsencrypt.org"` (example CA; allow your actual issuer, e.g. DigiCert for App Service managed certificates) | Monthly | Security + Platform |
     | TLS certificate (`app.example.com`) | Valid chain, auto-renew enabled, min TLS policy enforced | Daily automated expiry check + monthly manual review | Platform / SRE |
-    | `MX` (`example.com`) | `10 mx1.mailprovider.com`, `20 mx2.mailprovider.com` | Monthly + after mail provider changes | IT / Messaging |
-    | `TXT` SPF (`example.com`) | `v=spf1 include:mailprovider.com -all` | Monthly | IT / Messaging + Security |
+    | `MX` (`example.com`) | `10 mx1.mail.example.com`, `20 mx2.mail.example.com` | Monthly + after mail provider changes | IT / Messaging |
+    | `TXT` SPF (`example.com`) | `v=spf1 include:_spf.mail.example.com -all` (placeholder include) | Monthly | IT / Messaging + Security |
     | DKIM selector (`selector1._domainkey.example.com`) | `v=DKIM1; k=rsa; p=...` | Monthly + on key rotation | IT / Messaging |
     | `TXT` DMARC (`_dmarc.example.com`) | `v=DMARC1; p=quarantine; rua=mailto:dmarc-reports@example.com; adkim=s; aspf=s` | Weekly report review + monthly policy review | Security |
-    | Sender domain alignment | `From: example.com` aligns with SPF/DKIM domains | Weekly + after sender changes | Security + Messaging |
+    | Sender domain alignment | `From: Service <no-reply@example.com>`; aligned, passing SPF or DKIM as described above | Weekly + after sender changes | Security + Messaging |
     | Reverse DNS (sending IPs) | Sending IP PTR matches sending domain/provider requirement | Monthly | Messaging / Email Provider Owner |
     | DNS change audit trail | All DNS changes via PR/IaC with reviewer approval | Continuous (every change) | Platform + Security |
     | External trust check | DMARC aggregate report health, bounce rate, complaint rate, domain reputation trend | Weekly | Security + Support |
@@ -873,27 +880,30 @@ tags:
     **Recommended acceptance checks before go-live**
 
     - No certificate expiry warning in the next 30 days.
-    - SPF valid (single policy, no `+all`, below DNS lookup limits).
+    - SPF valid (single policy, no `+all`, at most 10 DNS-lookup-causing terms, including nested includes).
     - DKIM signing active for all production sender domains.
     - DMARC policy active and reports received.
-    - Test emails pass SPF/DKIM/DMARC and land in inbox for major providers.
+    - Test SPF and DKIM individually and require DMARC to pass; also check actual inbox placement, which authentication alone does not guarantee.
     - Domain and DNS admin accounts are MFA-protected and access-reviewed.
 
 === "DE"
 
     Nutze dies als Startpunkt und passe Werte an deinen Provider an.
 
+    Dies sind illustrative Werte, keine einsatzfertige DNS-Konfiguration. Ersetze reservierte Beispieldomains/-adressen, SPF-Includes und DKIM-Schlüssel nach den tatsächlichen Provider-Vorgaben.
+
     | Eintrag | Beispielwert | Prüfintervall | Besitzer |
     | :--- | :--- | :--- | :--- |
-    | `A` / `AAAA` (`app.bsp.de`) | `app.bsp.de -> 203.0.113.10` | Wöchentlich + nach Infra-Änderungen | Plattform / Cloud Ops |
-    | `CNAME` (`www.bsp.de`) | `www.bsp.de -> app.bsp.de` | Wöchentlich | Plattform / Cloud Ops |
-    | `CAA` (`bsp.de`) | `0 issue "letsencrypt.org"` | Monatlich | Security + Plattform |
+    | `A` (`app.example.com`) | `203.0.113.10` (Dokumentations-IPv4-Adresse) | Wöchentlich + nach Infra-Änderungen | Plattform / Cloud Ops |
+    | `AAAA` (`app.example.com`) | `2001:db8::10` (Dokumentations-IPv6-Adresse; nur bei IPv6-Unterstützung veröffentlichen) | Wöchentlich + nach Infra-Änderungen | Plattform / Cloud Ops |
+    | `CNAME` (`www.example.com`) | `www.example.com -> app.example.com` | Wöchentlich | Plattform / Cloud Ops |
+    | `CAA` (`example.com`) | `0 issue "letsencrypt.org"` (Beispiel-CA; tatsächlichen Aussteller erlauben, z. B. DigiCert für App Service Managed Certificates) | Monatlich | Security + Plattform |
     | TLS Zertifikat | Gültige Kette, Auto-Renew, min. TLS Policy | Täglicher Auto-Check + monatl. manuell | Plattform / SRE |
-    | `MX` (`bsp.de`) | `10 mx1.mailprovider.com` | Monatlich + nach Providerwechsel | IT / Messaging |
-    | `TXT` SPF (`bsp.de`) | `v=spf1 include:mailprovider.com -all` | Monatlich | IT / Messaging + Security |
-    | DKIM Selektor | `v=DKIM1; k=rsa; p=...` | Monatlich + bei Key-Rotation | IT / Messaging |
-    | `TXT` DMARC | `v=DMARC1; p=quarantine; rua=...` | Wöchentlicher Report-Review | Security |
-    | Absender-Alignment | `From: bsp.de` passt zu SPF/DKIM | Wöchentlich | Security + Messaging |
+    | `MX` (`example.com`) | `10 mx1.mail.example.com`, `20 mx2.mail.example.com` | Monatlich + nach Providerwechsel | IT / Messaging |
+    | `TXT` SPF (`example.com`) | `v=spf1 include:_spf.mail.example.com -all` (Platzhalter-Include) | Monatlich | IT / Messaging + Security |
+    | DKIM Selektor (`selector1._domainkey.example.com`) | `v=DKIM1; k=rsa; p=...` | Monatlich + bei Key-Rotation | IT / Messaging |
+    | `TXT` DMARC (`_dmarc.example.com`) | `v=DMARC1; p=quarantine; rua=mailto:dmarc-reports@example.com; adkim=s; aspf=s` | Wöchentlicher Report-Review | Security |
+    | Absender-Alignment | `From: Service <no-reply@example.com>`; ausgerichtetes, erfolgreiches SPF oder DKIM wie oben beschrieben | Wöchentlich | Security + Messaging |
     | Reverse DNS (IPs) | Sende-IP PTR passt zu Domain | Monatlich | Messaging / E-Mail Provider |
     | DNS Audit Trail | Alle Änderungen via PR/IaC | Kontinuierlich | Plattform + Security |
     | Externer Vertrauenscheck | DMARC-Report-Gesundheit, Reputation | Wöchentlich | Security + Support |
@@ -901,10 +911,10 @@ tags:
     **Empfohlene Abnahme-Checks vor Go-Live**
     
     - Keine Zertifikatsablaufwarnung in den nächsten 30 Tagen.
-    - SPF gültig (eine Policy, kein `+all`, unter DNS-Lookup-Limits).
+    - SPF gültig (eine Policy, kein `+all`, höchstens 10 DNS-Lookup-auslösende Terme einschließlich verschachtelter Includes).
     - DKIM-Signierung für alle Produktions-Sendedomains aktiv.
     - DMARC-Policy aktiv und Reports werden empfangen.
-    - Test-E-Mails bestehen SPF/DKIM/DMARC und landen im Posteingang großer Provider.
+    - Teste SPF und DKIM einzeln und fordere erfolgreiches DMARC; prüfe auch die tatsächliche Posteingangsplatzierung, die Authentifizierung allein nicht garantiert.
     - Domain- und DNS-Admin-Konten sind MFA-geschützt und zugriffsgeprüft.
 
 ## SDLC
@@ -946,9 +956,13 @@ tags:
 
     **Branch protection rules**: Require pull request reviews, status checks, and optionally signed commits before merging to default/protected branches.
     
-    **CodeQL** (GitHub Advanced Security): Enable for SAST. Run in Actions and fail or warn on policy-defined findings.
+    **CodeQL** (code scanning): Enable for SAST in supported languages. Public repositories can use code scanning for free; private/internal repositories require the appropriate **GitHub Code Security** entitlement. Use an approved equivalent SAST tool where CodeQL is unavailable.
     
     **Dependabot**: Enable version updates and security updates; enable **Dependency graph** and **Dependabot alerts**.
+
+    Dependabot alerts/updates are not a per-PR CI scanner. Use **dependency review** or an equivalent SCA job for changed dependencies. Uploading CodeQL results does not automatically fail a workflow on findings; configure code-scanning merge protection or an explicit policy gate.
+
+    **Enforcement and availability**: Secret scanning/push protection in private/internal repositories require the appropriate **GitHub Secret Protection** entitlement. Required environment reviewers for private/internal repositories require GitHub Enterprise; check the actual plan and repository visibility. A deployment job must reference its protected environment; creating an environment alone is not a gate. One listed reviewer's approval normally suffices. CODEOWNERS requests reviews, but blocking merge requires a rule that explicitly requires code-owner approval.
     
     **Secret leak detection**
 
@@ -958,7 +972,7 @@ tags:
     **Additional GitHub-integrated analysis tools (examples)**
 
     - **Semgrep**: rules-based SAST in GitHub Actions.
-    - **SonarCloud**: code quality and security hotspots integrated with PR checks.
+    - **SonarQube Cloud** (formerly SonarCloud): code quality and security hotspots integrated with PR checks.
     - **Snyk**: SCA and container scanning integrated with GitHub PR feedback.
     - **Checkov**: IaC security scanning for Terraform/Bicep/CloudFormation in Actions.
 
@@ -968,9 +982,13 @@ tags:
 
     **Branch Protection Rules**: Fordere PR-Reviews, Statusprüfungen und optional signierte Commits vor dem Merge an.
     
-    **CodeQL** (GitHub Advanced Security): Aktiviere für SAST. Führe in Actions aus und warne oder blockiere bei richtlinienrelevanten Funden.
+    **CodeQL** (Code Scanning): Aktiviere für SAST in unterstützten Sprachen. Öffentliche Repositories können Code Scanning kostenlos nutzen; private/interne Repositories benötigen die passende **GitHub Code Security**-Berechtigung. Nutze ein freigegebenes gleichwertiges SAST-Tool, wenn CodeQL nicht verfügbar ist.
     
     **Dependabot**: Aktiviere Versions- und Sicherheitsupdates; aktiviere **Dependency Graph** und **Dependabot Alerts**.
+
+    Dependabot-Warnungen/-Updates sind kein CI-Scanner pro PR. Nutze **Dependency Review** oder einen gleichwertigen SCA-Job für geänderte Abhängigkeiten. Das Hochladen von CodeQL-Ergebnissen lässt einen Workflow bei Funden nicht automatisch fehlschlagen; konfiguriere Code-Scanning-Merge-Schutz oder ein explizites Policy-Gate.
+
+    **Durchsetzung und Verfügbarkeit**: Secret Scanning/Push Protection in privaten/internen Repositories benötigen die passende **GitHub Secret Protection**-Berechtigung. Erforderliche Environment-Reviewer für private/interne Repositories benötigen GitHub Enterprise; prüfe Tarif und Repository-Sichtbarkeit. Ein Deployment-Job muss sein geschütztes Environment referenzieren; dessen bloße Anlage ist kein Gate. Normalerweise genügt die Freigabe eines gelisteten Reviewers. CODEOWNERS fordert Reviews an; zum Blockieren des Merge muss eine Regel Code-Owner-Freigabe ausdrücklich verlangen.
     
     **Secret Leak Detection**
 
@@ -980,7 +998,7 @@ tags:
     **Zusätzliche GitHub-integrierte Analysetools (Beispiele)**
 
     - **Semgrep**: Regelbasiertes SAST in GitHub Actions.
-    - **SonarCloud**: Codequalität und Sicherheits-Hotspots integriert in PR-Checks.
+    - **SonarQube Cloud** (vormals SonarCloud): Codequalität und Sicherheits-Hotspots integriert in PR-Checks.
     - **Snyk**: SCA und Container-Scanning integriert in GitHub-PR-Feedback.
     - **Checkov**: IaC-Sicherheitsscanning für Terraform/Bicep/CloudFormation in Actions.
     - **Umgebungen (Environments)**: Nutze sie für Staging/Produktion mit Schutzregeln und erforderlichen Reviewern, damit nur genehmigte Workflows deployen.
@@ -1074,7 +1092,7 @@ tags:
     A **staging** environment is a copy of (or as close as possible to) production used to validate releases before they reach users. Keep the promotion path simple: build → deploy to staging → validate → promote to production.
 
     - **Purpose**: Staging is where you run smoke tests, e2e tests, and manual checks against a production-like setup. It reduces the risk of broken or insecure releases reaching production.
-    - **Promotion flow**: Deploy the same artifact (or same commit) to staging first; only after validation (automated and/or manual) promote to production. Avoid “building twice” or different code paths for staging vs production.
+    - **Promotion flow**: Build once, deploy the same immutable artifact to staging, validate it, then promote that artifact to production. Record its digest and source commit; the same commit alone does not guarantee the same build output. Keep environment-specific configuration separate from the artifact where possible.
     - **Data**: Do not use production data in staging. Use anonymised or synthetic data; if you copy production data, follow a strict process and ensure it is not exposed (e.g. different URLs, access control). Document how staging data is created and refreshed.
     - **Configuration**: Staging mirrors production in structure (same services, same topology) but uses separate config (URLs, keys, feature flags) so staging never affects production resources or users.
     - **Keep it simple**: One staging environment is often enough. Add more (e.g. dev, QA, preprod) only if the team and release cadence justify it; each extra environment adds cost and drift risk.
@@ -1086,7 +1104,7 @@ tags:
     Eine **Staging**-Umgebung ist eine Kopie (oder so nah wie möglich an) der Produktion, um Releases zu validieren, bevor sie die Nutzer erreichen. Halte den Promotion-Pfad einfach: Build → Deploy auf Staging → Validieren → Promote auf Produktion.
 
     - **Zweck**: Im Staging laufen Smoke-Tests, E2E-Tests und manuelle Checks gegen ein produktionsnahes Setup. Es reduziert das Risiko, kaputte oder unsichere Releases in die Produktion zu bringen.
-    - **Promotion-Flow**: Deploye dasselbe Artefakt (oder denselben Commit) zuerst auf Staging; erst nach Validierung (automatisiert und/oder manuell) promote es auf Produktion. Vermeide „zweimal bauen“ oder unterschiedliche Codepfade für Staging vs. Produktion.
+    - **Promotion-Flow**: Einmal bauen, dasselbe unveränderliche Artefakt auf Staging deployen, validieren und anschließend auf Produktion promoten. Dokumentiere Digest und Quell-Commit; derselbe Commit allein garantiert kein identisches Build-Ergebnis. Halte umgebungsspezifische Konfiguration möglichst getrennt vom Artefakt.
     - **Daten**: Nutze keine Produktionsdaten im Staging. Verwende anonymisierte oder synthetische Daten; wenn du Produktionsdaten kopierst, befolge einen strikten Prozess und sorge dafür, dass sie nicht exponiert sind (z. B. andere URLs, Zugriffskontrolle). Dokumentiere, wie Staging-Daten erstellt und aktualisiert werden.
     - **Konfiguration**: Staging spiegelt die Produktionsstruktur (gleiche Dienste, gleiche Topologie), nutzt aber separate Konfigurationen (URLs, Keys, Feature Flags), damit Staging niemals Produktionsressourcen oder -nutzer beeinflusst.
     - **Keep it simple**: Eine Staging-Umgebung reicht oft aus. Füge mehr hinzu (z. B. Dev, QA, Preprod), nur wenn das Team und der Release-Takt es rechtfertigen; jede extra Umgebung erhöht Kosten und Drift-Risiko.
@@ -1094,14 +1112,16 @@ tags:
 **Azure**
 === "EN"
 
-    - **Deployment slots**: For **Azure Web Apps**, use **deployment slots** (e.g. “staging”) for blue-green or staged rollout. Deploy to the staging slot, run smoke/e2e tests, then **swap** to production. Slots share the same app but can have different app settings (e.g. connection strings to a staging database).
-    - **Separate staging app**: For more isolation or when slots are not enough, use a separate **App Service** (or resource group) for staging with its own config and data stores. Use the same IaC and pipeline so staging and production stay aligned.
+    - **Deployment slots**: For **Azure Web Apps** on **Standard, Premium, or Isolated** plans, deploy to a staging slot, run smoke/e2e tests, then **swap**. Slots are separate live apps but share App Service plan compute/capacity; they are not fully isolated environments. Mark environment-specific app settings and connection strings as **deployment slot settings** so they stay with the slot. Review non-swapped settings, identities, private endpoints, and background jobs before a swap.
+    - **Separate staging app**: For stronger isolation, use a separate app and, where needed, a separate **App Service plan**, identities, network, and data stores. A separate resource group alone does not provide runtime isolation. Use the same IaC and pipeline patterns to stay aligned.
+    - **Rollback limits**: Swapping back restores app content/settings covered by the swap, not database migrations or external side effects. Keep schemas backward-compatible and test the full recovery path.
     - **Environments**: Treat “Staging” and “Production” as distinct in your pipeline (e.g. different Azure targets, different approval gates).
 
 === "DE"
 
-    - **Deployment Slots**: Für **Azure Web Apps** nutze **Deployment Slots** (z. B. „Staging“) für Blue-Green- oder gestaffelte Rollouts. Deploye auf den Staging-Slot, führe Smoke/E2E-Tests aus, dann **Swap** auf Produktion. Slots teilen dieselbe App, können aber unterschiedliche Einstellungen haben (z. B. Connection Strings zu einer Staging-DB).
-    - **Separate Staging-App**: Für mehr Isolation oder wenn Slots nicht reichen, nutze einen separaten **App Service** (oder Ressourcengruppe) mit eigener Config und Datenspeichern. Nutze dasselbe IaC und Pipeline, damit Staging und Produktion synchron bleiben.
+    - **Deployment Slots**: Für **Azure Web Apps** in **Standard-, Premium- oder Isolated-Plänen** auf Staging deployen, Smoke/E2E-Tests ausführen, dann **Swap**. Slots sind separate laufende Apps, teilen aber Compute/Kapazität des App-Service-Plans; sie sind keine vollständig isolierten Umgebungen. Markiere umgebungsspezifische App Settings und Connection Strings als **Deployment Slot Settings**, damit sie beim Slot bleiben. Prüfe nicht getauschte Einstellungen, Identitäten, Private Endpoints und Hintergrundjobs vor dem Swap.
+    - **Separate Staging-App**: Nutze für stärkere Isolation eine separate App und bei Bedarf einen separaten **App-Service-Plan**, Identitäten, Netzwerk und Datenspeicher. Eine separate Ressourcengruppe allein isoliert die Laufzeit nicht. Nutze dieselben IaC- und Pipeline-Muster zur Angleichung.
+    - **Rollback-Grenzen**: Zurücktauschen stellt vom Swap erfasste App-Inhalte/Einstellungen wieder her, nicht Datenbankmigrationen oder externe Seiteneffekte. Halte Schemata abwärtskompatibel und teste den vollständigen Wiederherstellungsweg.
     - **Umgebungen**: Behandle „Staging“ und „Produktion“ als getrennt in deiner Pipeline (z. B. unterschiedliche Azure-Ziele, unterschiedliche Approval-Gates).
 
 **GitHub**
@@ -1115,7 +1135,7 @@ tags:
 
     - Protect `main` and release branches: required PR reviews, required status checks, no direct pushes, no force pushes, and no branch deletion.
     - Require green checks for tests, SAST, SCA, and secret scanning before merge.
-    - Use CODEOWNERS for critical paths (security, infra, deployment workflows) so the right reviewers are always included.
+    - Use CODEOWNERS for critical paths (security, infra, deployment workflows) and require code-owner approval in branch rules; automatic review requests alone do not block merging.
     - Restrict who can trigger production deployments and require environment approvals.
 
 === "DE"
@@ -1128,7 +1148,7 @@ tags:
 
     - Schütze `main`- und Release-Branches: erforderliche PR-Reviews, Statusprüfungen, keine direkten Pushes, keine Force Pushes, kein Löschen von Branches.
     - Erfordere grüne Checks für Tests, SAST, SCA und Secret Scanning vor dem Merge.
-    - Nutze CODEOWNERS für kritische Pfade (Sicherheit, Infra, Deployment-Workflows), damit immer die richtigen Reviewer dabei sind.
+    - Nutze CODEOWNERS für kritische Pfade (Sicherheit, Infra, Deployment-Workflows) und fordere Code-Owner-Freigabe in Branch-Regeln; automatische Review-Anfragen allein blockieren keinen Merge.
     - Beschränke, wer Produktions-Deployments auslösen kann, und fordere Environment-Approvals.
 
 ## Open Source
@@ -1261,12 +1281,12 @@ tags:
 === "EN"
 
     - Use **Actions** status and **Deployments** to see pipeline and deployment outcomes; configure notifications (e.g. Slack, email) for failures.
-    - **GitHub Advanced Security** (CodeQL, Dependabot, secret scanning): Review and act on alerts; integrate with your incident or security process where needed.
+    - **GitHub security alerts** (CodeQL, Dependabot, secret scanning, where available): Review and act on findings; integrate with your incident or security process where needed. Dependabot's core alerts are not limited to paid Advanced Security.
 
 === "DE"
 
     - Nutze **Actions**-Status und **Deployments**, um Pipeline- und Deployment-Ergebnisse zu sehen; konfiguriere Benachrichtigungen (z. B. Slack, E-Mail) für Fehler.
-    - **GitHub Advanced Security** (CodeQL, Dependabot, Secret Scanning): Überprüfe und reagiere auf Warnungen; integriere sie bei Bedarf in deinen Incident- oder Sicherheitsprozess.
+    - **GitHub-Sicherheitswarnungen** (CodeQL, Dependabot, Secret Scanning, wo verfügbar): Überprüfe Funde und integriere sie bei Bedarf in den Incident-/Sicherheitsprozess. Dependabots grundlegende Warnungen sind nicht auf kostenpflichtige Advanced Security begrenzt.
 
 ## Deployment
 
@@ -1292,36 +1312,36 @@ tags:
 **Azure**
 === "EN"
 
-    - Deploy to **Azure Web Apps**, **Functions**, or other targets via CI/CD; use **deployment slots** for blue-green or staged rollouts. Use **managed identities** and **Key Vault** so the pipeline and app do not rely on stored passwords.
+    - Deploy to **Azure Web Apps**, **Functions**, or other targets via CI/CD; use **deployment slots** only on supported hosting plans. Prefer **OIDC federation** for the GitHub deployment identity, **managed identities** for app-to-Azure access, and **Key Vault** for remaining secrets.
 
 === "DE"
 
-    - Deploye auf **Azure Web Apps**, **Functions** oder andere Ziele via CI/CD; nutze **Deployment Slots** für Blue-Green- oder gestaffelte Rollouts. Nutze **Managed Identities** und **Key Vault**, damit Pipeline und App keine gespeicherten Passwörter benötigen.
+    - Deploye auf **Azure Web Apps**, **Functions** oder andere Ziele via CI/CD; nutze **Deployment Slots** nur in unterstützten Hosting-Plänen. Bevorzuge **OIDC-Föderation** für die GitHub-Deployment-Identität, **Managed Identities** für App-zu-Azure-Zugriffe und **Key Vault** für verbleibende Secrets.
 
 **GitHub**
 === "EN"
 
-    - **GitHub Secrets**: Store Azure credentials (e.g. service principal) or use **OIDC** with Azure AD so Actions assume a role without long-lived secrets. Use secrets only in workflows, never in repo content.
+    - **GitHub Secrets**: Prefer **OIDC** with Microsoft Entra ID so Actions obtains short-lived Azure tokens via a federated identity. Restrict federation to the intended repository/branch or protected environment and grant minimal Azure roles. Store credentials in GitHub Secrets only when federation is unavailable, never in repo content.
     - **Environments**: Use (e.g. “Staging”, “Production”) with protection rules and required reviewers before deployment.
-    - **Pipeline security gates**: Run tests, **CodeQL**, **Dependabot** checks, secret scanning, and optional container/IaC scans in GitHub Actions; use required status checks so only reviewed, passing builds deploy.
+    - **Pipeline security gates**: Run tests, **CodeQL** or equivalent SAST, **dependency review/SCA**, secret scanning, and optional container/IaC scans; configure explicit finding gates and required status checks. Enable **Dependabot** separately for ongoing alerts/update PRs.
 
     **Deployment best practices**
 
     - Build once, deploy the same artifact to Staging and then Production (avoid rebuilding between environments).
-    - Use immutable versioning (commit SHA/tag) and keep release notes linked to that version.
+    - Identify release artifacts by immutable digest and source commit SHA; protect release tags and link release notes. A tag name can be moved and is not an immutable artifact identifier.
     - Keep rollback simple: defined rollback workflow, known previous-good artifact, and clear ownership.
     - Keep production deployment rights minimal and auditable.
 
 === "DE"
 
-    - **GitHub Secrets**: Speichere Azure-Credentials (z. B. Service Principal) oder nutze **OIDC** mit Azure AD, damit Actions eine Rolle ohne langlebige Secrets annehmen. Nutze Secrets nur in Workflows, nie im Repo-Inhalt.
+    - **GitHub Secrets**: Bevorzuge **OIDC** mit Microsoft Entra ID, damit Actions kurzlebige Azure-Tokens über eine föderierte Identität erhält. Beschränke die Föderation auf vorgesehenes Repository/Branch oder geschütztes Environment und vergib minimale Azure-Rollen. Speichere Credentials nur dann in GitHub Secrets, wenn Föderation nicht verfügbar ist, nie im Repo-Inhalt.
     - **Environments**: Nutze sie (z. B. „Staging“, „Production“) mit Schutzregeln und erforderlichen Reviewern vor dem Deployment.
-    - **Pipeline Security Gates**: Führe Tests, **CodeQL**, **Dependabot**-Checks, Secret Scanning und optionale Container/IaC-Scans in Actions aus; nutze erforderliche Statuschecks, damit nur genehmigte, bestandene Builds deployen.
+    - **Pipeline Security Gates**: Führe Tests, **CodeQL** oder gleichwertiges SAST, **Dependency Review/SCA**, Secret Scanning und optionale Container/IaC-Scans aus; konfiguriere explizite Finding-Gates und erforderliche Statuschecks. Aktiviere **Dependabot** separat für laufende Warnungen/Update-PRs.
 
     **Deployment Best Practices**
 
     - Einmal bauen, dasselbe Artefakt auf Staging und dann Produktion deployen (vermeide Rebuilds zwischen Umgebungen).
-    - Nutze unveränderliche Versionierung (Commit SHA/Tag) und verlinke Release Notes damit.
+    - Identifiziere Release-Artefakte mit unveränderlichem Digest und Quell-Commit-SHA; schütze Release-Tags und verlinke Release Notes. Ein Tagname lässt sich verschieben und ist kein unveränderlicher Artefaktbezeichner.
     - Halte Rollbacks einfach: definierter Rollback-Workflow, bekanntes funktionierendes Artefakt und klare Verantwortung.
     - Halte Produktions-Deployment-Rechte minimal und auditierbar.
 
@@ -1355,13 +1375,13 @@ tags:
 === "EN"
 
     - **IaC**: Use **Bicep** or **ARM** (Azure native) or **Terraform** (multi-cloud or team preference) to define resource groups, Web Apps, databases, networking, and RBAC. Store definitions in version control; run `bicep build` / `terraform plan` and `apply` from the pipeline with a secure state backend (e.g. Azure Storage with locking).
-    - **Configuration**: For VMs, use **Azure Desired State Configuration (DSC)**, **Custom Script Extension**, or Ansible/Chef/Puppet from a pipeline. For PaaS (App Service, Functions), keep config in **App Configuration** or **Key Vault** and set app settings via IaC or pipeline so changes are traceable.
+    - **Configuration**: For VMs, evaluate **Azure Machine Configuration**, **Custom Script Extension**, or Ansible/Chef/Puppet. **Azure Automation State Configuration (DSC)** retires on **30 September 2027**; do not select it as the default for a new system. For PaaS (App Service, Functions), use **App Configuration** for configuration, **Key Vault** for secrets, and IaC/pipelines for traceable app settings.
     - **Policies**: Use **Azure Policy** (defined as code) to enforce organisational rules (e.g. allowed regions, required tags, no public storage). Keep policy definitions in the same repo as other IaC.
 
 === "DE"
 
     - **IaC**: Nutze **Bicep** oder **ARM** (Azure Native) oder **Terraform** (Multi-Cloud), um Ressourcengruppen, Web Apps, Datenbanken, Networking und RBAC zu definieren. Speichere Definitionen in Versionsverwaltung; führe `build`/`plan`/`apply` aus der Pipeline mit sicherem State-Backend (z. B. Azure Storage mit Locking) aus.
-    - **Konfiguration**: Für VMs nutze **Azure DSC**, **Custom Script Extension** oder Ansible/Chef aus einer Pipeline. Für PaaS (App Service, Functions) halte Config in **App Configuration** oder **Key Vault** und setze App Settings via IaC, damit Änderungen nachvollziehbar sind.
+    - **Konfiguration**: Prüfe für VMs **Azure Machine Configuration**, **Custom Script Extension** oder Ansible/Chef/Puppet. **Azure Automation State Configuration (DSC)** wird am **30. September 2027** eingestellt; wähle es nicht als Standard für neue Systeme. Nutze für PaaS **App Configuration** für Konfiguration, **Key Vault** für Secrets und IaC/Pipelines für nachvollziehbare App Settings.
     - **Policies**: Nutze **Azure Policy** (als Code definiert), um Organisationsregeln durchzusetzen (z. B. erlaubte Regionen, erforderliche Tags). Halte Policy-Definitionen im selben Repo wie andere IaC.
 
 **GitHub**
@@ -1476,15 +1496,15 @@ tags:
 === "EN"
 
     - Use branch protection and required checks so AI-generated code cannot bypass review.
-    - Run CodeQL, secret scanning, Dependabot, and tests on every PR containing AI-assisted changes.
-    - Use CODEOWNERS for sensitive paths (auth, infra, CI/CD workflows, security config) to enforce expert review.
+    - Run tests, configured SAST/secret scans, and dependency review/SCA on every PR containing AI-assisted changes; maintain Dependabot alerts/update PRs separately.
+    - Use CODEOWNERS for sensitive paths (auth, infra, CI/CD workflows, security config) and explicitly require code-owner approval in branch rules to enforce expert review.
     - Keep PR templates explicit: include a checkbox for AI-assisted contribution and required validation steps completed.
 
 === "DE"
 
     - Nutze Branch Protection und erforderliche Checks, damit KI-generierter Code kein Review umgehen kann.
-    - Führe CodeQL, Secret Scanning, Dependabot und Tests bei jedem PR aus, der KI-assistierte Änderungen enthält.
-    - Nutze CODEOWNERS für sensitive Pfade (Auth, Infra, CI/CD, Security Config), um Experten-Review zu erzwingen.
+    - Führe Tests, konfigurierte SAST-/Secret-Scans und Dependency Review/SCA bei jedem PR mit KI-assistierten Änderungen aus; pflege Dependabot-Warnungen/Update-PRs separat.
+    - Nutze CODEOWNERS für sensitive Pfade (Auth, Infra, CI/CD, Security Config) und fordere Code-Owner-Freigabe explizit in Branch-Regeln, um Experten-Review zu erzwingen.
     - Halte PR-Templates explizit: Füge eine Checkbox für KI-assistierten Beitrag und abgeschlossene Validierungsschritte hinzu.
 
 ## Code Quality
@@ -1512,7 +1532,7 @@ tags:
 
     - Follow standard conventions (e.g., RESTful status codes, standard headers).
     - Use versioning for public APIs to avoid breaking changes.
-    - Return meaningful error messages (e.g., RFC 7807 Problem Details).
+    - Return meaningful, non-sensitive error details (e.g. **RFC 9457 Problem Details**, which supersedes RFC 7807).
     
     **Tooling**:
 
@@ -1541,7 +1561,7 @@ tags:
 
     - Folge Standardkonventionen (z. B. RESTful Statuscodes, Standard-Header).
     - Nutze Versionierung für öffentliche APIs, um Breaking Changes zu vermeiden.
-    - Gib aussagekräftige Fehlermeldungen zurück (z. B. RFC 7807 Problem Details).
+    - Gib aussagekräftige Fehlermeldungen ohne sensible Details zurück (z. B. **RFC 9457 Problem Details**, Nachfolger von RFC 7807).
     
     **Tooling**:
 
@@ -1579,9 +1599,9 @@ tags:
 
     Inclusive design ensures software is usable by everyone and meets legal standards.
 
-    Software must be usable by everyone, including people with disabilities. This is not optional; it is a legal requirement (e.g., BFSG 2025 in Germany) and a quality mark.
+    Accessibility is an engineering quality goal for all users, including people with disabilities. Legal duties depend on the product, service, and jurisdiction. Germany's **BFSG** applies to specified consumer products/services from **28 June 2025**, not every website or application; exceptions include qualifying microenterprises providing services. Assess the applicable law and contractual requirements.
 
-    - **Standards**: Target **WCAG 2.1 Level AA** (or higher) compliance.
+    - **Standards**: Target **WCAG 2.2 Level AA** and map it to applicable requirements (e.g. EN 301 549). WCAG conformance alone is not a blanket claim of BFSG compliance.
     - **Semantics**: Use proper HTML5 semantic elements (`<nav>`, `<main>`, `<button>` vs. `<div>`) to ensure screen reader compatibility.
     - **Navigation**: Ensure the entire application is operable via **keyboard only** (visible focus indicators, logical tab order).
 
@@ -1599,9 +1619,9 @@ tags:
 
     Inklusives Design stellt sicher, dass Software für alle nutzbar ist und rechtliche Standards erfüllt.
 
-    Software muss für jeden nutzbar sein, auch für Menschen mit Einschränkungen. Dies ist keine Option, sondern eine rechtliche Anforderung (z. B. BFSG 2025 in Deutschland) und ein Qualitätsmerkmal.
+    Barrierefreiheit ist ein Qualitätsziel für alle Nutzer einschließlich Menschen mit Behinderungen. Rechtliche Pflichten hängen von Produkt, Dienstleistung und Rechtsraum ab. Das **BFSG** gilt seit **28. Juni 2025** für bestimmte Verbraucherprodukte/-dienstleistungen, nicht für jede Website oder Anwendung; Ausnahmen betreffen etwa qualifizierte Kleinstunternehmen mit Dienstleistungen. Prüfe anwendbares Recht und Vertragsanforderungen.
 
-    - **Standards**: Ziele auf **WCAG 2.1 Level AA** (oder höher).
+    - **Standards**: Ziele auf **WCAG 2.2 Level AA** und ordne dies anwendbaren Anforderungen (z. B. EN 301 549) zu. WCAG-Konformität allein belegt keine pauschale BFSG-Konformität.
     - **Semantik**: Nutze korrekte semantische HTML5-Elemente (`<nav>`, `<main>`, `<button>` vs. `<div>`) für Screenreader-Kompatibilität.
     - **Navigation**: Stelle sicher, dass die gesamte Anwendung **nur per Tastatur** bedienbar ist (sichtbarer Fokus, logische Tab-Reihenfolge).
     
@@ -1618,24 +1638,24 @@ tags:
 **Azure**
 === "EN"
 
-    - **AI Services**: Use **Azure AI Services** (e.g., Computer Vision for image alt text, Speech-to-Text) to enhance accessibility features in your app.
+    - **AI Services**: Use suitable **Azure AI Services** (e.g. image descriptions, Speech-to-Text) to assist accessibility features. Human-review generated descriptions/transcripts; these features do not establish accessibility conformance by themselves.
     - **Content Delivery**: Use Azure CDN/Front Door to deliver localized content with low latency.
 
 === "DE"
 
-    - **AI Services**: Nutze **Azure AI Services** (z. B. Computer Vision für Bildbeschreibungen, Speech-to-Text), um Barrierefreiheitsfunktionen in deiner App zu verbessern.
+    - **AI Services**: Nutze passende **Azure AI Services** (z. B. Bildbeschreibungen, Speech-to-Text) zur Unterstützung von Barrierefreiheitsfunktionen. Prüfe generierte Beschreibungen/Transkripte menschlich; diese Funktionen allein belegen keine Barrierefreiheitskonformität.
     - **Content Delivery**: Nutze Azure CDN/Front Door, um lokalisierte Inhalte mit niedriger Latenz auszuliefern.
 
 **GitHub**
 === "EN"
 
     - **Automated Testing**: Integrate accessibility testing tools (e.g., **axe-core**, **pa11y**) into your CI/CD pipeline to catch basic errors (missing alt text, bad contrast).
-    - **Manual Review**: Include accessibility checks in PR templates and release reviews.
+    - **Manual Review**: Include keyboard and screen-reader checks in PR templates and release reviews. Automated tools catch only part of the requirements and cannot certify conformance.
 
 === "DE"
 
     - **Automatisiertes Testen**: Integriere A11y-Testing-Tools (z. B. **axe-core**, **pa11y**) in deine CI/CD-Pipeline, um Basisfehler zu finden (fehlende Alt-Texte, schlechter Kontrast).
-    - **Manuelles Review**: Füge Barrierefreiheits-Checks zu PR-Templates und Release-Reviews hinzu.
+    - **Manuelles Review**: Füge Tastatur- und Screenreader-Checks zu PR-Templates und Release-Reviews hinzu. Automatische Tools prüfen nur einen Teil der Anforderungen und können Konformität nicht zertifizieren.
 
 ## Performance
 
@@ -1649,11 +1669,11 @@ tags:
     **Frontend Performance**:
 
     - Monitor **Core Web Vitals** (LCP, CLS, INP).
-    - Optimize assets: Lazy load images/modules, minimize bundle sizes, use modern formats (WebP/AVIF).
+    - Optimize assets: Lazy load offscreen images/modules, but not the critical LCP image; minimize bundle sizes and use modern formats (WebP/AVIF).
     
     **Backend Efficiency**:
 
-    - **Caching**: Implement caching strategies at multiple layers (browser, CDN, application, database).
+    - **Caching**: Implement caching strategies at multiple layers (browser, CDN, application, database). Respect cache-control and authorisation; tenant/user-specific content needs correctly scoped keys and must not leak through shared caches.
     - **Database**: Optimize queries, use indexes effectively, and avoid N+1 query problems.
     
     **Green Coding**:
@@ -1670,11 +1690,11 @@ tags:
     **Frontend-Performance**:
 
     - Überwache **Core Web Vitals** (LCP, CLS, INP).
-    - Optimiere Assets: Lazy-Loading für Bilder/Module, Bundle-Größen minimieren, moderne Formate (WebP/AVIF).
+    - Optimiere Assets: Lazy-Loading für nicht sofort sichtbare Bilder/Module, nicht für das kritische LCP-Bild; Bundle-Größen minimieren, moderne Formate (WebP/AVIF).
     
     **Backend-Effizienz**:
 
-    - **Caching**: Implementiere Caching-Strategien auf mehreren Ebenen (Browser, CDN, App, Datenbank).
+    - **Caching**: Implementiere Caching-Strategien auf mehreren Ebenen (Browser, CDN, App, Datenbank). Beachte Cache-Control und Autorisierung; mandanten-/nutzerspezifische Inhalte brauchen korrekt abgegrenzte Schlüssel und dürfen nicht über geteilte Caches abfließen.
     - **Datenbank**: Optimiere Abfragen, nutze Indizes effektiv, vermeide N+1-Abfrageprobleme.
     
     **Green Coding**:
@@ -1685,13 +1705,13 @@ tags:
 **Azure**
 === "EN"
 
-    - **Caching**: Use **Azure Cache for Redis** for high-speed data access; use **Azure Front Door** or **CDN** for static content caching.
+    - **Caching**: Prefer **Azure Managed Redis** for new managed Redis deployments and **Azure Front Door** for suitable edge caching. **Azure Cache for Redis** is retiring: Enterprise/Enterprise Flash on **31 March 2027**, Basic/Standard/Premium on **30 September 2028**; plan migrations for existing instances.
     - **Auto-scaling**: Configure auto-scaling rules for App Services and AKS to match demand and reduce waste.
     - **Monitoring**: Use **Application Insights** to identify bottlenecks and slow dependencies.
 
 === "DE"
 
-    - **Caching**: Nutze **Azure Cache for Redis** für schnellen Datenzugriff; nutze **Azure Front Door** oder **CDN** für statisches Content-Caching.
+    - **Caching**: Bevorzuge **Azure Managed Redis** für neue Managed-Redis-Deployments und **Azure Front Door** für geeignetes Edge-Caching. **Azure Cache for Redis** wird eingestellt: Enterprise/Enterprise Flash am **31. März 2027**, Basic/Standard/Premium am **30. September 2028**; plane Migrationen bestehender Instanzen.
     - **Auto-Scaling**: Konfiguriere Auto-Scaling-Regeln für App Services und AKS, um Ressourcenbedarf anzupassen und Verschwendung zu vermeiden.
     - **Monitoring**: Nutze **Application Insights**, um Engpässe und langsame Abhängigkeiten zu identifizieren.
 
@@ -1728,7 +1748,7 @@ tags:
     **Lifecycle Management**:
 
     - Automate the deletion of temporary resources (e.g., ephemeral environments, old logs, backups beyond retention).
-    - Use storage tiering (Hot -> Cool -> Archive) for data that ages.
+    - Use storage tiering for eligible data (e.g. blob Hot -> Cool -> Archive); account for retrieval latency, access charges, and minimum-retention/early-deletion fees.
     
     **Green Software**:
 
@@ -1754,7 +1774,7 @@ tags:
     **Lebenszyklus-Management**:
 
     - Automatisiere das Löschen temporärer Ressourcen (ephemere Umgebungen, alte Logs, Backups über Retention hinaus).
-    - Nutze Storage Tiering (Hot -> Cool -> Archive) für alternde Daten.
+    - Nutze Storage Tiering für geeignete Daten (z. B. Blob Hot -> Cool -> Archive); berücksichtige Abruflatenz, Zugriffskosten und Mindestaufbewahrungs-/Frühlöschgebühren.
     
     **Green Software**:
 
@@ -1766,13 +1786,13 @@ tags:
 
     **Cost Analysis & Budgets**:
 
-    - Use **Azure Cost Management** to set budgets and alerts at the subscription and resource group level.
+    - Use **Azure Cost Management** to set budgets and alerts at the subscription and resource group level. Budgets notify; they do not automatically cap spending or stop resources.
     - Tag every resource with `Owner`, `Environment`, `CostCenter`, and `Application`.
     
     **Architectural Fit**:
 
-    - Use **Consumption Plans** (Functions, Logic Apps) for sporadic workloads to pay only for execution.
-    - Use **Reserved Instances** or **Savings Plans** for predictable, steady-state workloads (databases, VMs).
+    - Evaluate **consumption-based plans** (Functions, Logic Apps) for sporadic workloads; include execution/compute, storage, networking, and any always-ready/minimum charges rather than assuming execution is the only cost.
+    - Use service-appropriate **Reservations** or **Savings Plans** for eligible workloads. Verify covered meters, commitment utilisation, and plan type (compute vs. database); a pricing reservation does not necessarily reserve runtime capacity.
     - Use **Spot Instances** for interruptible batch jobs or stateless nodes in AKS.
     
     **Cleanup**:
@@ -1784,13 +1804,13 @@ tags:
 
     **Kostenanalyse & Budgets**:
 
-    - Nutze **Azure Cost Management**, um Budgets und Alarme auf Subscription- und Ressourcengruppen-Ebene zu setzen.
+    - Nutze **Azure Cost Management**, um Budgets und Alarme auf Subscription- und Ressourcengruppen-Ebene zu setzen. Budgets benachrichtigen; sie deckeln Kosten nicht automatisch und stoppen keine Ressourcen.
     - Tagge jede Ressource mit `Owner`, `Environment`, `CostCenter` und `Application`.
     
     **Architektonische Passgenauigkeit**:
 
-    - Nutze **Consumption Plans** (Functions, Logic Apps) für sporadische Workloads (Pay-per-Execution).
-    - Nutze **Reserved Instances** oder **Savings Plans** für vorhersagbare Dauerlast (Datenbanken, VMs).
+    - Prüfe **verbrauchsbasierte Pläne** (Functions, Logic Apps) für sporadische Workloads; berücksichtige Ausführung/Compute, Storage, Netzwerk und mögliche Always-Ready-/Mindestkosten statt nur Ausführungskosten.
+    - Nutze passende **Reservations** oder **Savings Plans** für berechtigte Workloads. Prüfe abgedeckte Kostenpositionen, Auslastung der Bindung und Plantyp (Compute vs. Datenbank); eine Preisreservierung reserviert nicht zwingend Laufzeitkapazität.
     - Nutze **Spot Instances** für unterbrechbare Batch-Jobs oder Stateless Nodes in AKS.
     
     **Aufräumen**:
@@ -1833,7 +1853,7 @@ tags:
     | Standard | Scope | When it matters |
     | :--- | :--- | :--- |
     | **ISO/IEC 27001** | Information Security Management System (ISMS): processes, risk analysis, organisational security. | Handling sensitive or regulated data; customer and partner expectations. |
-    | **GDPR (DSGVO)** | EU data protection: minimisation, transparency, consent, rights of data subjects. | Any processing of personal data in the EU; mandatory, not optional. |
+    | **GDPR (DSGVO)** | EU data protection: minimisation, transparency, lawful basis (not always consent), rights of data subjects. | Processing within its material/territorial scope (Articles 2/3), including certain processing outside the EU. |
     | **TISAX** | Assessment and exchange of security information (e.g. automotive). | Customers in automotive or similar regulated supply chains. |
     | **BSI IT-Grundschutz** | German BSI standard for baseline information security (modular). | German public sector or customers requiring BSI alignment. |
 
@@ -1871,7 +1891,7 @@ tags:
     | Standard | Scope | Wann relevant |
     | :--- | :--- | :--- |
     | **ISO/IEC 27001** | ISMS (Information Security Management System): Prozesse, Risikoanalyse, organisatorische Sicherheit. | Umgang mit sensiblen oder regulierten Daten; Kunden- und Partnererwartungen. |
-    | **DSGVO (GDPR)** | EU-Datenschutz: Minimierung, Transparenz, Einwilligung, Betroffenenrechte. | Jede Verarbeitung personenbezogener Daten in der EU; gesetzlich verpflichtend, nicht optional. |
+    | **DSGVO (GDPR)** | EU-Datenschutz: Minimierung, Transparenz, Rechtsgrundlage (nicht immer Einwilligung), Betroffenenrechte. | Verarbeitung im sachlichen/räumlichen Anwendungsbereich (Art. 2/3), einschließlich bestimmter Verarbeitung außerhalb der EU. |
     | **TISAX** | Austausch von Prüfergebnissen zur Informationssicherheit (z. B. Automotive). | Kunden in der Automobilindustrie oder ähnlichen regulierten Lieferketten. |
     | **BSI IT-Grundschutz** | Standard des BSI für Basissicherheit (modular). | Öffentlicher Sektor in Deutschland oder Kunden, die BSI-Ausrichtung fordern. |
 
@@ -1906,6 +1926,7 @@ tags:
     Azure maintains broad compliance programs and attestations (for in-scope services), commonly including: **ISO/IEC 27001**, **ISO/IEC 27017**, **ISO/IEC 27018**, **SOC 1/2/3**, **PCI DSS**, and **CSA STAR**.
     
     What you can legitimately claim in customer conversations:
+
     - Your solution runs on Azure services that are covered by specific provider attestations.
     - You apply Azure security features (e.g. Entra ID, Key Vault, private networking, Defender controls) as part of your own control set.
     - You can provide provider evidence references plus your own implementation evidence.
@@ -1926,6 +1947,7 @@ tags:
     Azure unterhält umfassende Compliance-Programme (für Dienste im Scope), häufig inkl.: **ISO/IEC 27001**, **ISO/IEC 27017**, **ISO/IEC 27018**, **SOC 1/2/3**, **PCI DSS** und **CSA STAR**.
       
     Was du legitim behaupten kannst:
+
     - Deine Lösung läuft auf Azure-Diensten, die durch spezifische Provider-Attestate abgedeckt sind.
     - Du wendest Azure-Sicherheitsfeatures (z. B. Entra ID, Key Vault, Private Networking) als Teil deines Kontrollsets an.
     - Du kannst Provider-Nachweise plus deine eigenen Implementierungsnachweise bereitstellen.
@@ -1944,7 +1966,7 @@ tags:
 **GitHub**
 === "EN"
 
-    GitHub also provides audited compliance programs/attestations for its platform scope, commonly including: **SOC 1 Type 2**, **SOC 2 Type 2**, **SOC 3**, **ISO/IEC 27001**, **ISO/IEC 27701**, **ISO/IEC 27018**, and **CSA STAR** (scope depends on product/features/plan).
+    GitHub's published enterprise report options include **SOC 1 Type 2**, **SOC 2 Type 2**, **ISO/IEC 27001:2022**, **CSA CAIQ Level 1** self-assessment, **CSA STAR Level 2** certification, and a **PCI DSS Attestation of Compliance**. A self-assessment is not a certification. Check the current report, product scope, validity, and access entitlement; do not assume every Microsoft/Azure certification also covers GitHub.
     
     What you can claim:
 
@@ -1964,7 +1986,7 @@ tags:
 
 === "DE"
 
-    GitHub bietet ebenfalls auditierte Compliance-Programme (je nach Plan/Scope), z. B.: **SOC 1/2/3**, **ISO 27001**, **ISO 27701** und **CSA STAR**.
+    GitHubs veröffentlichte Enterprise-Berichtsoptionen umfassen **SOC 1 Type 2**, **SOC 2 Type 2**, **ISO/IEC 27001:2022**, **CSA CAIQ Level 1**-Selbstbewertung, **CSA STAR Level 2**-Zertifizierung und eine **PCI DSS Attestation of Compliance**. Eine Selbstbewertung ist keine Zertifizierung. Prüfe aktuellen Bericht, Produktscope, Gültigkeit und Zugriffsberechtigung; nicht jede Microsoft-/Azure-Zertifizierung gilt auch für GitHub.
     
     Was du behaupten kannst:
 
@@ -1994,12 +2016,12 @@ tags:
     | :--- | :--- |
     | **Data privacy (GDPR)** | Legal obligation and strong expectation; violations are heavily penalised. |
     | **Transparency & control** | Contractual and audit requirements; data processing agreements and clear documentation. |
-    | **Data residency (EU/DE)** | Avoidance of US Cloud Act and similar extra-EU access; preference for EU/EEA or German regions. |
+    | **Data residency (EU/DE)** | Regional/contractual requirements and customer preferences; EU storage alone does not prevent CLOUD Act or other third-country legal access. |
     | **Penetration tests & reports** | Evidence of “real” security, not only checklists. |
     | **Evidence and assurances** | Customers often want concrete proof (security reports, architecture transparency, incident process), whether or not formal certification is used. |
     | **SLAs** | Clear commitments on availability and response times. |
 
-    Use **Azure regions in the EU/EEA** (e.g. Germany, West Europe) and GitHub’s data residency options where required; document your choices and compliance posture.
+    Use suitable **Azure regions in the EU/EEA** (e.g. Germany West Central, West Europe) where required, and verify each service's data-location commitments. **GitHub Enterprise Cloud with data residency** is a separate offering, not a setting inherited from Azure. Its “EU” region includes EFTA countries such as Switzerland, and some data categories can be stored/transferred outside the selected region. Check exact contractual boundaries, subprocessors, support/telemetry, and lawful transfer/access requirements with qualified legal review.
 
 === "DE"
 
@@ -2011,12 +2033,12 @@ tags:
     | :--- | :--- |
     | **Datenschutz (DSGVO)** | Gesetzliche Pflicht und starke Erwartung; Verstöße werden schwer sanktioniert. |
     | **Transparenz & Kontrolle** | Vertrags- und Auditanforderungen; Auftragsverarbeitungsverträge (AVV) und klare Doku. |
-    | **Datenstandort (EU/DE)** | Vermeidung von US Cloud Act und ähnlichem Drittstaat-Zugriff; Präferenz für EU/EWR oder deutsche Regionen. |
+    | **Datenstandort (EU/DE)** | Regionale/vertragliche Anforderungen und Kundenpräferenzen; EU-Speicherung allein verhindert keinen CLOUD-Act- oder anderen rechtlichen Drittstaat-Zugriff. |
     | **Pentests & Berichte** | Nachweis „echter“ Sicherheit, nicht nur Checklisten. |
     | **Nachweise & Zusicherungen** | Kunden wollen oft konkrete Beweise (Sicherheitsberichte, Architekturtransparenz, Incident-Prozess), unabhängig von formaler Zertifizierung. |
     | **SLAs** | Klare Zusagen zu Verfügbarkeit und Reaktionszeiten. |
 
-    Nutze **Azure-Regionen in der EU/EWR** (z. B. Germany West Central, West Europe) und GitHubs Data Residency Optionen, wo nötig; dokumentiere Entscheidungen und Compliance-Status.
+    Nutze bei Bedarf passende **Azure-Regionen in der EU/EWR** (z. B. Germany West Central, West Europe) und prüfe Datenstandortzusagen pro Dienst. **GitHub Enterprise Cloud mit Data Residency** ist ein separates Angebot, keine von Azure übernommene Einstellung. Die Region „EU“ umfasst EFTA-Länder wie die Schweiz; einige Datenkategorien können außerhalb der gewählten Region gespeichert/übertragen werden. Prüfe genaue Vertragsgrenzen, Unterauftragsverarbeiter, Support/Telemetrie und zulässige Übertragung/Zugriffe mit qualifizierter rechtlicher Beratung.
 
 ## Trust Plan
 
@@ -2053,28 +2075,33 @@ tags:
     Use this as a practical template; tailor the thresholds to your product and customer expectations.
 
     **Identity & access**
+
     - MFA required for all human access to production-related systems.
     - RBAC is enforced; no broad admin role for day-to-day work.
     - Access reviews are performed on a fixed cadence (e.g. quarterly).
     
     **Secrets & data protection**
+
     - Secrets are stored only in approved secret stores.
     - TLS 1.2+ is enforced externally; encryption at rest is enabled.
     - Production data is never used in staging without anonymisation and approval.
     - Domain/email trust controls are configured: valid cert lifecycle, SPF, DKIM, and DMARC.
     
     **Secure delivery**
+
     - Protected branches require PR review and passing checks.
     - CI runs test + security checks (SAST/SCA at minimum).
     - High-risk input surfaces (e.g. file upload/parsing endpoints) are covered by fuzzing or equivalent robustness tests.
     - Critical findings block release until addressed or explicitly risk-accepted.
     
     **Operations & resilience**
+
     - Central logging and alerting are enabled for auth failures, deployment failures, and major anomalies.
     - Backup/restore process is defined, with RPO/RTO targets and restore test cadence.
     - Incident response roles, escalation path, and communication templates are documented.
     
     **Transparency & documentation**
+
     - Changelog and release notes are maintained.
     - Security contact/reporting path is public (e.g. SECURITY.md).
     - Core architecture, runbooks, and key decisions are documented and current.
@@ -2086,28 +2113,33 @@ tags:
     Nutze dies als Vorlage; passe die Schwellenwerte an dein Produkt und Kundenerwartungen an.
     
     **Identität & Zugriff**
+
     - MFA für jeden menschlichen Zugriff auf produktionsrelevante Systeme.
     - RBAC erzwungen; keine breite Admin-Rolle für tägliche Arbeit.
     - Zugriffsreviews in festem Rhythmus (z. B. vierteljährlich).
     
     **Secrets & Datenschutz**
+
     - Secrets nur in zugelassenen Stores gespeichert.
     - TLS 1.2+ extern erzwungen; Verschlüsselung im Ruhezustand aktiv.
     - Produktionsdaten nie im Staging ohne Anonymisierung und Freigabe.
     - Domain-/E-Mail-Vertrauenskontrollen: Zertifikatslifecycle, SPF, DKIM, DMARC.
     
     **Sichere Auslieferung**
+
     - Geschützte Branches erfordern PR-Review und Checks.
     - CI führt Test + Security-Checks (min. SAST/SCA) aus.
     - Kritische Eingabeoberflächen (z. B. File Upload) durch Fuzzing/Robustheitstests abgedeckt.
     - Kritische Funde blockieren Release bis zur Behebung oder Risikoakzeptanz.
     
     **Betrieb & Resilienz**
+
     - Zentrales Logging/Alerting für Auth-Fehler, Deploy-Fehler und Anomalien.
     - Backup/Restore definiert mit RPO/RTO und Test-Turnus.
     - Incident-Rollen, Eskalationspfad und Kommunikationstemplates dokumentiert.
     
     **Transparenz & Doku**
+
     - Changelog und Release Notes gepflegt.
     - Security Contact/Meldeweg öffentlich (z. B. SECURITY.md).
     - Kernarchitektur, Runbooks und Entscheidungen dokumentiert/aktuell.
@@ -2179,7 +2211,7 @@ tags:
     | **Good Documentation** | `/docs` includes architecture, runbooks, ADRs. | Make docs update part of DoD and PR checklist for relevant changes. | `docs as code best practices`, `ADR examples` |
     | **AI-Assisted Coding** | AI-generated PRs flagged + human review for sensitive paths. | Prohibit secrets/PII in prompts; same security gates as manual code. | `secure ai coding policy`, `prompt data leakage prevention` |
     | **Code Quality & Architecture** | Linter/Formatter enforced in CI + PR Template checks architecture. | Use ESLint/Prettier (or equivalent); define layer boundaries (e.g. API vs Domain). | `clean architecture principles`, `automated code formatting CI` |
-    | **Accessibility (A11y) & UX** | WCAG 2.1 AA target + automated axe-core scan. | Keyboard navigation, semantic HTML, proper contrast; test with screen reader. | `WCAG 2.1 checklist`, `accessibility testing automation` |
+    | **Accessibility (A11y) & UX** | WCAG 2.2 AA target + automated axe-core scan. | Keyboard navigation, semantic HTML, proper contrast; test with screen reader; assess legal scope separately. | `WCAG 2.2 checklist`, `accessibility testing automation` |
     | **Performance & Efficiency** | Core Web Vitals monitoring + caching strategy. | Image optimization (WebP), lazy loading, database indexing, CDN usage. | `web performance optimization`, `green coding best practices` |
     | **FinOps & Cost Efficiency** | Tagging strategy + budget alerts. | Use Azure Cost Management; optimize SKU choice (Spot/Reserved); automate cleanup. | `azure cost management best practices`, `finops unit economics` |
     | **Compliance & Standards** | Shared-responsibility matrix per control family. | Do not overclaim inherited certifications; map provider vs your controls explicitly. | `shared responsibility compliance matrix`, `cloud inherited controls` |
@@ -2216,7 +2248,7 @@ tags:
     | **Good Documentation** | `/docs` enthält Architektur, Runbooks, ADRs. | Mache Doku-Update zum Teil der DoD und PR-Checkliste für relevante Änderungen. | `docs as code best practices`, `ADR examples` |
     | **AI-Assisted Coding** | KI-generierte PRs geflaggt + Human-Review. | Verbiete Secrets/PII in Prompts; dieselben Security-Gates wie manueller Code. | `secure ai coding policy`, `prompt data leakage prevention` |
     | **Code Quality & Architecture** | Linter/Formatter in CI erzwungen + PR-Check. | Nutze ESLint/Prettier (oder äquiv.); definiere Schichtgrenzen (API vs. Domäne). | `clean architecture principles`, `automated code formatting CI` |
-    | **Accessibility & UX** | WCAG 2.1 AA Ziel + autom. Axe-Core-Scan. | Tastaturnavigation, semantisches HTML, Kontrast; Test mit Screenreader. | `WCAG 2.1 checklist`, `accessibility testing automation` |
+    | **Accessibility & UX** | WCAG 2.2 AA Ziel + autom. Axe-Core-Scan. | Tastaturnavigation, semantisches HTML, Kontrast; Test mit Screenreader; rechtlichen Scope separat prüfen. | `WCAG 2.2 checklist`, `accessibility testing automation` |
     | **Performance & Efficiency** | Core Web Vitals Monitoring + Caching. | Bildoptimierung (WebP), Lazy Loading, DB-Indizierung, CDN-Nutzung. | `web performance optimization`, `green coding best practices` |
     | **FinOps & Cost Efficiency** | Tagging-Strategie + Budget-Alerts. | Nutze Azure Cost Management; optimiere SKU-Wahl (Spot/Reserved); automatisiere Cleanup. | `azure cost management best practices`, `finops unit economics` |
     | **Compliance & Standards** | Shared-Responsibility-Matrix pro Kontrollfamilie. | Übernehme keine geerbten Zertifikate blind; mappe Provider vs. deine Kontrollen explizit. | `shared responsibility compliance matrix`, `cloud inherited controls` |
@@ -2231,9 +2263,12 @@ tags:
     A summary checklist to track compliance with these standards.
 
     Rating scale used below:
+
     - **Effort**: `Low` | `Medium` | `High`
     - **Cost**: `Low` | `Medium` | `High`
     - **Importance**: `Nice-to-have` | `Important` | `Essential`
+
+    These are example estimates, not fixed product prices or universal legal requirements. Adjust them for workload, risk, platform tiers/licences, and customer obligations; the feature-availability caveats above apply throughout.
 
     **General**
     
@@ -2259,7 +2294,7 @@ tags:
     | GDPR and data residency considered; German market requirements documented where relevant | High | Medium | Essential |
     | AI-assisted coding policy defined (allowed use, forbidden input, required review/test gates) | Low | Low | Important |
     | Code Quality: Linter/Formatter configured in CI; Architecture patterns (e.g. Hexagonal/Clean) respected | Medium | Low | Essential |
-    | Accessibility: WCAG 2.1 AA compliance target; automated a11y tests in pipeline; keyboard navigation verified | Medium | Medium | Essential |
+    | Accessibility: WCAG 2.2 AA target; automated a11y tests plus keyboard/screen-reader checks; legal scope assessed | Medium | Medium | Essential |
     | Performance: Core Web Vitals monitored; caching strategy defined; assets optimized | Medium | Medium | Important |
     | Customer trust requirements captured and mapped to concrete minimum controls | Medium | Low | Important |
     | Minimum security baseline defined, owned, and reviewed periodically | Medium | Low | Essential |
@@ -2296,8 +2331,8 @@ tags:
     | Schema/migration changes are reviewed and tested; no real customer DB dumps in repo | Low | Low | Essential |
     | Domain/deployment destination changes are controlled via PR + reviews | Low | Low | Important |
     | Environments (e.g. Staging, Production) with protection rules and required reviewers | Low | Low | Important |
-    | CodeQL and Dependabot enabled; security scans in pipeline | Low | Low | Essential |
-    | Secret scanning and push protection enabled; optional CI secret scanner (e.g. Gitleaks) integrated | Low | Low | Essential |
+    | CodeQL or equivalent SAST plus Dependabot enabled; dependency/SCA and finding gates configured | Low | Low | Essential |
+    | Secret scanning/push protection where available, with an approved CI secret scanner if needed | Low | Low | Essential |
     | Branch security: no direct push/force push on protected branches; CODEOWNERS for critical paths | Low | Low | Essential |
     | AI-assisted PRs are flagged and pass the same required checks/reviews as all other changes | Low | Low | Important |
     | Staging/production flow documented (build once, promote artifact, rollback path tested) | Medium | Low | Important |
@@ -2309,9 +2344,12 @@ tags:
     Eine zusammenfassende Checkliste zur Verfolgung der Einhaltung dieser Standards.
 
     Bewertungsskala:
+
     - **Aufwand**: `Niedrig` | `Mittel` | `Hoch`
     - **Kosten**: `Niedrig` | `Mittel` | `Hoch`
     - **Wichtigkeit**: `Nice-to-have` | `Wichtig` | `Essentiell`
+
+    Dies sind Beispielschätzungen, keine festen Produktpreise oder allgemeingültigen Rechtspflichten. Passe sie an Workload, Risiko, Plattformtarife/-lizenzen und Kundenpflichten an; die obigen Verfügbarkeitshinweise gelten durchgehend.
 
     **Allgemein**
 
@@ -2337,7 +2375,7 @@ tags:
     | DSGVO und Datenstandort berücksichtigt; deutsche Marktanforderungen dokumentiert | Hoch | Mittel | Essentiell |
     | KI-Coding-Richtlinie definiert (erlaubte Nutzung, verbotener Input, Review-Pflicht) | Niedrig | Niedrig | Wichtig |
     | Code-Qualität: Linter/Formatter in CI; Architekturmuster respektiert | Mittel | Niedrig | Essentiell |
-    | Barrierefreiheit: WCAG 2.1 AA Ziel; Auto-Tests in Pipeline; Tastaturnavigation verifiziert | Mittel | Mittel | Essentiell |
+    | Barrierefreiheit: WCAG 2.2 AA Ziel; Auto-Tests plus Tastatur-/Screenreader-Prüfung; rechtlicher Scope geprüft | Mittel | Mittel | Essentiell |
     | Performance: Core Web Vitals überwacht; Caching definiert; Assets optimiert | Mittel | Mittel | Wichtig |
     | Kundenvertrauensanforderungen erfasst und auf Mindestkontrollen gemappt | Mittel | Niedrig | Wichtig |
     | Minimale Sicherheitsbaseline definiert, besessen und periodisch geprüft | Mittel | Niedrig | Essentiell |
@@ -2374,10 +2412,22 @@ tags:
     | Schema/Migrationsänderungen reviewt/getestet; keine Kundendumps im Repo | Niedrig | Niedrig | Essentiell |
     | Domain/Deployment-Zieländerungen via PR kontrolliert | Niedrig | Niedrig | Wichtig |
     | Environments (Staging/Prod) mit Schutzregeln | Niedrig | Niedrig | Wichtig |
-    | CodeQL & Dependabot aktiv; Scans in Pipeline | Niedrig | Niedrig | Essentiell |
-    | Secret Scanning & Push Protection aktiv; CI-Scanner integriert | Niedrig | Niedrig | Essentiell |
+    | CodeQL oder gleichwertiges SAST plus Dependabot aktiv; Dependency/SCA- und Finding-Gates konfiguriert | Niedrig | Niedrig | Essentiell |
+    | Secret Scanning/Push Protection wo verfügbar, bei Bedarf freigegebener CI-Secret-Scanner | Niedrig | Niedrig | Essentiell |
     | Branch-Sicherheit: kein direkter Push auf Protected Branches; CODEOWNERS für kritische Pfade | Niedrig | Niedrig | Essentiell |
     | KI-PRs geflaggt und geprüft | Niedrig | Niedrig | Wichtig |
     | Staging/Prod-Flow dokumentiert (Build Once) | Mittel | Niedrig | Wichtig |
     | IaC/Config im Repo; Actions führen Plan/Apply sicher aus | Mittel | Niedrig | Wichtig |
     | LICENSE, CONTRIBUTING, SECURITY, README aktuell; Releases/Changelog gepflegt | Niedrig | Niedrig | Wichtig |
+
+**References / Quellen (reviewed / geprüft: 2026-12-11)**
+
+- Identity: [Entra tenancy](https://learn.microsoft.com/en-us/entra/identity-platform/single-and-multi-tenant-apps), [Azure RBAC](https://learn.microsoft.com/en-us/azure/role-based-access-control/overview), [Conditional Access](https://learn.microsoft.com/en-us/entra/identity/conditional-access/overview).
+- App Service: [VNet Integration](https://learn.microsoft.com/en-us/azure/app-service/overview-vnet-integration), [Private Endpoints](https://learn.microsoft.com/en-us/azure/app-service/overview-private-endpoint), [deployment slots](https://learn.microsoft.com/en-us/azure/app-service/deploy-staging-slots), [shared plan capacity](https://learn.microsoft.com/en-us/azure/app-service/overview-hosting-plans), [certificates](https://learn.microsoft.com/en-us/azure/app-service/configure-ssl-certificate), [DDoS applicability](https://learn.microsoft.com/en-us/azure/ddos-protection/ddos-faq).
+- Lifecycle / Lebenszyklus: [Redis retirement](https://learn.microsoft.com/en-us/azure/azure-cache-for-redis/retirement-faq), [Automation State Configuration](https://learn.microsoft.com/en-us/azure/automation/automation-dsc-overview).
+- Costs / Kosten: [budgets](https://learn.microsoft.com/en-us/azure/cost-management-billing/costs/tutorial-acm-create-budgets), [reservations vs. savings plans](https://learn.microsoft.com/en-us/azure/cost-management-billing/savings-plan/decide-between-savings-plan-reservation).
+- GitHub: [security-feature availability](https://docs.github.com/en/get-started/learning-about-github/about-github-advanced-security), [deployment protection rules](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments), [CODEOWNERS](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners), [runner networking](https://docs.github.com/en/actions/reference/runners/github-hosted-runners).
+- Tools: [Checkov Bicep support](https://www.checkov.io/7.Scan%20Examples/Bicep.html), [SonarQube Cloud](https://docs.sonarsource.com/sonarqube-cloud).
+- Standards: [HTTP semantics (RFC 9110)](https://www.rfc-editor.org/rfc/rfc9110.html), [Problem Details (RFC 9457)](https://www.rfc-editor.org/rfc/rfc9457.html), [DMARC (RFC 7489)](https://www.rfc-editor.org/rfc/rfc7489.html), [SPF (RFC 7208)](https://www.rfc-editor.org/rfc/rfc7208.html), [WCAG 2.2](https://www.w3.org/TR/WCAG22/).
+- Law / Recht: [GDPR / DSGVO (Articles / Art. 2–6)](https://eur-lex.europa.eu/eli/reg/2016/679/oj/eng), [BFSG scope / Anwendungsbereich](https://www.gesetze-im-internet.de/bfsg/__1.html), [BFSG microenterprise exception / Kleinstunternehmen](https://www.gesetze-im-internet.de/bfsg/__3.html), [18 U.S.C. § 2713](https://uscode.house.gov/us/usc/t18/s2713/).
+- Assurance / Nachweise: [Microsoft compliance offerings](https://learn.microsoft.com/en-us/compliance/regulatory/offering-home), [GitHub enterprise compliance reports](https://docs.github.com/en/enterprise-cloud@latest/admin/overview/accessing-compliance-reports-for-your-enterprise), [GitHub data-residency boundaries](https://docs.github.com/en/enterprise-cloud@latest/admin/data-residency/about-storage-of-your-data-with-data-residency).

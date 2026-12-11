@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
-modified: 2025-03-31
-description: '- w3m Browser: <http://w3m.sourceforge.net/> - Googler: <https://github.com/jarun/googler> - DuckDuckGo: <https://github.com/jarun/ddgr> (Browser ...'
+modified: 2026-12-11
+description: A reference catalog of terminal tools for browsing, collaboration, development, media, files, and everyday tasks.
 tags:
 - Tech
 - Tools
@@ -9,17 +9,21 @@ tags:
 
 # CLI Tools
 
+This catalog includes current and historical projects. Check releases, supported platforms, and external API requirements before installing; a reference is not a guarantee of continued maintenance.
+
+Use distribution packages or isolated environments for Python applications (`pipx` or a virtual environment), rather than `sudo pip`. Review package/installer sources before running them. Terminal recordings and sharing tools can expose output, credentials, and files; use trusted peers and suitable network access controls.
+
 ## Browser
 
 - w3m Browser: <http://w3m.sourceforge.net/>
-- Googler: <https://github.com/jarun/googler>
-- DuckDuckGo: <https://github.com/jarun/ddgr> (Browser: <https://duckduckgo.com/tty/>)
-- Twitter: [rainbowstream](https://github.com/orakaro/rainbowstream) `sudo apt -y install python3-pip && sudo pip3 install rainbowstream`
+- Googler: <https://github.com/jarun/googler> (archived; historical reference)
+- DuckDuckGo: <https://github.com/jarun/ddgr> (historical TTY browser: <https://duckduckgo.com/tty/>)
+- Twitter: [rainbowstream](https://github.com/orakaro/rainbowstream) (legacy client; check current API access/compatibility before installing in an isolated Python environment)
 
 ## Collaborate
 
 - Chat: <https://weechat.org/> `sudo apt-get install weechat` ([Documentation](https://weechat.org/files/doc/devel/weechat_quickstart.en.html))
-- Chat: <https://github.com/irssi/irssi> e.g. `apt install irssi`
+- Chat: <https://github.com/irssi/irssi> e.g. `sudo apt install irssi`
 - Stream Terminal Session: <https://github.com/miguelmota/streamhut>
 - Share Files using QR code: <https://github.com/claudiodangelis/qrcp>
 - GPG: <https://github.com/orhun/gpg-tui>
@@ -45,9 +49,9 @@ tags:
 ## File Transfer
 
 - Sync <https://www.etebase.com/> → <https://www.etesync.com/>
-- Sync/Backup <https://syncthing.net/>
+- Sync <https://syncthing.net/> (synchronisation is not an independent versioned backup)
 - Send Files: <https://github.com/magic-wormhole/magic-wormhole>
-- BitTorrect Client: [rtorrent](https://github.com/rakshasa/rtorrent) and [mabel](https://github.com/smmr-software/mabel)
+- BitTorrent Client: [rtorrent](https://github.com/rakshasa/rtorrent) and [mabel](https://github.com/smmr-software/mabel)
 - IPFS: <https://ipfs.io>
 - transfer.sh: <https://github.com/dutchcoders/transfer.sh>
 - croc: <https://github.com/schollz/croc>
@@ -73,8 +77,8 @@ tags:
 
 ## Music
 
-- Beets: <https://github.com/beetbox/beets> `pip install beets`
-- Musikcube (Spotify): <https://github.com/clangen/musikcube>
+- Beets: <https://github.com/beetbox/beets> (install in an isolated Python environment)
+- Musikcube (local music library/player/server): <https://github.com/clangen/musikcube>
 - Background Noise: <https://github.com/JaDogg/noisebox>
 - Spotify: [spotify-tui](https://github.com/Rigellute/spotify-tui) or [ncspot](https://github.com/hrkfdn/ncspot)
 - Visualize audio in the terminal with [paura](https://github.com/tyiannak/paura) ([Example video](https://www.youtube.com/watch?v=YEi9AmA-07s))
@@ -117,7 +121,7 @@ tags:
 
 - Record the terminal with [asciinema](https://asciinema.org) or [vhs](https://github.com/charmbracelet/vhs)
 - Watch a movie with [mplayer](https://mplayerhq.hu/design7/dload.html) e.g. ```mplayer -vo caca big_buck_bunny_480p_stereo.ogg```
-- Watch youtube video with [mpv](https://mpv.io/) + [libcaca](http://caca.zoy.org/wiki/libcaca) (alt: -vo=tct): ```mpv --quiet -vo=caca 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'```
+- Watch a YouTube video with [mpv](https://mpv.io/) + [libcaca](http://caca.zoy.org/wiki/libcaca) (alternative: `--vo=tct`): `mpv --quiet --vo=caca 'https://www.youtube.com/watch?v=dQw4w9WgXcQ'`. Check available outputs with `mpv --vo=help`; `caca` support depends on the build. Website playback also needs a supported, current `yt-dlp`/`youtube-dl` integration.
 - Cast DLNA over CLI with [dlna-cast](https://github.com/link89/dlna-cast)
 
 ## Effects
@@ -130,7 +134,7 @@ tags:
 
 ## Other
 
-- Weather: "curl wttr.in" (<https://github.com/chubin/wttr.in>)
+- Weather: `curl --fail --show-error https://wttr.in` (<https://github.com/chubin/wttr.in>)
 - jmespath: <https://github.com/jmespath/jmespath.terminal>
 - Text-based desktop environment: <https://github.com/netxs-group/vtm>
 
@@ -138,6 +142,6 @@ Fun Stuff
 
 | Tool       | Install                    | Use            |
 |------------|----------------------------|----------------|
-| certstream | pip install certstream     | certstream     |
-| nba-go     | sudo npm install -g nba-go | nba-go game -T |
+| certstream | Install `certstream` in an isolated Python environment | certstream |
+| nba-go     | npm install -g nba-go (with a user-owned npm prefix; check legacy API compatibility) | nba-go game -T |
 | Mapscii    | npm install -g mapscii     | mapscii        |

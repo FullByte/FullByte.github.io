@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
-modified: 2025-07-28
-description: In search of the perfect date...
+modified: 2026-12-11
+description: UTC and clock pitfalls, Gregorian weekday calculations, time-zone mappings, calendars, and age conventions.
 tags:
 - Tech
 - Standards
@@ -21,18 +21,18 @@ Nice post about time:
 
 ### Falsehoods about Time
 
-Some facts about time
+Some practical facts and cautions, correcting several overbroad claims in the older reference:
 
-- UTC: The time at zero degrees longitude (the Prime Meridian) is called Universal Coordinated Time (UTC).
-- GMT: UTC used to be called Greenwich Mean Time (GMT) because the Prime Meridian was (arbitrarily) chosen to pass through the Royal Observatory in Greenwich.
-- Other timezones can be written as an offset from UTC. Australian Eastern Standard Time is UTC+1000. e.g. 10:00 UTC is 20:00 EST on the same day.
-- Daylight saving does not affect UTC. It's just a polity deciding to change its timezone (offset from UTC). For example, GMT is still used: it's the British national timezone in winter. In summer it becomes BST.
-- Leap seconds: By international convention, UTC (which is an arbitrary human invention) is kept within 0.9 seconds of physical reality (UT1, which is a measure of solar time) by introducing a "leap second" in the last minute of the UTC year, or in the last minute of June.
-- Leap seconds don't have to be announced much more than six months before they happen. This is a problem if you need second-accurate planning beyond six months.
-- Unix time: Measured as the number of seconds since epoch (the beginning of 1970 in UTC). Unix time is not affected by time zones or daylight saving.
-- According to POSIX.1, Unix time is supposed to handle a leap second by replaying the previous second. e.g.:
+- **UTC** means Coordinated Universal Time. It is an international time scale, not a local clock defined by longitude.
+- **GMT** is not simply UTC's former name. GMT has historical astronomical meanings and is also used as a civil time-zone label; UTC is an atomic time scale adjusted in relation to Earth's rotation.
+- A zone's offset can change with date and political decisions. Australian Eastern Standard Time (**AEST**, UTC+10:00) gives 20:00 AEST for 10:00 UTC on the same day. `EST` is ambiguous and should not identify the zone.
+- Daylight saving does not change UTC. The UK normally uses GMT/UTC+00:00 in winter and BST/UTC+01:00 in summer.
+- Under the existing leap-second arrangement, UTC is kept within 0.9 seconds of **UT1**, an Earth-rotation time scale, not a generic measure of "physical reality." Leap seconds may be positive or negative and are scheduled at the end of a UTC month, with preference for December and June.
+- IERS announces leap-second decisions through Bulletin C, normally about six months ahead. Do not predict exact future leap-second dates. The [2022 CGPM resolution](https://www.bipm.org/en/cgpm-2022/resolution-4) calls for increasing the permitted UT1−UTC difference by or before 2035; check current implementation guidance rather than assuming today's rule is permanent.
+- **POSIX/Unix time** counts seconds relative to 1970-01-01T00:00:00Z with each day accounted for as 86,400 seconds; it does not uniquely encode a leap second. Local time zones and daylight-saving rules affect its presentation, not the epoch.
+- POSIX does **not** mandate that every implementation replay the preceding second in exactly this way. Repetition, stepping, and smearing are implementation/configuration-dependent. This is one illustrative repeated-second sequence:
 
-```POSIX
+```text
 59.00
 59.25
 59.50
@@ -45,31 +45,27 @@ Some facts about time
 00.25
 ```
 
-This is a trade-off: you can't represent a leap second, and your time is guaranteed to go backwards. On the other hand, every day is exactly 86,400 seconds long, and you don't need a table of all previous and future leap seconds in order to format Unix time as human-preferred hours-minutes-seconds.
-ntpd is supposed to make the replay happen after it sees the "leap bits" from upstream timeservers, but I've also seen it do nothing: the system goes one second into the future, then slowly slews back to the correct time.
+POSIX's 86,400-second-day accounting is not a claim that every UTC or local civil day has that duration. A wall clock is not guaranteed to advance strictly or continuously; an NTP client and its kernel may handle leap indications differently.
 
-- Don't blindly use gettimeofday(). If you need a monotonic (always increasing) clock, have a look at clock_gettime().
-- If you want to store a humanly-readable time (e.g. logs), consider storing it along with Unix time, not instead of Unix time.
-- Most of your code shouldn't be dealing with timezones or local time, it should be passing Unix time around.
-- MySQL (at least 4.x and 5.x) stores DATETIME columns as a "YYYY-MM-DD HH:MM:SS" string. I'm not even kidding. If you care at all about storing timestamps, store them as integers and use the UNIX_TIMESTAMP() and FROM_UNIXTIME() functions.
-- The number of "clock" seconds per "real" second is both inaccurate and variable. It mostly varies with temperature.
-- The system clock can, and will, jump backwards and forwards in time due to things outside of your control. Your program should be designed to survive this.
-- The system clock is inaccurate.
-- Time passes at a rate of one second per second for every observer. The frequency of a remote clock relative to an observer is affected by velocity and gravity. The clocks inside GPS satellites are adjusted for relativistic effects.
-- Timezones are a presentation-layer problem!
-- When displaying time, always include the timezone offset. A time format without an offset is useless.
-- When measuring time, measure Unix time. It's UTC. It's easy to obtain. It doesn't have timezone offsets or daylight saving (or leap seconds).
-- When storing time, store Unix time. It's a single number.
-- You're on a network? Every other system's clock is differently inaccurate.
-ntpd can change the system time in two ways: 1) Step: making the clock jump backwards or forwards to the correct time instantaneously. 2) Slew: changing the frequency of the clock so that it slowly drifts toward the correct time. → Slew is preferred because it's less disruptive, but it's only useful for correcting small offsets.
+- For **elapsed durations and timeouts**, use an appropriate monotonic clock, such as `clock_gettime(CLOCK_MONOTONIC)`, not `gettimeofday()` or Unix wall time. Consecutive monotonic readings can be equal because of resolution; suspend behavior depends on the selected clock.
+- For **instants**, store a clearly specified representation, such as a UTC timestamp or an epoch value with explicit units, precision, and range. RFC 3339 timestamps with `Z` or an offset are useful for logs.
+- For **future local schedules**, birthdays, and calendar rules, retain the required local date/time and IANA zone identifier. An offset alone does not preserve future daylight-saving rules; time zones are not merely a presentation-layer concern.
+- MySQL `DATETIME` is a temporal type, not a stored display-format string. It holds a civil date/time without implicit session-zone conversion. `TIMESTAMP` uses UTC/session-zone conversion; ranges depend on the database version. `UNIX_TIMESTAMP()` and `FROM_UNIXTIME()` also involve session-zone interpretation, so replacing every temporal column with an integer is not a general fix.
+- Hardware clocks drift, and synchronization can step wall time backwards or forwards or slew its rate. Programs should tolerate these changes; network clocks need not agree.
+- Velocity and gravity affect comparisons between clocks; GPS accounts for relativistic effects. Do not interpret an ordinary timestamp difference as an exact physical-duration measurement.
+- Include an offset/zone when communicating an **instant**. A zone-free date or local time is nevertheless useful when that is the intended data, such as a birthday or opening hour.
+- NTP **stepping** changes wall time abruptly; **slewing** adjusts its rate. The chosen behavior and thresholds depend on the implementation and configuration, not a universal rule that slewing is always preferred.
 
 Sources:
 
 - <https://blog.wesleyac.com/posts/timezone-bullshit>
+- [POSIX definitions](https://pubs.opengroup.org/onlinepubs/9799919799/basedefs/V1_chap04.html)
+- [IERS Bulletin C](https://www.iers.org/IERS/EN/Publications/Bulletins/bulletins.html)
+- [MySQL temporal types](https://dev.mysql.com/doc/refman/8.0/en/datetime.html)
 
 ### Falsehoods about Dates
 
-All of these assumptions are wrong:
+This is a historical/community counterexample checklist, not a formal specification. These assumptions become unsafe when applied without a defined calendar, time scale, API, or jurisdiction. Some are valid within a narrower domain: for example, `24:12:34` is not a valid ISO 8601 civil time, but can describe a duration of more than 24 hours. ISO 8601's end-of-day `24:00:00` notation is also different from RFC 3339, which restricts the hour to 00–23.
 
 - 24:12:34 is an invalid time
 - A given date and/or time unambiguously identifies a unique moment.
@@ -157,7 +153,7 @@ All of these assumptions are wrong:
 - There are only 24 time zones
 - There is a leap year every year divisible by 4.
 - There is only one calendar system in use at one time.
-- There will never be a change to the time zone in which a program hast to run in production.
+- There will never be a change to the time zone in which a program has to run in production.
 - Thread.sleep(1000) sleeps for >= 1000 milliseconds.
 - Thread.sleep(1000) sleeps for 1000 milliseconds.
 - Time always goes forwards.
@@ -185,12 +181,12 @@ All of these assumptions are wrong:
 
 Sources:
 
-- <http://infiniteundo.com/post/25326999628/falsehoods-programmers-believe-about-time>
+- <https://infiniteundo.com/post/25326999628/falsehoods-programmers-believe-about-time>
 - <https://gist.github.com/timvisee/fcda9bbdff88d45cc9061606b4b923ca>
 
 ## Calculate the day of the week
 
-Calculate a number for each of the day, month, and year by adding the digits together as follows:
+For a **valid Gregorian date**, add the day number and the month, year, and century codes below. This is not a sum of the individual digits of the date. It also works for the **proleptic Gregorian calendar** before 1582; historical local dates may instead use the Julian calendar or have a different calendar-adoption date.
 
 In this example today's date is 15. June 2023:
 
@@ -213,7 +209,7 @@ Month = the number of below table e.g. for June = 3
 | 2     | Nov   |
 | 4     | Dec   |
 
-Years = the number of below table e.g. for 2023 = 0
+Year code = the number in the table below, e.g. for 2023 = 0. This table is an excerpt for final year digits 00–27; the formula below covers 00–99.
 
 | Value | Year           |
 |-------|----------------|
@@ -229,7 +225,7 @@ When calculating the year, either memorize the table or calculate the value usin
 Take 23, divide it by 4, and round down, then add it back to itself. Eg. 23/4 = 5 (rounded down). Adding this to itself we get 28 (23+5).
 Now, we get the remainder after dividing by 7. In our case of 28, the remainder after division by 7 is 0.
 
-If the year is in the 20th century (1900-1999), add +1. The algorithm will not work for dates before 1582. In our example we add 0. For other centuries use this overview:
+For 1900–1999, add a century code of 1. For 2000–2099, add 0. For other centuries use this overview:
 
 | Century | add this |
 |---------|----------|
@@ -246,7 +242,7 @@ If the year is in the 20th century (1900-1999), add +1. The algorithm will not w
 | 2500s   | 5        |
 | 2600s   | 3        |
 
-If the date is January or February of a leap year, then subtract 1 to the final answer. Here is a list of leap years from 1804-2400:
+If the date is January or February of a leap year, **subtract 1 before taking the final remainder**. Gregorian leap years are divisible by 4, except century years must also be divisible by 400: 2000 and 2400 are leap years; 1900 and 2100 are not. Here is a list of leap years from 1804–2400:
 
 | Years | Years | Years | Years | Years | Years |
 |-------|-------|-------|-------|-------|-------|
@@ -292,7 +288,15 @@ According to the table below 4 = Thursday so 15. June 2023 was a Thursday :)
 
 The full formula looks like this:
 
-Remainder of (Day + Month(Table) + Year(Table) + Century + (if leap year + 1))/7 = value to look up in day of the week table.
+```text
+y = final two digits of the year
+year_code = (y + floor(y / 4)) mod 7
+century_code = [0, 5, 3, 1][floor(year / 100) mod 4]
+leap_correction = 1 only for January/February of a Gregorian leap year; otherwise 0
+weekday = (day + month_code + year_code + century_code - leap_correction) mod 7
+```
+
+The result uses Sunday = 0 through Saturday = 6. Use a non-negative modulo operation if the programming language distinguishes it from a signed remainder. Do not feed an invalid date such as 1900-02-29 into the calculation.
 
 ## Standards
 
@@ -303,97 +307,103 @@ Some links to time zone standards:
 - ISO 8601 Wikipedia <https://en.wikipedia.org/wiki/ISO_8601>
 - ISO 8601 <https://www.iso.org/obp/ui/#iso:std:iso:8601:-1:ed-1:v1:en>
 - ISO Weekdate Wikipedia <https://en.wikipedia.org/wiki/ISO_week_date>
-- RFC 3339 <https://tools.ietf.org/html/rfc3339>
+- RFC 3339 <https://www.rfc-editor.org/rfc/rfc3339>
 - Extended Date/Time Format (EDTF): <https://www.loc.gov/standards/datetime/>
 
-A list of time zones:
+A selected list of legacy Windows time-zone IDs, mapped to the **global exemplars in [Unicode CLDR 48](https://github.com/unicode-org/cldr/blob/release-48/common/supplemental/windowsZones.xml)**. The old numeric indices are retained for reference, not as portable identifiers.
 
-| INDEX | NAME OF Time                    | ZONE Time   | IANA                                                    | Time ZONE                      |
-|-------|---------------------------------|-------------|---------------------------------------------------------|--------------------------------|
-| 10    | Azores Standard Time            | (GMT-01:00) | Azores                                                  | Atlantic/Azores                |
-| 12    | Cape Verde Standard Time        | (GMT-01:00) | Cape Verde Islands                                      | Atlantic/Cape_Verde            |
-| 43    | Mid-Atlantic Standard Time      | (GMT-02:00) | Mid-Atlantic                                            | Atlantic/South_Georgia         |
-| 27    | E. South America Standard Time  | (GMT-03:00) | Brasilia                                                | America/Sao_Paulo              |
-| 58    | SA Eastern Standard Time        | (GMT-03:00) | Buenos Aires, Georgetown                                | America/Argentina/Buenos_Aires |
-| 35    | Greenland Standard Time         | (GMT-03:00) | Greenland                                               | America/Godthab                |
-| 51    | Newfoundland Standard Time      | (GMT-03:30) | Newfoundland and Labrador                               | America/St_Johns               |
-| 06    | Atlantic Standard Time          | (GMT-04:00) | Atlantic Time (Canada)                                  | America/Halifax                |
-| 60    | SA Western Standard Time        | (GMT-04:00) | Caracas, La Paz                                         | America/La_Paz                 |
-| 17    | Central Brazilian Standard Time | (GMT-04:00) | Manaus                                                  | America/Cuiaba                 |
-| 54    | Pacific SA Standard Time        | (GMT-04:00) | Santiago                                                | America/Santiago               |
-| 59    | SA Pacific Standard Time        | (GMT-05:00) | Bogota, Lima, Quito                                     | America/Bogota                 |
-| 28    | Eastern Standard Time           | (GMT-05:00) | Eastern Time (US and Canada)                            | America/New_York               |
-| 70    | US Eastern Standard Time        | (GMT-05:00) | Indiana (East)                                          | America/Indiana/Indianapolis   |
-| 15    | Central America Standard Time   | (GMT-06:00) | Central America                                         | America/Costa_Rica             |
-| 21    | Central Standard Time           | (GMT-06:00) | Central Time (US and Canada)                            | America/Chicago                |
-| 22    | Central Standard Time (Mexico)  | (GMT-06:00) | Guadalajara, Mexico City, Monterrey                     | America/Monterrey              |
-| 11    | Canada Central Standard Time    | (GMT-06:00) | Saskatchewan                                            | America/Edmonton               |
-| 71    | US Mountain Standard Time       | (GMT-07:00) | Arizona                                                 | America/Phoenix                |
-| 45    | Mountain Standard Time (Mexico) | (GMT-07:00) | Chihuahua, La Paz, Mazatlan                             | America/Chihuahua              |
-| 44    | Mountain Standard Time          | (GMT-07:00) | Mountain Time (US and Canada)                           | America/Denver                 |
-| 55    | Pacific Standard Time           | (GMT-08:00) | Pacific Time (US and Canada), Tijuana                   | America/Tijuana                |
-| 02    | Alaskan Standard Time           | (GMT-09:00) | Alaska                                                  | America/Anchorage              |
-| 38    | Hawaiian Standard Time          | (GMT-10:00) | Hawaii                                                  | Pacific/Honolulu               |
-| 61    | Samoa Standard Time             | (GMT-11:00) | Midway Island, Samoa                                    | Pacific/Apia                   |
-| 36    | Greenwich Standard Time         | (GMT)       | Casablanca, Monrovia                                    | Africa/Monrovia                |
-| 34    | GMT Standard Time               | (GMT)       | Greenwich Mean Time : Dublin, Edinburgh, Lisbon, London | Europe/London                  |
-| 75    | W. Europe Standard Time         | (GMT+01:00) | Amsterdam, Berlin, Bern, Rome, Stockholm, Vienna        | Europe/Berlin                  |
-| 18    | Central Europe Standard Time    | (GMT+01:00) | Belgrade, Bratislava, Budapest, Ljubljana, Prague       | Europe/Belgrade                |
-| 56    | Romance Standard Time           | (GMT+01:00) | Brussels, Copenhagen, Madrid, Paris                     | Europe/Paris                   |
-| 19    | Central European Standard Time  | (GMT+01:00) | Sarajevo, Skopje, Warsaw, Zagreb                        | Europe/Belgrade                |
-| 74    | W. Central Africa Standard Time | (GMT+01:00) | West Central Africa                                     | Africa/Lagos                   |
-| 37    | GTB Standard Time               | (GMT+02:00) | Athens, Bucharest, Istanbul                             | Europe/Istanbul                |
-| 29    | Egypt Standard Time             | (GMT+02:00) | Cairo                                                   | Africa/Cairo                   |
-| 64    | South Africa Standard Time      | (GMT+02:00) | Harare, Pretoria                                        | Africa/Harare                  |
-| 32    | FLE Standard Time               | (GMT+02:00) | Helsinki, Kiev, Riga, Sofia, Tallinn, Vilnius           | Europe/Riga                    |
-| 41    | Israel Standard Time            | (GMT+02:00) | Jerusalem                                               | Asia/Jerusalem                 |
-| 26    | E. Europe Standard Time         | (GMT+02:00) | Minsk                                                   | Europe/Minsk                   |
-| 48    | Namibia Standard Time           | (GMT+02:00) | Windhoek                                                | Africa/Windhoek                |
-| 05    | Arabic Standard Time            | (GMT+03:00) | Baghdad                                                 | Asia/Baghdad                   |
-| 03    | Arab Standard Time              | (GMT+03:00) | Kuwait, Riyadh                                          | Asia/Kuwait                    |
-| 57    | Russian Standard Time           | (GMT+03:00) | Moscow, St. Petersburg, Volgograd                       | Europe/Moscow                  |
-| 24    | E. Africa Standard Time         | (GMT+03:00) | Nairobi                                                 | Africa/Nairobi                 |
-| 40    | Iran Standard Time              | (GMT+03:30) | Tehran                                                  | Asia/Tehran                    |
-| 04    | Arabian Standard Time           | (GMT+04:00) | Abu Dhabi, Muscat                                       | Asia/Muscat                    |
-| 09    | Azerbaijan Standard Time        | (GMT+04:00) | Baku                                                    | Asia/Baku                      |
-| 33    | Georgian Standard Time          | (GMT+04:00) | Tblisi                                                  | Asia/Tbilisi                   |
-| 13    | Caucasus Standard Time          | (GMT+04:00) | Yerevan                                                 | Asia/Yerevan                   |
-| 01    | Afghanistan Standard Time       | (GMT+04:30) | Kabul                                                   | Asia/Kabul                     |
-| 30    | Ekaterinburg Standard Time      | (GMT+05:00) | Ekaterinburg                                            | Asia/Yekaterinburg             |
-| 76    | West Asia Standard Time         | (GMT+05:00) | Islamabad, Karachi, Tashkent                            | Asia/Tashkent                  |
-| 39    | India Standard Time             | (GMT+05:30) | Chennai, Kolkata, Mumbai, New Delhi                     | Asia/Calcutta                  |
-| 49    | Nepal Standard Time             | (GMT+05:45) | Kathmandu                                               | Asia/Kathmandu                 |
-| 47    | N. Central Asia Standard Time   | (GMT+06:00) | Almaty, Novosibirsk                                     | Asia/Novosibirsk               |
-| 16    | Central Asia Standard Time      | (GMT+06:00) | Astana, Dhaka                                           | Asia/Almaty                    |
-| 65    | Sri Lanka Standard Time         | (GMT+06:00) | Sri Jayawardenepura                                     | Asia/Colombo                   |
-| 46    | Myanmar Standard Time           | (GMT+06:30) | Yangon (Rangoon)                                        | Asia/Rangoon                   |
-| 62    | SE Asia Standard Time           | (GMT+07:00) | Bangkok, Hanoi, Jakarta                                 | Asia/Bangkok                   |
-| 53    | North Asia Standard Time        | (GMT+07:00) | Krasnoyarsk                                             | Asia/Krasnoyarsk               |
-| 23    | China Standard Time             | (GMT+08:00) | Beijing, Chongqing, Hong Kong SAR, Urumqi               | Asia/Shanghai                  |
-| 52    | North Asia East Standard Time   | (GMT+08:00) | Irkutsk, Ulaanbaatar                                    | Asia/Irkutsk                   |
-| 63    | Singapore Standard Time         | (GMT+08:00) | Kuala Lumpur, Singapore                                 | Asia/Singapore                 |
-| 73    | W. Australia Standard Time      | (GMT+08:00) | Perth                                                   | Australia/Perth                |
-| 66    | Taipei Standard Time            | (GMT+08:00) | Taipei                                                  | Asia/Taipei                    |
-| 68    | Tokyo Standard Time             | (GMT+09:00) | Osaka, Sapporo, Tokyo                                   | Asia/Tokyo                     |
-| 42    | Korea Standard Time             | (GMT+09:00) | Seoul                                                   | Asia/Seoul                     |
-| 78    | Yakutsk Standard Time           | (GMT+09:00) | Yakutsk                                                 | Asia/Yakutsk                   |
-| 14    | Cen. Australia Standard Time    | (GMT+09:30) | Adelaide                                                | Australia/Adelaide             |
-| 07    | AUS Central Standard Time       | (GMT+09:30) | Darwin                                                  | Australia/Darwin               |
-| 25    | E. Australia Standard Time      | (GMT+10:00) | Brisbane                                                | Australia/Brisbane             |
-| 08    | AUS Eastern Standard Time       | (GMT+10:00) | Canberra, Melbourne, Sydney                             | Australia/Sydney               |
-| 77    | West Pacific Standard Time      | (GMT+10:00) | Guam, Port Moresby                                      | Pacific/Guam                   |
-| 67    | Tasmania Standard Time          | (GMT+10:00) | Hobart                                                  | Australia/Hobart               |
-| 72    | Vladivostok Standard Time       | (GMT+10:00) | Vladivostok                                             | Asia/Vladivostok               |
-| 20    | Central Pacific Standard Time   | (GMT+11:00) | Magadan, Solomon Islands, New Caledonia                 | Pacific/Guadalcanal            |
-| 50    | New Zealand Standard Time       | (GMT+12:00) | Auckland, Wellington                                    | Pacific/Auckland               |
-| 31    | Fiji Standard Time              | (GMT+12:00) | Fiji Islands, Kamchatka, Marshall Islands               | Pacific/Fiji                   |
-| 69    | Tonga Standard Time             | (GMT+13:00) | Nuku'alofa                                              | Pacific/Tongatapu              |
+Offsets are a **snapshot at 2026-12-11 12:00 UTC**, including daylight saving where applicable, not permanent "standard time" offsets. Windows-to-IANA mapping is not one-to-one; use territory-specific CLDR mappings when choosing a zone for a particular country. Some published CLDR exemplars use accepted IANA aliases, such as `America/Godthab` (Nuuk) and `Asia/Calcutta` (Kolkata). The old Mid-Atlantic label has no global exemplar in this CLDR edition.
+
+| Legacy index | Windows time-zone ID | UTC offset at snapshot | Representative location | IANA exemplar/alias |
+|--------------|----------------------|------------------------|-------------------------|---------------------|
+| 10 | Azores Standard Time | UTC-01:00 | Azores | Atlantic/Azores |
+| 12 | Cape Verde Standard Time | UTC-01:00 | Cape Verde | Atlantic/Cape_Verde |
+| 43 | Mid-Atlantic Standard Time | — (no CLDR exemplar) | Historical Mid-Atlantic label | Atlantic/South_Georgia (historical example only) |
+| 27 | E. South America Standard Time | UTC-03:00 | Sao Paulo | America/Sao_Paulo |
+| 58 | SA Eastern Standard Time | UTC-03:00 | Cayenne | America/Cayenne |
+| 35 | Greenland Standard Time | UTC-02:00 | Nuuk | America/Godthab |
+| 51 | Newfoundland Standard Time | UTC-03:30 | St Johns | America/St_Johns |
+| 06 | Atlantic Standard Time | UTC-04:00 | Halifax | America/Halifax |
+| 60 | SA Western Standard Time | UTC-04:00 | La Paz | America/La_Paz |
+| 17 | Central Brazilian Standard Time | UTC-04:00 | Cuiaba | America/Cuiaba |
+| 54 | Pacific SA Standard Time | UTC-03:00 | Santiago | America/Santiago |
+| 59 | SA Pacific Standard Time | UTC-05:00 | Bogota | America/Bogota |
+| 28 | Eastern Standard Time | UTC-05:00 | New York | America/New_York |
+| 70 | US Eastern Standard Time | UTC-05:00 | Indianapolis | America/Indianapolis |
+| 15 | Central America Standard Time | UTC-06:00 | Guatemala | America/Guatemala |
+| 21 | Central Standard Time | UTC-06:00 | Chicago | America/Chicago |
+| 22 | Central Standard Time (Mexico) | UTC-06:00 | Mexico City | America/Mexico_City |
+| 11 | Canada Central Standard Time | UTC-06:00 | Regina | America/Regina |
+| 71 | US Mountain Standard Time | UTC-07:00 | Phoenix | America/Phoenix |
+| 45 | Mountain Standard Time (Mexico) | UTC-07:00 | Mazatlan | America/Mazatlan |
+| 44 | Mountain Standard Time | UTC-07:00 | Denver | America/Denver |
+| 55 | Pacific Standard Time | UTC-08:00 | Los Angeles | America/Los_Angeles |
+| 02 | Alaskan Standard Time | UTC-09:00 | Anchorage | America/Anchorage |
+| 38 | Hawaiian Standard Time | UTC-10:00 | Honolulu | Pacific/Honolulu |
+| 61 | Samoa Standard Time | UTC+13:00 | Apia | Pacific/Apia |
+| 36 | Greenwich Standard Time | UTC+00:00 | Reykjavik | Atlantic/Reykjavik |
+| 34 | GMT Standard Time | UTC+00:00 | London | Europe/London |
+| 75 | W. Europe Standard Time | UTC+01:00 | Berlin | Europe/Berlin |
+| 18 | Central Europe Standard Time | UTC+01:00 | Budapest | Europe/Budapest |
+| 56 | Romance Standard Time | UTC+01:00 | Paris | Europe/Paris |
+| 19 | Central European Standard Time | UTC+01:00 | Warsaw | Europe/Warsaw |
+| 74 | W. Central Africa Standard Time | UTC+01:00 | Lagos | Africa/Lagos |
+| 37 | GTB Standard Time | UTC+02:00 | Bucharest | Europe/Bucharest |
+| 29 | Egypt Standard Time | UTC+02:00 | Cairo | Africa/Cairo |
+| 64 | South Africa Standard Time | UTC+02:00 | Johannesburg | Africa/Johannesburg |
+| 32 | FLE Standard Time | UTC+02:00 | Kyiv | Europe/Kiev |
+| 41 | Israel Standard Time | UTC+02:00 | Jerusalem | Asia/Jerusalem |
+| 26 | E. Europe Standard Time | UTC+02:00 | Chisinau | Europe/Chisinau |
+| 48 | Namibia Standard Time | UTC+02:00 | Windhoek | Africa/Windhoek |
+| 05 | Arabic Standard Time | UTC+03:00 | Baghdad | Asia/Baghdad |
+| 03 | Arab Standard Time | UTC+03:00 | Riyadh | Asia/Riyadh |
+| 57 | Russian Standard Time | UTC+03:00 | Moscow | Europe/Moscow |
+| 24 | E. Africa Standard Time | UTC+03:00 | Nairobi | Africa/Nairobi |
+| 40 | Iran Standard Time | UTC+03:30 | Tehran | Asia/Tehran |
+| 04 | Arabian Standard Time | UTC+04:00 | Dubai | Asia/Dubai |
+| 09 | Azerbaijan Standard Time | UTC+04:00 | Baku | Asia/Baku |
+| 33 | Georgian Standard Time | UTC+04:00 | Tbilisi | Asia/Tbilisi |
+| 13 | Caucasus Standard Time | UTC+04:00 | Yerevan | Asia/Yerevan |
+| 01 | Afghanistan Standard Time | UTC+04:30 | Kabul | Asia/Kabul |
+| 30 | Ekaterinburg Standard Time | UTC+05:00 | Yekaterinburg | Asia/Yekaterinburg |
+| 76 | West Asia Standard Time | UTC+05:00 | Tashkent | Asia/Tashkent |
+| 39 | India Standard Time | UTC+05:30 | Kolkata | Asia/Calcutta |
+| 49 | Nepal Standard Time | UTC+05:45 | Kathmandu | Asia/Katmandu |
+| 47 | N. Central Asia Standard Time | UTC+07:00 | Novosibirsk | Asia/Novosibirsk |
+| 16 | Central Asia Standard Time | UTC+06:00 | Bishkek | Asia/Bishkek |
+| 65 | Sri Lanka Standard Time | UTC+05:30 | Colombo | Asia/Colombo |
+| 46 | Myanmar Standard Time | UTC+06:30 | Yangon | Asia/Rangoon |
+| 62 | SE Asia Standard Time | UTC+07:00 | Bangkok | Asia/Bangkok |
+| 53 | North Asia Standard Time | UTC+07:00 | Krasnoyarsk | Asia/Krasnoyarsk |
+| 23 | China Standard Time | UTC+08:00 | Shanghai | Asia/Shanghai |
+| 52 | North Asia East Standard Time | UTC+08:00 | Irkutsk | Asia/Irkutsk |
+| 63 | Singapore Standard Time | UTC+08:00 | Singapore | Asia/Singapore |
+| 73 | W. Australia Standard Time | UTC+08:00 | Perth | Australia/Perth |
+| 66 | Taipei Standard Time | UTC+08:00 | Taipei | Asia/Taipei |
+| 68 | Tokyo Standard Time | UTC+09:00 | Tokyo | Asia/Tokyo |
+| 42 | Korea Standard Time | UTC+09:00 | Seoul | Asia/Seoul |
+| 78 | Yakutsk Standard Time | UTC+09:00 | Yakutsk | Asia/Yakutsk |
+| 14 | Cen. Australia Standard Time | UTC+10:30 | Adelaide | Australia/Adelaide |
+| 07 | AUS Central Standard Time | UTC+09:30 | Darwin | Australia/Darwin |
+| 25 | E. Australia Standard Time | UTC+10:00 | Brisbane | Australia/Brisbane |
+| 08 | AUS Eastern Standard Time | UTC+11:00 | Sydney | Australia/Sydney |
+| 77 | West Pacific Standard Time | UTC+10:00 | Port Moresby | Pacific/Port_Moresby |
+| 67 | Tasmania Standard Time | UTC+11:00 | Hobart | Australia/Hobart |
+| 72 | Vladivostok Standard Time | UTC+10:00 | Vladivostok | Asia/Vladivostok |
+| 20 | Central Pacific Standard Time | UTC+11:00 | Guadalcanal | Pacific/Guadalcanal |
+| 50 | New Zealand Standard Time | UTC+13:00 | Auckland | Pacific/Auckland |
+| 31 | Fiji Standard Time | UTC+12:00 | Fiji | Pacific/Fiji |
+| 69 | Tonga Standard Time | UTC+13:00 | Tongatapu | Pacific/Tongatapu |
 
 #### Lunar Standard Time (LST)
 
-The Lunar year consists of twelve days, named after the first men who walked on the Moon. Each day is divided into 30 cycles of time, with each cycle being divided into 24 moon-hours. Each moon-hour then has 60 moon-minutes, which in turn of course are made up of 60 moon-seconds each. The inverted triangle ∇ is the LST symbol, and if used it suffixes date and prefixes time. The standard notation is: Year-Day-Cycle ∇ Hour:Minute:Second example: 55-11-14 ∇ 14:36:49
+The following is an **informal proposed lunar calendar**, preserved as a curiosity, not an internationally adopted time standard or a model of relativistic clock rates. It is different from [NASA's work on Coordinated Lunar Time (LTC)](https://www.nasa.gov/solar-system/moon/nasa-to-develop-lunar-time-standard-for-exploration-initiatives/).
 
-| Measure | Terrestrial Time       | Lunar Time       |
+In this scheme, the lunar year consists of twelve "days," named after the twelve Apollo moonwalkers. Each day has 30 cycles, each cycle 24 moon-hours, each hour 60 moon-minutes, and each minute 60 moon-seconds. The ∇ symbol separates its date and time: `Year-Day-Cycle ∇ Hour:Minute:Second`, for example `55-11-14 ∇ 14:36:49`. These are scheme-specific units, not ordinary Earth days or SI units.
+
+The inherited conversion figures below are unverified descriptions of this proposal, not values to use for physical clock conversion.
+
+| Measure | Terrestrial Time       | Proposed Lunar Time |
 |---------|------------------------|------------------|
 | seconds | 1                      | 0.9843529666671  |
 | minute  | 60 terrestrial seconds | 60 lunar seconds |
@@ -401,9 +411,9 @@ The Lunar year consists of twelve days, named after the first men who walked on 
 | day     | 24 terrestrial hours   | 30 lunar cycles* |
 | year    | 365 days               | 12 lunar days    |
 
-*Each is day named after one of the twelve men that walked on the Moon during the Apollo projects:
+Each scheme-day is named after one of the twelve Apollo moonwalkers. The final column numbers the 30 **cycles**, not another set of days:
 
-| Day    | Name      | Days |
+| Day    | Name      | Cycles |
 |--------|-----------|------|
 | Day 1  | Armstrong | 1-30 |
 | Day 2  | Aldrin    | 1-30 |
@@ -418,26 +428,29 @@ The Lunar year consists of twelve days, named after the first men who walked on 
 | Day 11 | Cernan    | 1-30 |
 | Day 12 | Schmitt   | 1-30 |
 
-On the moon you have about 15 days of continuous daylight and then 15 days of total darkness. So, a "day" on the Moon, would correspond to about a month or 29.5 Earth-days. Once, about every 29 days, you have a full moon, which is "noon" on the center of the disk. This is also called the synodic month. So a day on the moon, counting from noon to noon, lasts about 29.27 to 29.83 Earth days. Neil Armstrong set foot on the Moon surface on July 21th 1969 at 02:56:15 UT, and this is the obvious choice for a point in time for the calendar to start. So, this is Year 1, day 1 cycle 1, 00:00:00.
+Away from the poles, a lunar solar day is roughly 29.5 Earth days, often giving about two weeks of daylight followed by two weeks of darkness; latitude and terrain matter. This synodic period differs from the approximately 27.3-day orbital period. The scheme chooses July 21, 1969, 02:56:15 UTC, around Armstrong's first step, as `Year 1, day 1, cycle 1, 00:00:00`; this is its chosen epoch, not a universal lunar calendar.
 
 #### Metric Time
 
-| Measure | Time as we Know it                          | Metric Time Usage                            |
+This table describes **decimal civil time**, not the SI definition of time or ordinary metric prefixes such as milliseconds. For a conventional 86,400-SI-second day, one decimal second is 0.864 SI seconds, one decimal minute is 86.4 SI seconds, and one decimal hour is 8,640 SI seconds. Actual local civil days need not last 86,400 seconds.
+
+| Measure | Conventional civil-time division | Decimal civil-time division |
 |---------|---------------------------------------------|----------------------------------------------|
-| day     | 24 hours or 1,440 minutes or 86,400 seconds | 10 hours or 1,000 minutes or 100,000 seconds |
-| hour    | 60 minutes or 3,600 seconds                 | 100 minutes or 10,000 seconds                |
-| minute  | 60 seconds                                  | 100 seconds                                  |
+| day | 24 hours or 1,440 minutes or 86,400 SI seconds | 10 decimal hours or 1,000 decimal minutes or 100,000 decimal seconds |
+| hour | 60 conventional minutes or 3,600 SI seconds | 100 decimal minutes or 10,000 decimal seconds (= 8,640 SI seconds) |
+| minute | 60 SI seconds | 100 decimal seconds (= 86.4 SI seconds) |
 
 Sources:
 
 - <https://en.wikipedia.org/wiki/Metric_time>
+- <https://en.wikipedia.org/wiki/Decimal_time>
 - <https://timeity.com/metric-time/>
 
 ### Calendar
 
 List of calendars: <https://en.wikipedia.org/wiki/List_of_calendars>
 
-Representation in various calendars of the year 2021
+Selected calendar year labels that occur or begin during **Gregorian 2021**, preserved as a historical reference rather than a conversion algorithm. Year boundaries and era conventions vary; a single value does not necessarily cover all of January–December. Specify an exact date and calendar tradition before converting.
 
 | Calendar                     | Year 2021                                                                                         |
 |------------------------------|---------------------------------------------------------------------------------------------------|
@@ -468,7 +481,7 @@ Representation in various calendars of the year 2021
 | Japanese calendar            | Reiwa 3 (令和３年)                                                                                 |
 | Javanese calendar            | 1954–1955                                                                                         |
 | Juche calendar               | 110                                                                                               |
-| Julian calendar              | Gregorian minus 13 days                                                                           |
+| Julian calendar              | 2020–2021; Gregorian 2021-01-01 is Julian 2020-12-19 (13-day difference in this period) |
 | Korean calendar              | 4354                                                                                              |
 | Minguo calendar              | ROC 110 民國110年                                                                                 |
 | Nanakshahi calendar          | 553                                                                                               |
@@ -478,54 +491,45 @@ Representation in various calendars of the year 2021
 
 ### Non 7-day weeks
 
-| Tradition                  | week length |
-|----------------------------|-------------|
-| Bali                       | various     |
-| Korea                      | 5 days      |
-| Java                       | 5 days      |
-| Discordian                 | 5 days      |
-| Akan                       | 6 days      |
-| Ancient Rome               | 8 days      |
-| Burmese                    | 8 days      |
-| Celtic                     | 8 days      |
-| Baltic                     | 9 days      |
-| Chinese                    | 10 days     |
-| Egyptian Calendar          | 10 days     |
-| French Republican Calendar | 10 days     |
-| Aztecs                     | 13 days     |
+These are different kinds of ritual, market, historical, or fictional cycles, not a claim that each culture currently uses that length for its civil week. The Celtic/Baltic entries are unverified inherited references.
+
+| Tradition | Cycle length | Context |
+|-----------|--------------|---------|
+| Bali | various | Pawukon has concurrent cycles of different lengths |
+| Korea | 5 days | Market cycles, not the modern seven-day civil week |
+| Java | 5 days | Pasaran market/ritual cycle alongside a seven-day week |
+| Discordian | 5 days | Fictional/religious Discordian calendar |
+| Akan | 6 days | Traditional cycle; do not generalize to all current calendars |
+| Ancient Rome | 8 days | Nundinal market cycle |
+| Burmese | 8 divisions | Astrological weekday scheme splits Wednesday; the civil week still has seven days |
+| Celtic | 8 days (unverified) | Historical attribution needs a specific source |
+| Baltic | 9 days (unverified) | Historical attribution needs a specific source |
+| Chinese | 10 days | Xun, a ten-day division, not the modern civil week |
+| Egyptian Calendar | 10 days | Ancient ten-day divisions |
+| French Republican Calendar | 10 days | Historical décade |
+| Aztecs | 13 days | Ritual trecena, not a universal civil week |
 
 ## Age
 
 ### Korean Age vs. International Age
 
-In South Korea, the method of calculating age diverges from the norm observed in most countries. Grasping the distinction between Korean and international age is vital for those engaging with Korean culture. Upon birth, Koreans are already considered a year old, reflecting the time in the womb. Furthermore, every individual's age advances by a year on New Year's Day, irrespective of their actual birth date. Consequently, a Korean's age is consistently one to two years greater than their international counterpart.
+Three conventions should be distinguished:
 
-The international age system, adopted by the majority of countries, increments a person's age annually on their birthday. By June 2023, to mitigate confusion, the Korean government resolved to exclusively use the international age system for official and legal documentation. This shift means Koreans' official age will now be one to two years less than what's calculated using the traditional Korean method.
+- **Full/international age** starts at zero and increases on the birthday.
+- **Traditional Korean counting age** starts at one by convention and increases each January 1: `current year - birth year + 1`. This is not a literal measurement of gestation.
+- **Year age** is `current year - birth year`, regardless of whether the birthday has occurred.
 
-In Korean culture, age profoundly influences social dynamics, language nuances, and societal expectations. For example, it's customary for younger individuals to pour drinks, while their elders often cover meal expenses. Inquiring about age in Korea varies based on the individual's age and one's relationship with them, with distinct formal, standard, and informal phrasings. Legal age thresholds, such as for alcohol consumption, align with the international age system. To illustrate, while the Korean age for legal drinking is 20, it translates to 19 in international terms. Though Koreans universally age up on January 1st, personal birthday celebrations occur on the actual date of birth. When two Koreans are of the same age, they refer to their peer relationship as "동갑 (donggap)." This age parity often eases interactions, eliminating the usual age-related social protocols.
+South Korea's full-age default for civil/administrative purposes took effect on **June 28, 2023**. It did not abolish every other statutory convention: exceptions remain, including year-based alcohol/tobacco eligibility. Do not equate "19" in a legal rule with necessarily having reached the nineteenth birthday. Traditional counting can still appear socially; `동갑 (donggap)` refers to same-age peers, often interpreted through birth year.
 
-Calculating Korean Age:
+For the historical example of a person born in **July 2000**, in **February 2023**:
 
-Calculating Korean age is relatively straightforward. Here's how you can determine someone's Korean age:
+- Traditional counting age: `2023 - 2000 + 1 = 24`.
+- Full/international age: **22**, not 23, because the July birthday has not occurred.
+- Year age: `2023 - 2000 = 23`.
 
-- Start with the Current Year: Begin by taking the current year. For example, if it's 2023, start with that number.
-- Subtract the Birth Year: Deduct the person's birth year from the current year.
-- Add One Year: Since in Korea, a baby is considered one year old at birth (accounting for the time spent in the womb), you add one year to the result from step 2.
+After the July 2023 birthday, full age is 23 while traditional counting age remains 24. The January 1 increment is already included in the traditional formula; do not apply another "New Year's adjustment."
 
-For example, if someone was born in 2000 and the current year is 2023:
-
-2023 (current year) - 2000 (birth year) = 23
-23 + 1 = 24
-
-So, the person's Korean age in 2023 would be 24.
-
-However, there's one more thing to consider: New Year's Adjustment: Everyone's age in Korea increases by one year on New Year's Day, regardless of their actual birth date. This means if someone's birthday hasn't occurred yet in the current year, their Korean age will be two years more than their international age. Using the example above, if the person's birthday is in July and it's currently February 2023, they would still be 23 in international age but 24 in Korean age.
-
-In summary, the formula is:
-
-Korean Age = (Current Year - Birth Year) + 1
-
-Remember the New Year's adjustment when considering birthdays later in the year.
+Source: [Korea.net's explanation of the June 2023 reform](https://www.korea.net/NewsFocus/policies/view?articleId=234677).
 
 ## Fun facts
 

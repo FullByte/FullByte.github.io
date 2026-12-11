@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
-modified: 2024-06-12
-description: '- An assumption you made that shows up on the list is a personal attack on your programming abilities - Every item based in historical fact is worth ...'
+modified: 2026-12-11
+description: Programming jokes, fictional assembler instructions, and satirical software-development methodologies.
 tags:
 - Tech
 - Standards
@@ -11,6 +11,8 @@ tags:
 
 ## Falsehoods about Falsehoods
 
+Each bullet below is a deliberately false assumption, not advice. A counterexample can disprove a universal claim without making its opposite universally true.
+
 - An assumption you made that shows up on the list is a personal attack on your programming abilities
 - Every item based in historical fact is worth worrying about for all future implementations
 - Every item deserves explanation
@@ -19,35 +21,37 @@ tags:
 - These lists are intended as guides for how to do things (or, conversely, guides for things not to do)
 - These lists are intended to be exhaustive
 
-## IT Gender
+## Inclusive terminology { #it-gender }
 
-There have been several terms in IT and computing that have been reconsidered and changed due to their potentially offensive or non-inclusive connotations. Here are some examples:
+Terminology guidance is not limited to gender. Some style guides recommend more precise or inclusive wording, but there is no universal industry ban on the terms below. Follow the project's style guide and preserve exact command names, API identifiers, protocol fields, and quotations.
 
-- Master/Slave: As mentioned earlier, this terminology, especially in database contexts, has been replaced in many instances with terms like "Primary/Replica" or "Leader/Follower".
-- Blacklist/Whitelist: These terms are being replaced with more neutral terms like "Blocklist/Allowlist" or "Denylist/Permitlist".
-- Dummy Value: The term "dummy" can be considered derogatory. Alternatives like "placeholder value" or "sample value" are used instead.
-- Sanity Check: This term can be seen as insensitive to mental health issues. Alternatives include "Quick Check", "Confidence Check", or "Coherence Check".
-- Kill: Commands or processes in computing that use the term "kill" (e.g., kill command in Unix-like systems) can be seen as violent. Some suggest using terms like "stop", "end", or "terminate", though "kill" is still widely used due to its historical presence.
-- Male/Female Connectors: In electronics, connectors are often referred to as "male" or "female" based on their design. Some people are moving towards terms like "plug" and "socket" or "pin" and "jack" to avoid gendered language.
-- Grandfathered: This term, which means to exempt existing entities from new rules, has racial origins related to voting rights in the U.S. Alternatives include "legacy status" or "exempt from new rules".
-- Man-in-the-Middle Attack: This cybersecurity term describes an attack where a malicious actor intercepts communication between two parties. Some suggest using "On-path Attack" or "Person-in-the-Middle Attack" as alternatives.
-- Blind Carbon Copy (BCC): Some argue that the term "blind" in this context can be seen as insensitive. Alternatives like "Private Copy" or simply "BCC" without expanding the acronym are sometimes used.
-- Crippleware: This term was used to describe software that has some of its features disabled until a payment or license is provided. Given the derogatory nature of the term "cripple", alternatives like "Feature-limited", "Demo Version", or "Restricted Version" are preferred.
-- Manned/Unmanned: In the context of space exploration or drones, the terms "manned" and "unmanned" are being replaced with "crewed" and "uncrewed" to avoid gender-specific language.
-- Native Functionality: The term "native" can be seen as problematic when used to describe inherent features or functions of software or hardware. Alternatives like "built-in functionality" or "inherent features" are suggested.
-- First-Class Citizen: In programming, this term is used to describe entities that have all rights and privileges. To avoid potential classist connotations, terms like "First-Class Entity" or "First-Class Object" are used.
-- He/She, Him/Her in Documentation: Many documentation and style guides now recommend using gender-neutral pronouns like "they" and "them" when the gender of the subject is unknown or irrelevant.
-- Chained Promises: In programming, especially with JavaScript promises, the term "chaining" can have negative connotations related to slavery. Some developers prefer terms like "linked promises" or simply "using promises sequentially".
-- Black Hat/White Hat: In cybersecurity, these terms refer to malicious and ethical hackers, respectively. While still widely used, there's some discussion about finding more neutral terminology.
-- Motherboard/Fatherboard: The main circuit board in a computer is commonly called a "motherboard". While "fatherboard" isn't a standard term, the gendered nature of "motherboard" has been discussed. However, alternatives haven't been widely adopted.
-- Suicide Command: In computing, a command that can cause a system to become inoperable is sometimes colloquially referred to as a "suicide command". Given the sensitivity around the topic of suicide, it's recommended to use terms like "destructive command" or "dangerous command".
-- Dead Man's Switch: This term refers to a switch that is automatically operated if the human operator becomes incapacitated. Alternatives like "automatic safety switch" or "life-check switch" can be considered.
+- Master/Slave: Depending on the actual roles, use "primary/replica" or "leader/follower". These are not interchangeable in every system.
+- Blacklist/Whitelist: "Blocklist/allowlist" or "denylist/permitlist" describe the behavior directly.
+- Dummy Value: "Placeholder value" or "sample value" is often more precise. Retain established technical terms when they have a distinct meaning, such as a statistical dummy variable.
+- Sanity Check: Describe the check, for example "validation check" or "consistency check", rather than implying a mental-health judgment.
+- Kill: Prefer "stop" or "terminate" in explanatory prose when accurate. The Unix `kill` command remains an exact command name and sends signals; it does not necessarily terminate a process.
+- Male/Female Connectors: Use "plug/socket" or contact descriptions where technically correct. Housing type and contact type are not always interchangeable, so do not mechanically relabel connector specifications.
+- Grandfathered: "Exempt from the new rules" makes the meaning explicit. The historical "grandfather clause" has origins in discriminatory U.S. voting restrictions.
+- Man-in-the-Middle Attack: "On-path attack" is an alternative for an attacker positioned between communicating parties. Use the terminology appropriate to the attack being described.
+- Blind Carbon Copy (BCC): This is established email terminology. Explain the recipient-visibility behavior, but do not invent a replacement protocol field: the header is `Bcc`.
+- Crippleware: "Feature-limited software", "demo version", or "restricted version" describes the actual restriction without the metaphor.
+- Manned/Unmanned: "Crewed/uncrewed" is established wording in spaceflight. For drones, "piloted", "remotely piloted", or "autonomous" may describe different capabilities.
+- Native Functionality: "Native" remains a technical term, for example native code or a native application. "Built-in" is suitable only when that is the intended meaning.
+- First-Class Citizen: "First-class function", "object", or "value" can name the specific programming concept directly.
+- He/She, Him/Her in Documentation: Use "they/them", the person's role, or a rewritten sentence when gender is unknown or irrelevant. Use a real person's own pronouns when referring to them.
+- Chained Promises: "Promise chaining" is established JavaScript terminology. There is no general technical requirement to rename it; explain how the returned promises compose.
+- Black Hat/White Hat: Describe malicious activity or authorized security testing directly when that distinction is what matters.
+- Motherboard/Fatherboard: "Motherboard" and "mainboard" are established names for the main circuit board. "Fatherboard" is not a standard counterpart.
+- Suicide Command: "Destructive command" describes the risk more precisely.
+- Dead Man's Switch: "Operator-presence switch" can be more descriptive for mechanisms that require continued operator input. Do not replace a specific safety mechanism's name with a vague label.
+
+Sources: [Google's inclusive documentation guidance](https://developers.google.com/style/inclusive-documentation), [Microsoft's bias-free communication guide](https://learn.microsoft.com/en-us/style-guide/bias-free-communication), and [RFC 5322 §3.6.3 (Bcc)](https://www.rfc-editor.org/rfc/rfc5322.html#section-3.6.3).
 
 ## PROgramming
 
 ### Assembler Mnemonics
 
-Secret undocumented instructions:
+Fictional "secret undocumented instructions": these are joke expansions, not executable instruction definitions. Some abbreviations also exist in real instruction sets with unrelated meanings.
 
 ``` txt
 ARG: Agree to Run Garbage
@@ -98,7 +102,7 @@ WBT: Water Binary Tree
 
 ## WTF Driven development
 
-A list of management systems. This list was created by Google Driven Development.
+A satirical collection of dysfunctional development and management patterns, not formal methodologies or recommendations. The first five names originate in [Scott Berkun's 2007 post](https://scottberkun.com/2007/asshole-driven-development/); the wider collection includes additions and commentary. "Google Driven Development" is one of the jokes, not the author.
 
 - **Asshole-Driven development (ADD)**: Any team where the biggest jerk makes all the big decisions is asshole driven development. All wisdom, logic or process goes out the window when Mr. Asshole is in the room, doing whatever idiotic, selfish thing he thinks is best. There may rules and processes, but Mr. Asshole breaks them and people follow anyway. Likely driven by a culture that makes it impossible to change or make decisions. People who want to make things better are forced to be an asshole about it because if they don't then they are not heard. Not everyone makes great decisions and I bet you ever single asshole is doing what they honestly believe is best.
 - **Cognitive Dissonance development (CDD)**: In any organization where there are two or more divergent beliefs on how software should be made. The tension between those beliefs, as it’s fought out in various meetings and individual decisions by players on both sides, defines the project more than any individual belief itself. Likely evolves from an organization that punishes rocking the boat. Rather than spending your time changing and make a decision on how to improve you end up needing to focus on how to make that change without causing trouble. Disagreement is fine - an organization that punishes for disagreement just ends up forcing everyone involved to focus on how to get their way without showing active disagreement.
@@ -111,7 +115,7 @@ A list of management systems. This list was created by Google Driven Development
 - **Error Driven Development** (EDD): Cubicle dwellers are constantly putting out fires, chasing bugs, fixing bugs, debugging, patching bad code, breaking data type interfaces, all because of short-sighted managers who love golf more than software quality. Combined with silly rules like "be here by 8am" regardless of 60 hour weeks and saturdays/sundays. EDD mimics natural control systems found in nature.
 - **Hacker driven development** (HDD): It is important to do it, no matter how you did it. Any type of constraints, weather from a language, design or methodology is refused. If it is not performing well, throw more hardware at it. And of course the less lines of code you use the better, specially of you are using a cool feature from your scripting language the does some sort of magic, regardless of the fact that you are the only one who understand this code, and even you will not understand this code when you read it 3 month from the day you wrote it.
 - **Smothering Hen Driven Development** (SMDD): An addendum to ADD, where the asshole smothers you by sitting beside you all day like a hen does with her eggs and suggests a plethora of ideas that will render maximum counter-productivity and clobber any progress back to the stone age. This methodology is further supplemented by CTRL+Z Driven Development, when you follow the asshole’s advice but scraps it after spending much time, effort, and personal life once the client finds out you did something outrageously not in the design.
-– **Reward Incompetence Punish Success** (RIPS): In an ADD-driven environment, the most incompetent get rewarded by the more incompetent, for being members of the same ‘Stupid Club’. The successful, competent developers are punished for making the incompetent managers and their little kiss-asses look bad. Their goal is to force the competence out so the incompetents can continue unexposed and unchallenged. They follow the AABC rule–‘A’ people hire ‘A’ people while ‘B’ people hire ‘C’ people. Eventually there are only ‘C’ developers being lead by ‘B’ or ‘C’ managers.
+- **Reward Incompetence Punish Success** (RIPS): In an ADD-driven environment, the most incompetent get rewarded by the more incompetent, for being members of the same ‘Stupid Club’. The successful, competent developers are punished for making the incompetent managers and their little kiss-asses look bad. Their goal is to force the competence out so the incompetents can continue unexposed and unchallenged. They follow the AABC rule–‘A’ people hire ‘A’ people while ‘B’ people hire ‘C’ people. Eventually there are only ‘C’ developers being led by ‘B’ or ‘C’ managers.
 - **Soviet Union Factory methodology** (SUF): Documentation is not existent, one dev doesn’t know what other one is doing or what an overall project should do. Given small and specific tasks they stumble in the code blindly. Communication is kept to zero. Code is full of methods who perform exact same function. Patterns are either non existent or there’s as much of them as there’s developers rendering any effort to keep structure clean useless. Management thinks project is too big to fail
 - **Sales-Idiot Driven Development** (SIDD) Where, in flagrant violation of the correct procedures, a maverick sales-droid has sold something that doesn’t exist, probably can’t exist, or would take an eternity to make exist, it’s the company’s BIGGEST BREAK EVER, and must be done next week to exacting specifications already agreed with the customer. By the sales-droid. Alone. Given the deal value, the CEO’s reluctantly had to support it. Off you go, then. Fully working prototype by – um – Thursday work for you? (BTW, most sales-folk know to discuss and negotiate with Engineering before making commitments. These fine, upstanding and honorable people never come onto developers’ radars. Sadly the small minority that are SalesIdiots do, and give the whole profession – which pays everyone’s wages – a bad name.)
 - **Innovation-Driven Development** (IDD): Everything you ever knew – everything you read about only last week as the Next Big Thing – is sooo yesterday. We’re going to refactor the project to use Gurgle.js and the Glorp framework. Yes, I know, it’s only two weeks to release. Yes, I know, Gurgle’s in first alpha, and Glorp’s on early preview. But we can do this, people!

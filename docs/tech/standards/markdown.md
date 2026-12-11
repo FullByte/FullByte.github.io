@@ -1,13 +1,15 @@
 ---
 date: 2023-12-22
-modified: 2025-01-27
-description: This text will be italic This will also be italic
+modified: 2026-12-11
+description: Markdown examples, GitHub-specific behavior, and the extensions enabled on this MkDocs site.
 tags:
 - Tech
 - Standards
 ---
 
 # Markdown
+
+Markdown has several dialects. Core formatting, extensions such as tables and footnotes, and GitHub's platform features are not the same thing. The rendered examples below use this site's Python-Markdown configuration.
 
 ``` txt
 #######   ,#####. .#####.
@@ -64,7 +66,7 @@ _You **can** combine them_
 
 ### Lists
 
-**Inordered:**
+**Unordered:**
 
     * Milk
     * Bread
@@ -96,15 +98,17 @@ Result:
 
 Result:
 
-![m'lady](http://i.imgur.com/v8IVDka.jpg)
+![M'lady meme](https://i.imgur.com/v8IVDka.jpg)
 
 ### Links
 
-    [link](http://example.com)
+    [link](https://example.com)
 
 Result:
 
-[link](http://example.com)
+[link](https://example.com)
+
+Use relative paths for other pages on this site, for example `[Names](names.md)`, and fragment links for headings, such as `[Headings](#headings)`.
 
 ### Blockquotes
 
@@ -116,6 +120,7 @@ Result:
 Result:
 
 As Kanye West said:
+
 > We're living the future so
 > the present is our past.
 
@@ -129,7 +134,11 @@ Result:
 
 ### Code Snippets
 
-    Indenting by 4 spaces will turn an entire paragraph into a code-block.
+Indenting a block by four spaces creates an indented code block. Leave a blank line before it; inside a list, the indentation is relative to the list item's content. Indented blocks do not specify a syntax-highlighting language.
+
+    .my-link {
+        text-decoration: underline;
+    }
 
 Result:
 
@@ -161,15 +170,17 @@ Result:
 
 ### Embedding HTML
 
-    <button class="button-save large">Big Fat Button</button>
+    <button type="button" class="button-save large">Big Fat Button</button>
 
 Result:
 
-<button class="button-save large">Big Fat Button</button>
+<button type="button" class="button-save large">Big Fat Button</button>
+
+This is an HTML-only demonstration button with no click handler. Raw HTML support and sanitization depend on the renderer; GitHub strips unsupported tags and attributes. Markdown inside an HTML block may require an additional extension.
 
 ## Advanced Markdown
 
-Note: Some syntax which is not standard to native Markdown. They're extensions of the language.
+These features depend on the renderer or its extensions; they are not all part of core Markdown or the formal GitHub Flavored Markdown specification.
 
 ### Strike-throughs
 
@@ -181,7 +192,7 @@ Result:
 
 ### Highlights
 
-Work in [Ghost](https://ghost.org/):
+Supported here by `pymdownx.mark`; also supported by some other renderers, including [Ghost](https://ghost.org/):
 
     ==oooh fancy==
 
@@ -191,15 +202,19 @@ Result:
 
 ### Automatic Links
 
-    https://ghost.org
+The angle-bracket form works without a bare-URL linking extension:
+
+    <https://ghost.org>
 
 Result:
 
-https://ghost.org
+<https://ghost.org>
+
+GitHub also links bare URLs such as `https://ghost.org`. Do not assume another renderer does; use `<URL>` or `[label](URL)` for a portable link.
 
 ### Markdown Footnotes
 
-Work in [Ghost](https://ghost.org/):
+Supported here by the `footnotes` extension and by several other renderers. Footnotes are not part of the formal GFM specification.
 
     The quick brown fox[^1] jumped over the lazy dog[^2].
 
@@ -215,12 +230,14 @@ The quick brown fox[^1] jumped over the lazy dog[^2].
 
 ## GitHub Flavored Markdown
 
+Tables, task lists, and strikethrough are GFM extensions. GitHub's issue links, commit links, mentions, and notifications additionally depend on the GitHub platform; they are not provided by a standalone GFM parser.
+
 ### Syntax Highlighting
 
     ```javascript
     function fancyAlert(arg) {
       if(arg) {
-        $.facebox({div:'#foo'})
+        console.log(arg);
       }
     }
     ```
@@ -230,28 +247,35 @@ Result:
 ```javascript
 function fancyAlert(arg) {
   if(arg) {
-    $.facebox({div:'#foo'})
+    console.log(arg);
   }
 }
 ```
 
 ### Task Lists
 
-    - [x] @mentions, #refs, [links](), **formatting**, and <del>tags</del> supported
+    - [x] @mentions, #refs, [links](https://example.com), **formatting**, and <del>tags</del> supported
     - [x] list syntax required (any unordered or ordered list supported)
     - [x] this is a complete item
     - [ ] this is an incomplete item
 
 Result:
 
-- [x] @mentions, #refs, [links](), **formatting**, and <del>tags</del> supported
+- [x] @mentions, #refs, [links](https://example.com), **formatting**, and <del>tags</del> supported
 - [x] list syntax required (any unordered or ordered list supported)
 - [x] this is a complete item
 - [ ] this is an incomplete item
 
 ### Tables
 
-You can create tables by assembling a list of words and dividing them with hyphens `-` (for the first row), and then separating each column with a pipe `|`:
+Separate cells with pipes `|` and put a delimiter row of at least three hyphens per column below the header. Colons in the delimiter row control alignment. Escape a literal pipe in a cell as `\|`, including inside inline code.
+
+    First Header | Second Header
+    ------------ | -------------
+    Content from cell 1 | Content from cell 2
+    Content in the first column | Content in the second column
+
+Result:
 
 First Header | Second Header
 ------------ | -------------
@@ -260,7 +284,7 @@ Content in the first column | Content in the second column
 
 ### SHA references
 
-Any reference to a commit’s SHA-1 hash will be automatically converted into a link to that commit on GitHub.
+In GitHub conversation fields, a recognized commit SHA can become a link to the commit. This does not happen automatically in repository Markdown files, wikis, or on this MkDocs site. The examples below are literal syntax demonstrations.
 
     16c999e8c71134401a78d4d46435517b2271d6ac
     mojombo@16c999e8c71134401a78d4d46435517b2271d6ac
@@ -268,31 +292,43 @@ Any reference to a commit’s SHA-1 hash will be automatically converted into a 
 
 ### Issue references within a repository
 
-Any number that refers to an Issue or Pull Request will be automatically converted into a link.
+In GitHub conversations, `#number` references an issue or pull request in the current repository. Use `owner/repo#number` for another repository; `owner#number` is not the documented cross-repository syntax. Repository Markdown files and wikis need explicit links instead.
 
     #1
-    mojombo#1
     mojombo/github-flavored-markdown#1
 
 ### Username @mentions
 
-Typing an `@` symbol, followed by a username, will notify that person to come and view the comment. This is called an “@mention”, because you’re mentioning the individual. You can also @mention teams within an organization.
+GitHub supports `@username` and `@organization/team` mentions. In eligible conversations they can generate notifications, subject to access and notification settings. A mention in a repository Markdown file, a code block, or this MkDocs page does not notify anyone.
 
 ### Emoji
 
-GitHub supports emoji! Check out the [Emoji Cheat Sheet](http://www.emoji-cheat-sheet.com/).
+GitHub supports emoji and shortcuts such as `:smile:`. This site does not enable a shortcode extension, so use the Unicode emoji itself or expect the shortcut to remain literal.
+
+References: [CommonMark](https://spec.commonmark.org/), [GFM specification](https://github.github.com/gfm/), and [GitHub's autolink documentation](https://docs.github.com/en/get-started/writing-on-github/working-with-advanced-formatting/autolinked-references-and-urls).
 
 ## Markdown Interpreters
 
 ### mkdocs
 
-todo
+MkDocs is a static-site generator, not a Markdown dialect. It uses [Python-Markdown](https://python-markdown.github.io/) and enables extensions through [`markdown_extensions` in `mkdocs.yml`](https://www.mkdocs.org/user-guide/configuration/#markdown_extensions).
+
+On this site, MkDocs supplies tables and a table of contents. The configuration additionally enables:
+
+- `footnotes` and `attr_list` for footnotes and element attributes.
+- `pymdownx.superfences`, `pymdownx.highlight`, and `pymdownx.inlinehilite` for fenced blocks and syntax highlighting.
+- `pymdownx.tasklist`, `pymdownx.mark`, `pymdownx.tilde`, and `pymdownx.caret` for task lists, highlights, strikethrough/subscripts, and superscripts.
+- `pymdownx.details`, `pymdownx.tabbed`, `pymdownx.keys`, and `pymdownx.arithmatex` for collapsible sections, tabs, key labels, and math markup.
+
+An extension can emit markup that also needs CSS or JavaScript. For example, math markup still needs a compatible math renderer to typeset it.
 
 ### Mermaid
 
 JavaScript based diagramming and charting tool that renders Markdown-inspired text definitions to create and modify diagrams dynamically.
 
 https://mermaid.js.org/
+
+Mermaid code needs a Mermaid renderer; a fenced block labelled `mermaid` alone does not guarantee a diagram. This site's configuration does not load Mermaid JavaScript.
 
 ### Argdown
 
@@ -301,4 +337,4 @@ A simple syntax for complex argumentation
 - Docs: <https://argdown.org/>
 - Source: <https://github.com/christianvoigt/argdown>
 - VS Code Extension: <https://marketplace.visualstudio.com/items?itemName=christianvoigt.argdown-vscode>
-- CLI Tool: ```npm install -g @argdown/cli```
+- CLI Tool: `npm install -g @argdown/cli`

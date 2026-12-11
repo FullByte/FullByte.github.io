@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
-modified: 2025-07-28
-description: Simple download
+modified: 2026-12-11
+description: curl examples for checked downloads, authentication, SMTP, WebDAV, JSON requests, headers, and timing.
 tags:
 - Tech
 - Tools
@@ -20,41 +20,47 @@ tags:
 | Windows       | `scoop install curl`                                                 |
 | Ubuntu        | `sudo apt -y install curl`                                           |
 
+Unless labelled otherwise, multiline examples use **Bash/POSIX shell syntax**, not PowerShell/CMD. On Windows, use `curl.exe` to select the native client explicitly and adapt shell quoting/continuations as needed.
+
+curl normally treats HTTP 4xx/5xx responses as completed transfers. Use `--fail` (or `--fail-with-body`, curl 7.76+) and `--show-error` when failures must be visible. Set suitable connection/overall timeouts for automation. Keep certificate verification enabled; `-k`/`--insecure` is not a normal fix for TLS errors.
+
 ## Downloading Files
 
 Simple download
 
 ```sh
-curl -O https://example.com/file.zip
+curl --fail --show-error -O https://example.com/file.zip
 ```
 
 Download with output filename
 
 ```sh
-curl -o myfile.zip https://example.com/file.zip
+curl --fail --show-error -o myfile.zip https://example.com/file.zip
 ```
 
 Use -L to follow redirects:
 
 ```sh
-curl -L https://example.com
+curl --fail --show-error -L --proto '=https' --proto-redir '=https' https://example.com
 ```
+
+`-O` uses the filename from the URL; `-o` selects a local name. Downloads can overwrite existing files, and interrupted transfers may leave partial output. Use fresh destinations and verify expected checksums/signatures; a successful HTTP download does not validate the file. The redirect options above disallow a downgrade to HTTP.
 
 ## Authentication
 
-Example of using curl with basic auth credentials
+Use HTTPS for Basic authentication and let curl prompt for the password rather than placing it in shell history/process arguments:
 
 ``` sh
-curl -u username:password staging.example.com
+curl --fail --show-error --user username https://staging.example.com/
 ```
 
 ## Send Mail
 
-Please note: Gmail no longer supports "less secure apps." Use [App Passwords](https://support.google.com/accounts/answer/185833) instead.
+Gmail no longer supports its old "less secure apps" setting. Prefer OAuth-capable applications; for this SMTP example, use an [App Password](https://support.google.com/accounts/answer/185833) **if your account permits one**. It requires 2-Step Verification and may be unavailable under organisation/security policies. Enter it at curl's password prompt, not in the command:
 
 ``` sh
-curl --ssl-reqd --url 'smtps://smtp.gmail.com:465' \
---user 'username@gmail.com:app_password' \
+curl --ssl-reqd --crlf --url 'smtps://smtp.gmail.com:465' \
+--user 'username@gmail.com' \
 --mail-from 'username@gmail.com' \
 --mail-rcpt 'john@example.com' \
 --upload-file mail.txt
@@ -72,18 +78,18 @@ I’m sending this mail with curl thru my gmail account.
 Bye!
 ```
 
-Use [--netrc-file](https://everything.curl.dev/usingcurl/netrc) instead of credentials in curl command for better security.
+For unattended HTTP requests, [--netrc-file](https://everything.curl.dev/usingcurl/netrc) avoids credentials in command arguments, but stores them **as plaintext in a file**. Restrict access (`chmod 600 ~/.netrc` on Unix; appropriate file ACLs on Windows), keep it out of Git, and do not enable verbose/trace logging with secrets.
 
 Example:
 
 ``` sh
-curl --netrc-file ~/.netrc staging.example.com
+curl --fail --show-error --netrc-file "$HOME/.netrc" https://staging.example.com/
 ```
 
 ``` txt
 machine staging.example.com
 login username
-password password
+password REPLACE_WITH_YOUR_SECRET
 ```
 
 ## WebDAV
@@ -91,36 +97,50 @@ password password
 Create directories on WebDAV:
 
 ``` sh
-curl -X MKCOL 'http://your.server/uploads/nested_folder1' --user 'name:pwd'
+curl --fail --show-error -X MKCOL 'https://dav.example.com/uploads/nested_folder1' --user username
 ```
+
+The parent collection must already exist unless the server supports a separate recursive operation. A collection name is not a local filesystem path.
 
 Upload a file via WebDAV:
 
 ``` sh
-curl -T file.txt 'http://your.server/uploads/file.txt' --user 'username:password'
+curl --fail --show-error -T file.txt 'https://dav.example.com/uploads/file.txt' --user username
 ```
 
-Upload all files in folder (directories must exist):
+Upload files recursively (**Bash, Python 3, and `find` required**; remote directories must already exist). Review the folder first: `find` includes hidden files and does not honour `.gitignore`. Keep credentials/secrets outside the upload tree. Configure the WebDAV host's credentials in the protected `.netrc` file first. Encode relative paths so spaces, `#`, `?`, and non-ASCII filenames do not change the URL:
 
-``` sh
-cd local_folder_to_upload && find . -type f -exec curl -T {} 'http://your.server/uploads/{}' --user 'username:password' \;
+``` bash
+set -o pipefail
+cd local_folder_to_upload || exit 1
+base_url='https://dav.example.com/uploads'
+find . -type f -print0 |
+while IFS= read -r -d '' file; do
+  remote_path=$(python3 -c 'import sys; from urllib.parse import quote; print(quote(sys.argv[1], safe="/"))' "${file#./}") || exit 1
+  curl --fail --show-error --netrc-file "$HOME/.netrc" \
+    --upload-file "$file" "$base_url/$remote_path" || exit 1
+done
 ```
 
 ## Random Examples
 
 ### Check network range
 
-Example to check /24 range in "abuseipdb.com" for the last 3 days
+Example to query AbuseIPDB's **check-block** endpoint for reports on a `/24` range in the last 3 days. `203.0.113.0/24` is a documentation-only range; replace it with the actual network you intend to query. Set `ABUSEIPDB_KEY` from your secret store first. API access/rate limits depend on your plan.
 
 ``` sh
+: "${ABUSEIPDB_KEY:?Set ABUSEIPDB_KEY first}"
+set -o pipefail
 DAYS=3
-curl -s -G "https://api.abuseipdb.com/api/v2/check-block" \
-  --data-urlencode "network=123.123.123.1/24" \
+curl --fail --silent --show-error -G "https://api.abuseipdb.com/api/v2/check-block" \
+  --data-urlencode "network=203.0.113.0/24" \
   -d "maxAgeInDays=$DAYS" \
-  -H "Key: apikeyfromabuseipdb.com" \
+  -H "Key: ${ABUSEIPDB_KEY}" \
   -H "Accept: application/json" \
-  | jq '.data.reportedAddress'
+  | jq -e '.data.reportedAddress'
 ```
+
+`pipefail` keeps a failed curl request from being hidden by the pipeline's last command. Reported addresses are reputation data, not a definitive verdict on a host. See the [API documentation](https://docs.abuseipdb.com/#check-block-endpoint).
 
 If you don't have jq installed:
 
@@ -129,35 +149,41 @@ If you don't have jq installed:
 
 ### Inspect headers
 
-If you want to inspect the headers of a response from some endpoint include the `-I` flag and `curl` will return just the headers.
+`-I` sends a **HEAD request**, not a GET with its body hidden. Servers may handle HEAD differently or reject it:
 
 ``` sh
-curl -I localhost:3000/posts
+curl --fail --show-error -I http://localhost:3000/posts
 ```
 
 or a verbose setting:
 
 ``` sh
-curl -v localhost:3000/posts
+curl --fail --show-error -v http://localhost:3000/posts
 ```
+
+`-v` is diagnostic output, not a headers-only request; it can reveal sensitive headers. To inspect headers from an actual GET, use `curl --fail --show-error --dump-header - --output /dev/null http://localhost:3000/posts` (use `NUL` instead of `/dev/null` in native Windows commands).
 
 ### Request JSON
 
 Query a website e.g. request a JSON response from cloudflare-dns.com on TXT records of the domain 0xfab1.net
 
 ``` sh
-curl -s -H 'accept: application/dns-json' 'https://cloudflare-dns.com/dns-query?name=0xfab1.net&type=TXT'
+curl --fail --silent --show-error -H 'accept: application/dns-json' 'https://cloudflare-dns.com/dns-query?name=0xfab1.net&type=TXT'
 ```
+
+The `Accept` header requests a representation; it does not force an arbitrary server to return JSON. Check the HTTP status, content type, and response body.
 
 ### Send JSON
 
 This command sends a POST request with JSON data.
 
 ``` sh
-curl -X POST https://api.example.com/posts \
+curl --fail --show-error https://api.example.com/posts \
 -H 'Content-Type: application/json' \
 -d '{"title":"Hello","body":"Curl"}'
 ```
+
+`-d` already selects POST. Use `--data-binary @payload.json` when a JSON file's contents must be sent without `-d`'s file-input newline handling. Supported curl versions also offer `--json` to set JSON headers automatically.
 
 ### Timing
 
@@ -166,33 +192,33 @@ This command measures the performance of a request.
 It shows:
 
 - DNS lookup time (time_namelookup)
-- TCP connection time (time_connect)
-- total request duration (time_total)
+- Time from start until the TCP connection completes (time_connect, including earlier lookup time)
+- Total request duration (time_total)
 
 The response body is ignored (-o /dev/null).
 
 ``` sh
-curl -w "@-" -o /dev/null -s "https://example.com" <<'EOF'
+curl --fail --show-error -w "@-" -o /dev/null -s "https://example.com" <<'EOF'
 time_namelookup: %{time_namelookup}\n
 time_connect: %{time_connect}\n
 time_total: %{time_total}\n
 EOF
 ```
 
+These values are cumulative milestones, not independent phases. For an HTTPS request, `%{time_appconnect}` gives the TLS-completion milestone; subtract earlier milestones to estimate phase durations. Redirects, reuse, and proxies affect interpretation.
+
 ### Using a proxy
 
 Route the request through a proxy server (`http://proxyserver:port`).
-This is useful for debugging, bypassing restrictions, or accessing internal networks.
+This is useful for approved debugging or accessing networks through a configured proxy. A proxy can see connection metadata and any unencrypted HTTP traffic; it is not automatically an anonymity service.
 
 ``` sh
-curl -x http://proxyserver:port https://example.com
+curl --fail --show-error -x http://proxy.example.com:8080 https://example.com
 ```
 
 ### More
 
 - [Use curl with ssl](https://curl.se/docs/sslcerts.html)
-
-Absolutely! Here’s the technical blog section in **Markdown**:
 
 ## Is cURL in PowerShell an alias or the real deal?
 
@@ -215,8 +241,16 @@ else {
 }
 ```
 
-Just run this script in your PowerShell window, and you’ll immediately know whether `curl` is an alias or the real command-line tool. If it’s an alias and you need the actual cURL, you can always remove the alias for your session with:
+Prefer calling `curl.exe` directly; there is no need to alter your shell aliases:
 
 ```ps1
-Remove-Item alias:curl
+curl.exe --version
+```
+
+If you deliberately want to remove an existing alias for the current session, first confirm that it exists. This can affect scripts expecting `Invoke-WebRequest`:
+
+``` ps1
+if (Test-Path Alias:curl) {
+    Remove-Item Alias:curl
+}
 ```

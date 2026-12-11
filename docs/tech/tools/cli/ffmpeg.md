@@ -11,6 +11,8 @@ tags:
 
 FFmpeg is a great tool and here are some examples.
 
+Examples are independent: adapt input/output names and check codec support with `ffmpeg -encoders` and filter support with `ffmpeg -filters`. Keep originals; `-y` overwrites without prompting, whereas `-n` refuses overwrites. Bash examples using `grep` are not native PowerShell commands.
+
 | What          | Where                                   |
 |---------------|-----------------------------------------|
 | Official Page | <https://ffmpeg.org/>                   |
@@ -40,8 +42,10 @@ ffprobe -v error -select_streams v:0 -show_entries stream=codec_name -of default
 Change the title of input.mp4 to "My Title"
 
 ``` sh
-ffmpeg -i input.mp4 -map_metadata -1 -metadata title="My Title" -c:v copy -c:a copy output.mp4
+ffmpeg -i input.mp4 -map 0 -map_metadata -1 -metadata title="My Title" -c copy output.mp4
 ```
+
+`-map 0` preserves all streams if the destination container supports them; otherwise select compatible streams explicitly. `-map_metadata -1` disables global metadata copying, not every stream's metadata or identifying content. Chapters, stream tags and embedded data need separate review; this is not a privacy-sanitization guarantee.
 
 Get a list of audio/video/subtitle encoders
 
@@ -67,27 +71,38 @@ Analyze video frames, timecode and metadata
 ffmpeg -i input.mp4 -vf showinfo -f null -
 ```
 
-Check if all mp4s in a folder are fine
+Decode the video/audio streams of all MP4 files in a folder, reporting failures (PowerShell). This is a decode check, not proof of complete content, correct subtitles or visual quality:
 
 ``` ps1
-Get-ChildItem -Filter "*.mp4" | ForEach-Object { Write-Host "Checking: $($_.Name)"; ffmpeg -v error -i $_.FullName -f null - 2>&1 | Where-Object { $_ -ne '' } | ForEach-Object { Write-Host $_ } }
+$failed = @()
+Get-ChildItem -File -Filter "*.mp4" | ForEach-Object {
+    Write-Host "Checking: $($_.Name)"
+    ffmpeg.exe -v error -xerror -err_detect explode -i $_.FullName -map "0:v?" -map "0:a?" -f null -
+    if ($LASTEXITCODE -ne 0) {
+        $failed += $_.FullName
+    }
+}
+if ($failed.Count -gt 0) {
+    throw "Decode checks failed: $($failed -join ', ')"
+}
 ```
 
 ## Download video streams
 
-Locate the playlist file, e.g. using Chrome > F12 > Network > Filter: m3u8
-Download and concatenate the video fragments:
+For streams you are authorized to save, locate the playlist, e.g. Chrome > F12 > Network > Filter: m3u8. Download and concatenate the fragments:
 
 ``` sh
 ffmpeg -protocol_whitelist "file,http,https,tcp,tls" -i "playlist.m3u8" -c copy -bsf:a aac_adtstoasc output.mp4
 ```
 
+Only process trusted playlists: the protocol whitelist permits referenced local files and network URLs, not just the initial playlist. This example does not bypass DRM or grant recording rights. `aac_adtstoasc` is relevant to AAC streams; adapt codecs/container for other media.
+
 ## Time Lapse Helper
 
-This example will shorten a given video to create a time lapse video. The video quality in this example will be reduced to VGA and reduce image quality. If the video is to slow/fast change the value for `thumbnail=100`.
+Select one representative frame per batch of 100 input frames, scale to VGA and play the results at 25 fps. This is frame-batch sampling, not an exact interval in seconds; change the batch size or playback rate to adjust speed. Audio is omitted.
 
 ``` sh
-ffmpeg -i input.mp4 -vf "scale=vga,thumbnail=100,split[a][b],[b]palettegen=reserve_transparent=0:stats_mode=single[b];[a][b]paletteuse=new=1,settb=1/25,setpts=N" output.mp4
+ffmpeg -i input.mp4 -an -vf "thumbnail=100,scale=vga,setpts=N/(25*TB),fps=25" -c:v libx264 -pix_fmt yuv420p output.mp4
 ```
 
 **Extract frames for timelapse**
@@ -103,19 +118,19 @@ Change the value `fps=1/5` to whatever works best (fps=1/5 = every 5 seconds one
 Extract all frames
 
 ``` sh
-ffmpeg -i input.mp4 -vf -vsync 0 output%d.png
+ffmpeg -i input.mp4 -fps_mode passthrough output%d.png
 ```
 
 Extract all frames in a given timeframe e.g.: between 3 and 5 seconds as well as 55 and 60 seconds:
 
 ``` sh
-ffmpeg -i input.mp4 -vf select='between(t,3,5)+between(t,55,60)' -vsync 0 output%d.png
+ffmpeg -i input.mp4 -vf "select=between(t\,3\,5)+between(t\,55\,60)" -fps_mode passthrough output%d.png
 ```
 
 Extract only one frame per second:
 
 ``` sh
-ffmpeg -i in.mp4 -fps=1 -vsync 0 out%d.png
+ffmpeg -i input.mp4 -vf "fps=1" out%d.png
 ```
 
 Extract only one frame
@@ -132,17 +147,17 @@ This example will create a video based on pictures as input. In this case the fi
 ffmpeg -framerate 30 -start_number 11021 -i "E:\path\G%07d.jpg" -c:v libx264 "E:\path\output.mp4"
 ```
 
-**GIF video summery**
+**GIF video summary**
 
 ``` sh
-ffmpeg -i input.mp4 -vf "scale=vga,thumbnail=100,split[a][b],[b]palettegen=reserve_transparent=0:stats_mode=single[b];[a][b]paletteuse=new=1,settb=1/25,setpts=N" output.gif
+ffmpeg -i input.mp4 -vf "thumbnail=100,scale=vga,setpts=N/(25*TB),fps=25,split[a][b];[b]palettegen[p];[a][p]paletteuse" -loop 0 output.gif
 ```
 
 ## Add Subtitles
 
-Add the subtitles to the video file (not just overlay).
+Burn subtitles into the video pixels. This requires re-encoding and is different from adding a selectable subtitle stream.
 
-Run``` sh``` to see if "--enable-libass" is listed under section "configuration:". If not you need to get libass/enable libass.
+Run `ffmpeg -buildconf` and `ffmpeg -filters` to check for libass support and the `ass`/`subtitles` filters. Installing libass alone does not add those filters to an FFmpeg build that lacks them.
 
 Convert the subtitles to .ass format, then use them for a video filter:
 
@@ -151,17 +166,17 @@ ffmpeg -i sub.srt sub.ass
 ffmpeg -i video_nosub.mp4 -vf ass=sub.ass video_withsub.mp4
 ```
 
-## Manupulate Sound
+## Manipulate Sound {#manupulate-sound}
 
 **Remove audio**
 
 ``` sh
-ffmpeg -i input.mp4 -map 0:v -c copy -y output.mp4 
+ffmpeg -i input.mp4 -map 0:v -c copy output.mp4
 ```
 
 **Overwrite sound with silence**
 
-To replace all audio with silence between 30 sec and 1min and 30 sec (=90 sec):
+Mute the automatically selected audio stream between 30 seconds and 90 seconds. For multiple audio tracks, select and filter each required track explicitly:
 
 ``` sh
 ffmpeg -i input.mp4 -vcodec copy -af "volume=enable='between(t,30,90)':volume=0" output.mp4
@@ -170,13 +185,15 @@ ffmpeg -i input.mp4 -vcodec copy -af "volume=enable='between(t,30,90)':volume=0"
 **Replace Audio with music**
 
 ``` sh
-ffmpeg -y -stream_loop -1 -i "input_music.mp3" -i "input_video.mp4" -map 0:a:0 -map 1:v:0 -c:v copy -c:a aac -ac 2 -shortest output.mp4
+ffmpeg -stream_loop -1 -i "input_music.mp3" -i "input_video.mp4" -map 0:a:0 -map 1:v:0 -c:v copy -c:a aac -ac 2 -shortest output.mp4
 ```
 
 **Add Music to loop through the whole video**
 
+Mix an existing audio track with looping music; default mix normalization reduces clipping risk. This requires an audio track in the video. Use the replacement example above for a silent video.
+
 ``` sh
-ffmpeg -i input_video.mp4 -filter_complex "amovie=input_music.mp3:loop=0,asetpts=N/SR/TB[input_music];[0][input_music]amix=duration=shortest,volume=2.0" output.mp4
+ffmpeg -i input_video.mp4 -stream_loop -1 -i input_music.mp3 -filter_complex "[0:a:0][1:a:0]amix=inputs=2:duration=longest:dropout_transition=0[a]" -map 0:v:0 -map "[a]" -c:v copy -c:a aac -shortest output.mp4
 ```
 
 **Add audio file to video**
@@ -184,26 +201,26 @@ ffmpeg -i input_video.mp4 -filter_complex "amovie=input_music.mp3:loop=0,asetpts
 Mux video.mp4 and audio.mp4 to output.mp4. The -shortest option will cause the output duration to match the duration of the shortest input stream.
 
 ``` sh
-ffmpeg -i video.mp4 -i audio.mp4 -c copy -map 0:0 -map 1:1 -shortest output.mp4
+ffmpeg -i video.mp4 -i audio.mp4 -c copy -map 0:v:0 -map 1:a:0 -shortest output.mp4
 ```
 
 **Delay audio**
 
-In this example by 3.14 seconds
+Shift audio timestamps by 3.14 seconds using the same input twice. With stream copy, this is a timestamp offset rather than an audio filter inserting silence:
 
 ``` sh
-ffmpeg -i input.mp4 -itsoffset 3.14 -i in.mp4 -map 0:v -map 1:a -vcodec copy -acodec copy output.mp4
+ffmpeg -i input.mp4 -itsoffset 3.14 -i input.mp4 -map 0:v:0 -map 1:a:0 -c copy output.mp4
 ```
 
 ## Stream Video
 
 ### Stream local file to RTMP
 
-The command below takes an input.mp4 file and streams it over the [RTMP protocol](https://ffmpeg.org/ffmpeg-all.html#rtmp). The -listen 1 parameter instructs FFmpeg to wait for an incoming connection. Once a client, such as ffplay, VLC, or any RTMP-compatible video player, connects, FFmpeg begins transmitting the video frames over RTMP. The -c copy parameter ensures that FFmpeg streams the video without re-encoding, preserving the original size, bitrate, and encoding.
+The command below serves a file over [RTMP](https://ffmpeg.org/ffmpeg-all.html#rtmp) to a single incoming client. This is not a multi-client streaming server. Loopback binding limits access to this machine; do not expose it publicly without a properly secured server. Stream copy requires video/audio codecs supported by FLV/RTMP (commonly H.264/AAC).
 
 ``` sh
 # RTMP server
-ffmpeg -re -i input.mp4 -listen 1 -c copy -f flv rtmp://localhost/live
+ffmpeg -re -i input.mp4 -listen 1 -c copy -f flv rtmp://127.0.0.1/live
 
 # RTMP client
 ffplay rtmp://127.0.0.1/live
@@ -216,6 +233,8 @@ ffplay rtmp://127.0.0.1/live
 Underwater videos usually suffer from color loss, decreased contrast, and color shifts due to water absorption and scattering.
 
 Using color correction and other enhancements with ffmpeg can significantly improve visual quality:
+
+These are starting points, not calibrated corrections. They cannot recover colours or detail that the camera did not capture; adjust carefully to avoid clipping and unnatural colour.
 
 | **Problem**                   | **Solution**                      | **ffmpeg Command**                                                                                                                                             |
 | ----------------------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -241,6 +260,8 @@ If the result is no good, try adjusting
 
 ### Stack Videos in a Grid
 
+Normalize dimensions, frame rates and pixel formats as needed. Horizontal stacks need matching heights; vertical stacks need matching widths. These examples stack video, not mix all input audio tracks.
+
 - 2 Videos Horizontally: ```ffmpeg -i input0.mp4 -i input1.mp4 -filter_complex hstack=inputs=2 horizontal-stacked-output.mp4```
 - 2 Videos Vertically: ```ffmpeg -i input0.mp4 -i input1.mp4 -filter_complex vstack=inputs=2 vertical-stack-output.mp4```
 - Videos of Different Lengths: ```ffmpeg -i input0.mp4 -i input1.mp4 -filter_complex hstack=inputs=2:shortest=1 shortest-output.mp4```
@@ -254,27 +275,27 @@ ffmpeg -i input0.mp4 -i input1.mp4 -i input2.mp4 -i input3.mp4 -i input4.mp4 -i 
 
 ### Trim video
 
-- Without re-encoding: ```ffmpeg -ss [start] -i input.mp4 -t [duration] -c copy output.mp4```
-- With re-encoding: ```ffmpeg -ss [start] -i input.mp4 -t [duration] -c:v libx264 -c:a aac -strict experimental -b:a 128k output.mp4```
+- Without re-encoding (keyframe-limited, not guaranteed frame-accurate): ```ffmpeg -ss 00:00:10 -i input.mp4 -t 5 -c copy output.mp4```
+- With re-encoding (5 seconds starting at 10 seconds): ```ffmpeg -ss 00:00:10 -i input.mp4 -t 5 -c:v libx264 -c:a aac -b:a 128k output.mp4```
 - GIF from a special section (change "-ss 5.0 -t 3.2"): ```ffmpeg -ss 5.0 -t 3.2 -i input.mp4 -vf "fps=12,scale=480:-1:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse" -loop 0 output.gif```
 
 ### Delay audio/video
 
 To fix audio/video sync you can delay either video or audio.
 
-- Delay video by 3.14 seconds: ```ffmpeg -i input.mp4 -itsoffset 3.14 -i in.mp4 -map 1:v -map 0:a -vcodec copy -acodec copy output.mp4```
+- Delay video timestamps by 3.14 seconds: ```ffmpeg -i input.mp4 -itsoffset 3.14 -i input.mp4 -map 1:v:0 -map 0:a:0 -c copy output.mp4```
 
 ### Rotate a video
 
 For a 90 degrees rotation use one of the following options:
 
-0 = 90CounterCLockwise and Vertical Flip (default)
-1 = 90Clockwise
-2 = 90CounterClockwise
-3 = 90Clockwise and Vertical Flip
+- 0 = 90 degrees counterclockwise and vertical flip
+- 1 = 90 degrees clockwise
+- 2 = 90 degrees counterclockwise
+- 3 = 90 degrees clockwise and vertical flip
 
 - Example: ```ffmpeg -i input.mp4 -vf "transpose=1" output.mp4```
-- 180 degrees run this command: ```ffmpeg -i input.mp4 -vf "transpose=2,transpose=2 output.mp4"```
+- 180 degrees: ```ffmpeg -i input.mp4 -vf "transpose=2,transpose=2" output.mp4```
 
 ## Draw with FFMPEG
 
@@ -322,84 +343,99 @@ duration 2
 file '/path/to/pics/pic4.png'
 ```
 
-The last image has to be specified twice and the 2nd time without any duration.
+Repeat the last image without a duration so its preceding duration is honored. The extra final frame can extend the encoded duration slightly. All images should have compatible dimensions.
 
 Then use [ffmpeg](https://trac.ffmpeg.org/wiki/Slideshow) [concat](https://ffmpeg.org/ffmpeg-formats.html#concat) and reference your `input.txt`:
 
 ``` sh
-ffmpeg -f concat -i input.txt -vsync vfr -pix_fmt yuv420p output.mp4
+ffmpeg -f concat -safe 0 -i input.txt -fps_mode vfr -pix_fmt yuv420p output.mp4
 ```
+
+`-safe 0` permits the absolute paths above: use it only with a trusted list you created. Relative paths in a concat list resolve relative to that list, not necessarily your shell's directory.
 
 Alternatively create an animated WebP with numbered PNGs:
 
 ``` sh
-ffmpeg -r 1 -i /%d.png -vcodec libwebp -pix_fmt yuv420p -loop 0 -r 1 output.webp
+ffmpeg -framerate 1 -i "%d.png" -c:v libwebp_anim -pix_fmt yuv420p -loop 0 output.webp
 ```
 
 Or create a looping WebP animation with numbered PNGs:
 
 ``` sh
-ffmpeg -i /%d.png -vcodec libwebp -pix_fmt yuv420p -loop 0 -s 720:720 -quality 50 output.webp
+ffmpeg -framerate 1 -i "%d.png" -vf "scale=720:720:force_original_aspect_ratio=decrease,pad=720:720:(ow-iw)/2:(oh-ih)/2" -c:v libwebp_anim -pix_fmt yuv420p -loop 0 -quality 50 output.webp
 ```
+
+Numbered inputs are consecutive files such as `1.png`, `2.png`, ... in the current directory. `-framerate 1` gives one second per image; the second example fits and pads to 720 by 720 without stretching. The build needs the `libwebp_anim` encoder.
 
 ## Resize Video
 
-- Smaller MP4 (with sound) e.g. for Messenger: ```ffmpeg -i input.mp4 -vf "scale=-2:480" -c:v libx264 -preset slow -crf 21 -profile:v baseline -level 3.0 -pix_fmt yuv420p -r 25 -g 50 -c:a aac -b:a 160k -r:a 44100 -f mp4 output.mp4```
+- Smaller MP4 (with sound) e.g. for Messenger: ```ffmpeg -i input.mp4 -vf "scale=-2:480" -c:v libx264 -preset slow -crf 21 -profile:v baseline -pix_fmt yuv420p -r 25 -g 50 -c:a aac -b:a 160k -ar 44100 -f mp4 output.mp4```
 - Smaller MP4 (no sound) e.g. for Messenger: ```ffmpeg -i input.mp4 -an -vf "scale=vga" messenger.mp4```
-- Video scaling for upload limitations: ```ffmpeg -i input.mp4 -vf "scale=iw/2:ih/2" output.mp4```
+- Video scaling for upload limitations (approximately half-size, rounded to even dimensions): ```ffmpeg -i input.mp4 -vf "scale=trunc(iw/4)*2:trunc(ih/4)*2" output.mp4```
 
 ## Convert Video
 
 - AVI to MKV ([H.264](https://trac.ffmpeg.org/wiki/Encode/H.264)): ```ffmpeg -i input.avi -c:v libx264 -preset slow -crf 15 output.mkv```
-- GIF to MP4: ```ffmpeg -i input.gif -filter_complex "[0:v] fps=15" -vsync 0 -f mp4 -pix_fmt yuv420p output.mp4```
+- GIF to MP4: ```ffmpeg -i input.gif -vf "fps=15,scale=trunc(iw/2)*2:trunc(ih/2)*2" -c:v libx264 -pix_fmt yuv420p output.mp4```
 - GIF to MP4 alt: ```ffmpeg -i input.gif -movflags faststart -pix_fmt yuv420p -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" output.mp4```
 - MP4 to GIF: ```ffmpeg -i input.mp4 -vf "fps=12,scale=480:-1:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse" -loop 0 output.gif```
-- VOB to MKV: ```ffmpeg -analyzeduration 100M -probesize 100M -i input.vob -map 0:1 -map 0:2 -codec:v libx264 -crf 21 -codec:a libmp3lame -qscale:a 2 -threads 10 output.mkv```
-- MP4 to webp: ```ffmpeg -i input.mp4 -vf "fps=30,scale=720:-1:flags=lanczos" -vcodec libwebp -lossless 0 -compression_level 6 -q:v 50 -loop 0 -preset picture -an -vsync 0 output.webp```
-- MOV to MP4: ```ffmpeg -i input.mov -vcodec h264 -acodec mp2 output.mp4```
-- MKV to MP4: ```ffmpeg -y -i 'input.mkv' -c copy -c:a aac 'output.mp4'```
+- VOB to MKV: ```ffmpeg -analyzeduration 100M -probesize 100M -i input.vob -map 0:v:0 -map 0:a:0 -codec:v libx264 -crf 21 -codec:a libmp3lame -qscale:a 2 -threads 10 output.mkv```
+- MP4 to WebP: ```ffmpeg -i input.mp4 -vf "fps=30,scale=720:-2:flags=lanczos" -c:v libwebp_anim -lossless 0 -compression_level 6 -q:v 50 -loop 0 -preset picture -an output.webp```
+- MOV to MP4: ```ffmpeg -i input.mov -c:v libx264 -pix_fmt yuv420p -c:a aac -movflags +faststart output.mp4```
+- MKV to MP4 (requires MP4-compatible video): ```ffmpeg -i input.mkv -c copy -c:a aac output.mp4```
 
-``` sh
+Two-pass AV1 example (Bash). Keep video settings identical between passes; `200k` is only an illustrative bitrate. `-f null -` discards pass-one output on both Unix and Windows, without mixing CMD's `^` with Bash. Pass logs use the `av1-pass` prefix; use distinct prefixes for concurrent jobs.
+
+``` bash
 # Pass 1
-ffmpeg -i input.mp4 -c:v libaom-av1 -b:v 200k -filter:v scale=720:-1 -strict experimental -cpu-used 1 -tile-columns 2 -row-mt 1 -threads 8 -pass 1 -f mp4 NUL && ^
+ffmpeg -i input.mp4 -map 0:v:0 -an -c:v libaom-av1 -pix_fmt yuv420p -b:v 200k -vf "scale=720:-2" -cpu-used 1 -tile-columns 2 -row-mt 1 -threads 8 -passlogfile av1-pass -pass 1 -f null - &&
 # Pass 2
-ffmpeg -i input.mp4 -pix_fmt yuv420p -movflags faststart -c:v libaom-av1 -b:v 200k -filter:v scale=720:-1 -strict experimental -cpu-used 1 -tile-columns 2 -row-mt 1 -threads 8 -pass 2 output.mp4
+ffmpeg -i input.mp4 -map 0:v:0 -map "0:a:0?" -c:v libaom-av1 -pix_fmt yuv420p -b:v 200k -vf "scale=720:-2" -cpu-used 1 -tile-columns 2 -row-mt 1 -threads 8 -passlogfile av1-pass -pass 2 -c:a aac -movflags +faststart output.mp4
 ```
 
 Script to convert a video into gif
 
-``` sh
+``` bash
 function video_to_gif {
+  if (( $# < 2 || $# > 5 )); then
+    printf 'Usage: video_to_gif INPUT OUTPUT [FPS [WIDTH [LOOP]]]\n' >&2
+    return 1
+  fi
   local input="$1"
   local output="$2"
   local fps="${3:-10}"
   local scale="${4:-1080}"
   local loop="${5:-0}"
 
-  ffmpeg -i "${input}" -vf "setpts=PTS/1,fps=${fps},scale=${scale}:-2:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse" -loop $loop "${output}"
+  if [[ ! "$fps" =~ ^[1-9][0-9]*$ || ! "$scale" =~ ^[1-9][0-9]*$ || ! "$loop" =~ ^(-1|0|[1-9][0-9]{0,4})$ ]] ||
+     (( loop > 65535 )); then
+    printf 'FPS and width must be positive integers; loop must be -1 through 65535.\n' >&2
+    return 1
+  fi
+  ffmpeg -i "$input" -vf "fps=${fps},scale=${scale}:-2:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse" -loop "$loop" "$output"
 }
 ```
 
-Export all video frames as images
+Export all video frames as images (create `frames` first). In a CMD batch file, double `%` in the image pattern; `%1` is a CMD argument placeholder, not a Bash input filename.
 
 ``` sh
-ffmpeg -i "%1" frames/out-%03d.jpg
+ffmpeg -i input.mp4 -fps_mode passthrough frames/out-%03d.jpg
 ```
 
 Remove GoPro TimeCode from MP4
 
-The command `-write_tmcd 0` will ensure not to write the timecode to the output file
+Select only video/audio to omit a GoPro's separate data/timecode stream, and disable creation of an MP4 timecode track. This does not remove timecode burned into pixels or every metadata tag:
 
 ``` sh
-ffmpeg -i input.mp4  -c:a copy -c:v copy -write_tmcd 0 output.mp4
+ffmpeg -i input.mp4 -map "0:v?" -map "0:a?" -c copy -write_tmcd 0 output.mp4
 ```
 
 ### VOB preparation
 
-To merge multiple VOB files simple run:
+To byte-join consecutive segments of the **same unencrypted DVD title**, list them in order and exclude menu files such as `VTS_01_0.VOB`. This is not a general way to merge unrelated videos or bypass copy protection:
 
-- Windows: ```copy /b *.vob fullvideo.vob```
-- Linux: ```cat VTS_O1_*.VOB | pv | dd of=output.vob```
+- Windows CMD: ```copy /b VTS_01_1.VOB+VTS_01_2.VOB+VTS_01_3.VOB+VTS_01_4.VOB fullvideo.vob```
+- Bash: ```cat VTS_01_1.VOB VTS_01_2.VOB VTS_01_3.VOB VTS_01_4.VOB > fullvideo.vob```
 
 It is also possible to use ffmpeg :)
 
@@ -410,34 +446,68 @@ ffmpeg -i "concat:VTS_01_1.VOB|VTS_01_2.VOB|VTS_01_3.VOB|VTS_01_4.VOB" -f mpeg -
 Get information about the VOB file in order to get the right audio and video streams:
 
 ``` sh
-ffmpeg.exe -i fullvideo.vob
+ffprobe fullvideo.vob
 ```
 
 Then map the right video and audio streams and create an MKV file e.g.:
 
 ``` sh
-ffmpeg -analyzeduration 100M -probesize 100M -i input.vob -map 0:1 -map 0:2 -codec:v libx264 -crf 21 -codec:a libmp3lame -qscale:a 2 -threads 10 output.mkv
+ffmpeg -analyzeduration 100M -probesize 100M -i fullvideo.vob -map 0:v:0 -map 0:a:0 -codec:v libx264 -crf 21 -codec:a libmp3lame -qscale:a 2 -threads 10 output.mkv
 ```
+
+These mappings select the first video and audio streams regardless of their absolute indices. Inspect `ffprobe` output and select another audio track explicitly if needed.
 
 ### Convert many GIF in one folder
 
+Existing outputs are checked explicitly: some FFmpeg builds return zero even when `-n` refuses an overwrite.
+
 ``` ps1
-Get-ChildItem -file -Path * -Include *.gif | Foreach-Object { ffmpeg -i ('"' + $_.Name + '"') -movflags faststart -pix_fmt yuv420p -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" ('"' + $_.BaseName + '.mp4"') }
+$failed = @()
+Get-ChildItem -File -Filter "*.gif" | ForEach-Object {
+    $output = Join-Path $_.DirectoryName ($_.BaseName + ".mp4")
+    if (Test-Path -LiteralPath $output) {
+        Write-Warning "Refusing to overwrite: $output"
+        $failed += $_.FullName
+        return
+    }
+    ffmpeg.exe -n -i $_.FullName -movflags +faststart -pix_fmt yuv420p -vf "scale=trunc(iw/2)*2:trunc(ih/2)*2" $output
+    if ($LASTEXITCODE -ne 0) {
+        $failed += $_.FullName
+    }
+}
+if ($failed.Count -gt 0) {
+    throw "GIF conversion failed: $($failed -join ', ')"
+}
 ```
 
 ## Convert to Audio
 
-- WAV to MP4: ```ffmpeg -i 'audio.wav' -vn -acodec libfaac -ab BITRATE 'audio.mp4'```
+- WAV to M4A (audio-only MP4): ```ffmpeg -i audio.wav -vn -c:a aac -b:a 192k audio.m4a```
 - MP4 to WAV: ```ffmpeg -i input.mp4 -vn -acodec pcm_s16le -ar 44100 -ac 2 output.wav```
-- MP4 to FLAC: ```ffmpeg -i input.mp4 -acodec flac -bits_per_raw_sample 16 -ar 44100 output.flac```
-- MP4 to MP3: ```ffmpeg -i input.mp4 -vn -acodec mp3 -ab 320k -ar 44100 -ac 2 output.mp3```
+- MP4 to FLAC (16-bit): ```ffmpeg -i input.mp4 -vn -c:a flac -sample_fmt s16 -ar 44100 output.flac```
+- MP4 to MP3: ```ffmpeg -i input.mp4 -vn -c:a libmp3lame -b:a 320k -ar 44100 -ac 2 output.mp3```
 - MP3 to OGA: ```ffmpeg -i input.mp3 -c:a libvorbis output.oga```
 - JPG to MP4: ```ffmpeg -loop 1 -i img.jpg -c:v libx264 -t 30 -pix_fmt yuv420p output.mp4```
 
 ### Convert all files in the current path to mp3
 
-This uses `libmp3lame` with default settings. The script will convert all media files it can handel and continue on error.
+This attempts to extract the first audio stream of each non-MP3 file using `libmp3lame` defaults. It continues after unsupported files or collisions, then reports failures. `-n` prevents overwriting existing MP3s (including collisions from inputs with the same basename).
 
 ``` ps1
-Get-ChildItem -file -exclude *.mp3 | Foreach-Object { ffmpeg -i ('"' + $_.Name + '"') -map_metadata -1 -acodec libmp3lame ('"' + $_.BaseName + '.mp3"') }
+$failed = @()
+Get-ChildItem -File | Where-Object { $_.Extension -ne ".mp3" } | ForEach-Object {
+    $output = Join-Path $_.DirectoryName ($_.BaseName + ".mp3")
+    if (Test-Path -LiteralPath $output) {
+        Write-Warning "Refusing to overwrite: $output"
+        $failed += $_.FullName
+        return
+    }
+    ffmpeg.exe -n -i $_.FullName -map 0:a:0 -vn -map_metadata -1 -c:a libmp3lame $output
+    if ($LASTEXITCODE -ne 0) {
+        $failed += $_.FullName
+    }
+}
+if ($failed.Count -gt 0) {
+    throw "Audio extraction failed: $($failed -join ', ')"
+}
 ```
