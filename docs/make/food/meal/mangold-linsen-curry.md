@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: === "Zutaten"
+description: Mangold-Linsen-Curry mit Kokosmilch, Kreuzkümmel und Sesam.
 tags:
 - Making
 - Food
@@ -22,29 +22,30 @@ tags:
 
     Einkaufen:
 
-    - [ ] 350g Mangold
-    - [ ] 150g rote Linsen
+    - [ ] 350 g Mangold
+    - [ ] 150 g rote Linsen
     - [ ] 200 ml Kokosmilch
 
     Ggf. schon vorhanden:
 
-    - [ ] 15g Olivenöl
+    - [ ] 15 g Olivenöl
     - [ ] 1x Zwiebel
     - [ ] 1x Knoblauchzehe
     - [ ] 350 ml Gemüsebrühe
-    - [ ] 50g Petersilie
+    - [ ] 50 g Petersilie
     
     Gewürze:
 
-    - [ ] 3g Kreuzkümmel
-    - [ ] 5g Kurkuma
-    - [ ] 7g Sesam
-    - [ ] 5g Salz
+    - [ ] 3 g Kreuzkümmel
+    - [ ] 5 g Kurkuma
+    - [ ] 7 g Sesam
+    - [ ] 5 g Salz
 
 === "Zubereitung"
 
-    - [ ] Das Olivenöl in einen Topf geben und die Zwiebeln darin bei mittlerer Temperatur glasig dünsten.
-    - [ ] Den Knoblauch, die Gewürze und die Sesamkörner hinzufügen und etwas 1 Minute anschwitzen, bis die Gewürze aromatisch duften.
-    - [ ] Mangoldstiele in 5 mm breite Stücke geschnitten, Blätter in mundgerechte Stücke hacken
-    - [ ] Den Mangold, die Linsen, die Kokosmilch und die Gemüsebrühe dazugeben und alles etwa 15 Minuten bei mittlerer Temperatur köcheln lassen.
-    - [ ] Das Mangold-Linsen-Curry mit Salz abschmecken und die Petersilie unterheben.
+    - [ ] Zwiebel und Knoblauch schälen und fein hacken. Mangold waschen, Stiele in etwa 5 mm breite Stücke und Blätter in mundgerechte Stücke schneiden. Petersilie waschen und hacken, Linsen in einem Sieb abspülen.
+    - [ ] Olivenöl in einem Topf erhitzen und die Zwiebel bei mittlerer Hitze glasig dünsten.
+    - [ ] Knoblauch, Kreuzkümmel, Kurkuma und Sesam hinzufügen und etwa 1 Minute anschwitzen.
+    - [ ] Mangoldstiele, Linsen, Kokosmilch und Gemüsebrühe dazugeben. Unter gelegentlichem Rühren etwa 15 Minuten köcheln lassen, bis Linsen und Stiele weich sind.
+    - [ ] Mangoldblätter gegen Ende der Garzeit hinzufügen und mitgaren, bis sie zusammengefallen sind.
+    - [ ] Mit Salz abschmecken und Petersilie unterheben.

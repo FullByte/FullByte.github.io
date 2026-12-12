@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2024-04-09
-description: === "Zutaten"
+description: Kartoffeleintopf mit Wurzelgemüse und Mettenden oder mit Bacon und Süßkartoffeln.
 tags:
 - Making
 - Food
@@ -13,7 +13,7 @@ tags:
 
 | Was   | Wert        |
 |-------|-------------|
-| Zeit  | 40 Min      |
+| Zeit  | Standard: 40-50 Min Kochzeit plus Vorbereitung |
 | Menge | 8 Personen |
 
 ## Standard
@@ -22,44 +22,41 @@ tags:
 
     Einkaufen:
 
-    - [ ] 150g Schweine Schmalz (alt. Griebenschmalz)
-    - [ ] 600g Mettenden
-    - [ ] 1500g Kartoffeln
-    - [ ] 350g Knollensellerie (eine Hälfte)
-    - [ ] 350g Steckrüben (eine Hälfte)
-    - [ ] 100g Petersilienwurzel (ca. 1x Wurzel)
-    - [ ] 150g Lauch
-    - [ ] 150g Staudensellerie
-    - [ ] 150g Porree
-    - [ ] 300g Möhren
+    - [ ] 150 g Schweineschmalz (alternativ Griebenschmalz)
+    - [ ] 600 g Mettenden
+    - [ ] 1500 g Kartoffeln
+    - [ ] 350 g Knollensellerie
+    - [ ] 350 g Steckrübe
+    - [ ] 100 g Petersilienwurzel (ca. 1 Wurzel)
+    - [ ] 300 g Lauch (Porree)
+    - [ ] 150 g Staudensellerie
+    - [ ] 300 g Möhren
 
     Ggf. schon vorhanden:
 
     - [ ] 2 Zwiebeln
     - [ ] 2 Knoblauchzehen
-    - [ ] 20g Öl
-    - [ ] 2000g Wasser
-    - [ ] 100g Petersilie
+    - [ ] 20 g Öl
+    - [ ] 2000 g Wasser, zusätzliches Wasser nach Bedarf
+    - [ ] 100 g Petersilie
     - [ ] 1 Bund Schnittlauch
-    - [ ] 30g Gemüsebrühe
+    - [ ] 30 g Gemüsebrühepulver
 
     Gewürze:
     
-    - [ ] 15g Pfeffer
-    - [ ] 20g Salz
-    - [ ] 10g Muskatnuss
-    - [ ] 10g Salatkräuter
+    - [ ] 15 g Pfeffer
+    - [ ] 20 g Salz
+    - [ ] 10 g Muskatnuss
+    - [ ] 10 g Salatkräuter
     - [ ] 2x Lorbeerblatt
 
 === "Zubereitung"
 
-    - [ ] Öl in den Topf geben und erhitzen. Zwiebeln, Knoblauch und Mettenden kleinschneiden und hinzufügen, dann Schweine Schmalz schmelzen lassen und das Fleisch anbraten.
-    - [ ] Anfangs ein wenig Wasser hinzugeben, damit Zutaten aus Schritt 1 schwimmen. Kartoffeln, Knollensellerie, Steckrüben, Petersilienwurzel, Staudensellerie, Porree, Möhren und Lauch kleinschneiden und nach und nach in den Topf zugeben.
-    - [ ] Immer wieder kochendes Wasser vom Wasserkocher hinzugeben, sodass die Konsistenz passt (bei dieser Menge wohl ca. 2,5L) Das Wasser im Topf soll die ganze Zeit kochen.
-    - [ ] Salz, Pfeffer, Muskatnuss, Salatkräuter und Lorbeerblätter hinzugeben und umrühren.
-    - [ ] Dann gehackte Petersilie und Schnittlauch hinzugeben und unterrühren.
-    - [ ] Restliche Zutaten hinzugeben und umrühren.
-    - [ ] Insgesamt sollte es ca. 40-50min kochen.
+    - [ ] Zwiebeln und Knoblauch schälen und hacken, Mettenden in Scheiben schneiden. Kartoffeln, Knollensellerie, Steckrübe, Petersilienwurzel und Möhren schälen und würfeln. Staudensellerie und Lauch waschen und klein schneiden.
+    - [ ] Schmalz und Öl in einem großen Topf erhitzen. Zwiebeln und Mettenden anbraten, Knoblauch kurz mitbraten.
+    - [ ] Das vorbereitete Gemüse dazugeben. Mit dem Wasser aufgießen und Gemüsebrühepulver sowie Lorbeerblätter einrühren.
+    - [ ] Etwa 40-50 Minuten köcheln lassen, bis Kartoffeln und Wurzelgemüse weich sind. Bei Bedarf mit weiterem heißem Wasser auf die gewünschte Konsistenz bringen.
+    - [ ] Petersilie und Schnittlauch waschen und hacken. Lorbeerblätter herausnehmen, Kräuter unterrühren und mit Salz, Pfeffer, Muskat und Salatkräutern abschmecken.
 
 ## mit Bacon und Süßkartoffeln
 
@@ -68,10 +65,10 @@ tags:
     Einkaufen:
 
     - [ ] Wiener Würstchen
-    - [ ] Bacon streifen
-    - [ ] mehlige Kartoffeln
+    - [ ] Baconstreifen
+    - [ ] Mehligkochende Kartoffeln
     - [ ] Süßkartoffeln
-    - [ ] Poree
+    - [ ] Porree
     - [ ] Möhren
     - [ ] Schnittlauch
 
@@ -79,6 +76,7 @@ tags:
 
     - [ ] Hühnerbrühe
     - [ ] Zwiebeln
+    - [ ] 1,5 l Wasser
 
     Gewürze:
     
@@ -87,14 +85,11 @@ tags:
 
 === "Zubereitung"
 
-    - [ ] Süßkartoffeln und Kartoffeln schälen und würfeln
-    - [ ] Zwiebln klein schneiden und mit Bacon in einem Topf anbraten
-    - [ ] 1,5 L Wasser kochen
-    - [ ] Porree längs halbieren und in Halbmonde schnieden
-    - [ ] Möhren schälen und in Scheiben schneiden
-    - [ ] Alles andere in den Topf geben und nach 3 min kochendes Wasser dazugeben
-    - [ ] Hühnerbrühe, Salz und Pfeffer dazugeben und 12min kochen lassen
-    - [ ] Wiener Würstchen in Scheiben schneiden und 3min Kochen
-    - [ ] Schnittlauch scheniden und beim servieren dazugeben
+    - [ ] Süßkartoffeln und Kartoffeln schälen und würfeln. Zwiebeln schälen und klein schneiden.
+    - [ ] Porree längs halbieren, waschen und in Halbringe schneiden. Möhren schälen und in Scheiben schneiden.
+    - [ ] Zwiebeln mit Bacon in einem Topf anbraten. Kartoffeln, Süßkartoffeln, Porree und Möhren dazugeben und etwa 3 Minuten mitdünsten.
+    - [ ] Das Wasser aufkochen, in den Topf gießen und die Hühnerbrühe nach Packungsangabe einrühren. Etwa 12 Minuten köcheln lassen, bis die Kartoffeln weich sind.
+    - [ ] Wiener Würstchen in Scheiben schneiden und etwa 3 Minuten in der Suppe erhitzen.
+    - [ ] Schnittlauch waschen und schneiden. Mit Salz und Pfeffer abschmecken und mit Schnittlauch bestreut servieren.
 
 ![_kartoffeleintopf](_kartoffeleintopf.webp)

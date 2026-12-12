@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: === "Zutaten"
+description: Giouvetsi-Variante mit Rindfleisch, Fusilli, Tomaten und Zucchini.
 tags:
 - Making
 - Food
@@ -23,10 +23,10 @@ tags:
     Einkaufen:
 
     - [ ] 6x Tomaten
-    - [ ] 2x Zuchinni
-    - [ ] 500g Rinder geschnetzeltes
-    - [ ] 500g Fusilli oder Spirelli-Nudeln
-    - [ ] 150g Käse
+    - [ ] 2x Zucchini
+    - [ ] 500 g Rindergeschnetzeltes
+    - [ ] 500 g Fusilli oder Spirelli-Nudeln
+    - [ ] 150 g Käse
 
     Ggf. schon vorhanden:
 
@@ -35,17 +35,17 @@ tags:
 
     Gewürze:
 
-    - [ ] 8g Rosmarin
-    - [ ] 8g Pfeffer
-    - [ ] 8g Salz
+    - [ ] 8 g Rosmarin
+    - [ ] 8 g Pfeffer
+    - [ ] 8 g Salz
 
 === "Zubereitung"
 
-    - [ ] Backofen auf 200°C vorheizen und Wasser für die Nudeln kochen.
-    - [ ] Rindfleischstreifen mit Öl anbraten.
-    - [ ] Tomaten kleinschneiden und mit in Pfanne geben, dann mit Rosmarin und Knoblauch würzen.
-    - [ ] Nudeln in Wasser kochen und mit Salz und Pfeffer würzen.
-    - [ ] Nudeln und Rindfleisch für 15min in den Ofen stellen.
-    - [ ] Zuchinni in Scheiben schneiden, in Öl anbraten und mit Pfeffer und Salz würzen.
-    - [ ] Zuchinni ebenfalls in den Ofen geben, Käse drüber streuen und 5min überbacken.
+    - [ ] Backofen auf 200 °C vorheizen und Salzwasser für die Nudeln aufsetzen.
+    - [ ] Tomaten und Zucchini waschen und schneiden. Knoblauch schälen und fein hacken, Käse reiben.
+    - [ ] Rindfleischstreifen im Olivenöl anbraten. Tomaten, Rosmarin und Knoblauch dazugeben und kurz mitgaren.
+    - [ ] Nudeln nach Packungsangabe knapp bissfest kochen und abgießen.
+    - [ ] Nudeln mit der Fleisch-Tomaten-Mischung vermengen, mit Salz und Pfeffer abschmecken und in eine Auflaufform geben. 15 Minuten im Ofen garen.
+    - [ ] Währenddessen Zucchinischeiben in Olivenöl anbraten und mit Salz und Pfeffer abschmecken.
+    - [ ] Zucchini zum Auflauf geben, Käse darüberstreuen und weitere 5 Minuten überbacken, bis Fleisch und Nudeln gar sind und der Käse geschmolzen ist.
 

@@ -1,13 +1,13 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: === "Zutaten"
+description: Hackfleischpfanne mit Champignons, Paprika und Zucchini.
 tags:
 - Making
 - Food
 ---
 
-# Hackfleisch Gemüse Pfanne
+# Hackfleisch-Gemüse-Pfanne
 
 ## Stats
 
@@ -22,36 +22,35 @@ tags:
 
     Einkaufen:
 
-    - [ ] 400g Champignons
+    - [ ] 400 g Champignons
     - [ ] 2 Zucchini
-    - [ ] 4 Paprikas
-    - [ ] 500g Hackfleisch gewürzt
+    - [ ] 4 Paprika
+    - [ ] 500 g gewürztes Hackfleisch
     
     Ggf. schon vorhanden:
 
     - [ ] 2x Zwiebeln
     - [ ] 3x Knoblauchzehen
     - [ ] Olivenöl
-    - [ ] 4TL Tomatenmark
+    - [ ] 4 TL Tomatenmark
+    - [ ] Etwas Wasser für die Brühe
   
     Gewürze:
     
-    - [ ] 10g Salz
-    - [ ] 10g Pfeffer
-    - [ ] 2TL Gemüsebrühe
+    - [ ] 10 g Salz
+    - [ ] 10 g Pfeffer
+    - [ ] 2 TL Gemüsebrühepulver
 
 === "Zubereitung"
 
-    - [ ] Champignons in Scheiben, Paprika und Zucchini in Würfel schneiden.
-    - [ ] Zwiebel und Knoblauch fein hacken.
+    - [ ] Champignons putzen und in Scheiben schneiden. Paprika und Zucchini waschen und würfeln.
+    - [ ] Zwiebeln und Knoblauch schälen und fein hacken. Gemüsebrühepulver mit etwas heißem Wasser anrühren.
     - [ ] Öl in eine große Pfanne geben und das Hackfleisch gut anbraten.
-    - [ ] Zwiebel und Knoblauch hinzugeben und etwas mitbraten
-    - [ ] Alles aus der Pfanne nehmen und die Champignons anbraten
-    - [ ] Paprika und Zucchiniwürfel hinzugeben und mitbraten
-    - [ ] Hackfleisch-Gemisch wieder hinzugegeben
-    - [ ] Mit dem Tomatenmark anrösten und das Ganze mit etwas Brühe ablöschen.
-    - [ ] Die Mischung unter gelegentlichem Umrühren köcheln lassen, bis die Flüssigkeit verdampft ist.
+    - [ ] Zwiebeln und Knoblauch hinzugeben und kurz mitbraten.
+    - [ ] Hackfleischmischung aus der Pfanne nehmen und die Champignons anbraten.
+    - [ ] Paprika- und Zucchiniwürfel hinzugeben und mitbraten.
+    - [ ] Tomatenmark einrühren und kurz anrösten. Mit der angerührten Brühe ablöschen und die Hackfleischmischung wieder dazugeben.
+    - [ ] Unter gelegentlichem Rühren köcheln lassen, bis das Gemüse und das Hackfleisch gar sind und die gewünschte Konsistenz erreicht ist.
     - [ ] Danach mit Salz und Pfeffer abschmecken und genießen.
     
-## Foto
 

@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: === "Zutaten"
+description: Lasagne mit Hackfleisch-Tomatensoße und Béchamel.
 tags:
 - Making
 - Food
@@ -13,7 +13,7 @@ tags:
 
 | Was   | Wert        |
 |-------|-------------|
-| Zeit  | 70 Min      |
+| Zeit  | 30 Min Soßenkochzeit + 30-40 Min Backzeit plus Vorbereitung |
 | Menge | 4 Personen |
 
 ## Rezept
@@ -22,51 +22,53 @@ tags:
 
     Einkaufen:
 
-    - [ ] 800g geschälte Tomaten
-    - [ ] 500g gemischtes Hackfleisch
+    - [ ] 800 g geschälte Tomaten
+    - [ ] 500 g gemischtes Hackfleisch
     - [ ] 1 Bund Petersilie
     - [ ] 300 g Lasagneplatten
-    - [ ] 100g Käse
+    - [ ] 100 g Käse
     - [ ] Butterflöckchen
+    - [ ] Butter zum Einfetten der Form
 
     Ggf. schon vorhanden:
 
-    - [ ] 8g Zitronensaft
+    - [ ] 8 g Zitronensaft
     - [ ] 1x Zwiebel
     - [ ] 2x Knoblauchzehen
-    - [ ] 10g Olivenöl
-    - [ ] 10g Tomatenmark
-    - [ ] 500ml Milch
-    - [ ] 30g Butter
-    - [ ] 40g Mehl
+    - [ ] 10 g Olivenöl
+    - [ ] 10 g Tomatenmark
+    - [ ] 500 ml Milch
+    - [ ] 30 g Butter
+    - [ ] 40 g Mehl
 
     Gewürze:
 
-    - [ ] 8g Salz
-    - [ ] 8g Pfeffer
-    - [ ] 8g Muskat
+    - [ ] 8 g Salz
+    - [ ] 8 g Pfeffer
+    - [ ] 8 g Muskat
 
 === "Zubereitung"
 
     Bolognese
 
-    - [ ] In einem Topf Olivenöl erhitzen, Hackfleisch anbraten und gehackte Zwiebeln, Knoblauch und Petersilie dazugeben.
-    - [ ] Tomatenmark und Dosentomaten hinzugeben und mit Salz und Pfeffer würzen.salzen und pfeffern.
-    - [ ] 30min bei geöffnetem Topf einkochen lassen.
+    - [ ] Zwiebel und Knoblauch schälen und hacken. Petersilie waschen und hacken.
+    - [ ] Olivenöl in einem Topf erhitzen, Hackfleisch krümelig anbraten und Zwiebel mitbraten. Knoblauch und Petersilie kurz dazugeben.
+    - [ ] Tomatenmark einrühren und kurz anrösten, dann die Dosentomaten dazugeben. Mit Salz und Pfeffer abschmecken.
+    - [ ] Etwa 30 Minuten im offenen Topf unter gelegentlichem Rühren einkochen lassen.
 
     Sauce
 
-    - [ ] Butter in einem kleinen Topf schmelzen und das Mehl mit dem Schneebesen unterrühren und hellgelb anschwitzen. (schnell rühren, keine klumpen bilden lassen)
-    - [ ] Milch dazugießen und die Sauce glatt rühren. 
-    - [ ] Die Sauce sollte 30min auf kleiner Flamme köcheln, damit sie den Mehlgeschmack verliert.
-    - [ ] Mit Salz, Pfeffer und Zitronensaft sowie etwas Muskatnuss würzen.
+    - [ ] Während die Bolognese köchelt, Butter in einem zweiten Topf schmelzen. Mehl mit einem Schneebesen einrühren und hell anschwitzen.
+    - [ ] Milch nach und nach unter Rühren dazugießen und die Soße glatt rühren.
+    - [ ] Aufkochen und unter Rühren einige Minuten sanft köcheln lassen, bis die Soße leicht angedickt ist.
+    - [ ] Mit Salz, Pfeffer, Zitronensaft und Muskat abschmecken.
 
     Lasagne
 
-    - [ ] Backofen auf 180 °C Umluft vorhezien.
-    - [ ] In einer gebutterten Form etwas Bolognese verteilen, dann Schicht für Schicht Lasagneplatten + Bolognese + Sauce legen. (Die letzte Schicht sollte die Sauce bilden)
+    - [ ] Backofen auf 180 °C Umluft vorheizen. Käse reiben und eine Auflaufform mit Butter einfetten.
+    - [ ] Lasagneplatten nach Packungsangabe vorbereiten. Etwas Bolognese in der Form verteilen und abwechselnd Lasagneplatten, Bolognese und Béchamel schichten. Mit Béchamel abschließen und die Platten vollständig mit Soße bedecken.
     - [ ] Dick mit geriebenem Käse bestreuen und Butterflöckchen darauf setzen.
-    - [ ] Lasagne im Backofen 30-40 Min backen, bis die Kruste goldbraun ist.
+    - [ ] Lasagne 30-40 Minuten backen, bis die Platten gar sind und die Kruste goldbraun ist.
 
 ## Foto
 
