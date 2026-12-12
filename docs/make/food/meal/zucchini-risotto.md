@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: === "Zutaten"
+description: Zucchinirisotto mit Pecorino, Büffelmozzarella und Basilikum.
 tags:
 - Making
 - Food
@@ -26,42 +26,32 @@ tags:
     - [ ] 1x Knoblauchzehe
     - [ ] 1x Stange Staudensellerie
     - [ ] 2x Zucchini
-    - [ ] 300g Risottoreis
-    - [ ] 40g Pecorino
+    - [ ] 300 g Risottoreis
+    - [ ] 40 g Pecorino
     - [ ] 2x Büffelmozzarella
-    - [ ] 30g Basilikumblätter
+    - [ ] 30 g Basilikumblätter
 
     Ggf. schon vorhanden:
 
-    - [ ] 40g Butter
-    - [ ] 100ml Weißwein
-    - [ ] 40ml Olivenöl
-    - [ ] 800ml Gemüsebrühe
+    - [ ] 40 g Butter
+    - [ ] 100 ml Weißwein
+    - [ ] 40 ml Olivenöl
+    - [ ] 800 ml Gemüsebrühe
+    - [ ] Zusätzlich heißes Wasser nach Bedarf
 
     Gewürze:
 
-    - [ ] 10g Pfeffer
-    - [ ] 20g Chilli
+    - [ ] 10 g Pfeffer
+    - [ ] 20 g Chili
 
 === "Zubereitung"
 
-    Topf 1
-
-    - [ ] Sellerie, Zwiebel und Knoblauch schneiden und in einem großen Topf anbraten.
-    - [ ] Butter und Öl hinzugebgen und etwa 5min bei niedriger Temperatur garen lassen.
-    - [ ] Wasser und Gemüsebrühe im Topf zum kochen bringen und warm halten.
-    - [ ] Basilikumblätter abzupfen und Stängel in Topf geben (Blätter später aufs Gericht)
-    - [ ] Inhalt von Topf 2 in Topf 1 geben.
-    - [ ] Büffelmozzarella kleinschneiden und dazugeben.
-
-    Topf 2
-
-    - [ ] Zucchini würfeln und kurz anbraten.
-    - [ ] Risottoreis dazugeben und nach und nach Weißwein und/oder Wasser vom Topf mit der Brühe dazugeben solange der Reis die Flüssigkeit aufnimmt.
-    - [ ] Pecorino reiben und hälfte dazugeben.
-    - [ ] Inhalt von Topf 2 in Topf 1 geben.
-
-    Servieren
-
-    - [ ] Chilli und Basilikumblätter kleinhacken (Stängel in Topf 1 geben) und zusammen mit dem Resst Pecorino auf das Essen streuen.
+    - [ ] Zwiebeln und Knoblauch schälen und hacken. Sellerie und Zucchini waschen und würfeln. Chili und Basilikum waschen und hacken. Pecorino reiben, Mozzarella abtropfen lassen und würfeln.
+    - [ ] Gemüsebrühe in einem kleinen Topf erhitzen und warm halten.
+    - [ ] Butter und Olivenöl in einem weiten Topf erhitzen. Zwiebeln und Sellerie etwa 5 Minuten bei niedriger Hitze dünsten, Knoblauch kurz mitdünsten.
+    - [ ] Zucchini dazugeben und mitbraten. Risottoreis einrühren und kurz mitdünsten.
+    - [ ] Mit Weißwein ablöschen und einkochen lassen. Nach und nach heiße Gemüsebrühe zugießen und häufig rühren. Erst weitere Brühe zugeben, wenn der Reis die Flüssigkeit weitgehend aufgenommen hat.
+    - [ ] Etwa 20-25 Minuten garen, bis der Reis bissfest und das Risotto cremig ist. Bei Bedarf etwas zusätzliches heißes Wasser verwenden.
+    - [ ] Den Topf vom Herd nehmen. Die Hälfte des Pecorinos und den Mozzarella unterrühren und mit Pfeffer abschmecken.
+    - [ ] Mit Chili, Basilikum und dem restlichen Pecorino bestreut servieren.
 

@@ -33,6 +33,7 @@ Hähnchen aus dem Ofen mit Zitronenkartoffeln.
 
     - [ ] 2x Kartoffeln
     - [ ] 1x Zitrone
+    - [ ] Olivenöl
 
     Gewürze:
 
@@ -43,9 +44,9 @@ Hähnchen aus dem Ofen mit Zitronenkartoffeln.
 
 === "Zubereitung"
 
-    - [ ] Backofen auf 200°C vorheizen
-    - [ ] Kartoffeln schälen, würfeln und 6min mit Salzwasser vorkochen
-    - [ ] In einer Auflaufschale gemahlenes Kurkuma und Kreuzkümmel sowie Zitronenschale, gehackte Korianderblätter vermengen
-    - [ ] Dann gewürfelte Paprika, kleingeschnittenen Ingwer und Zitronensaft dazugeben 
-    - [ ] Kartoffeln, Hähnchenbrust sowie Olivenöl, Pfeffer und Salz dazugeben
-    - [ ] Auflaufschale im Ofen ca. 30min garen
+    - [ ] Backofen auf 200 °C vorheizen.
+    - [ ] Kartoffeln schälen, würfeln und etwa 6 Minuten in Salzwasser vorkochen. Abgießen.
+    - [ ] Zitrone heiß waschen, die Schale fein abreiben und den Saft auspressen. Koriander waschen und hacken, Paprika waschen und würfeln, Ingwer schälen und klein schneiden.
+    - [ ] Kurkuma, Kreuzkümmel, Zitronenschale, Zitronensaft, Koriander, Ingwer und Olivenöl in einer Auflaufform vermengen.
+    - [ ] Paprika, Kartoffeln und Hähnchenbrust dazugeben, mit der Mischung überziehen und mit Salz und Pfeffer würzen.
+    - [ ] Etwa 30 Minuten im Ofen garen, bis die Kartoffeln weich und die Hähnchenbrust vollständig durchgegart sind.

@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: === "Zutaten"
+description: Baguette-Sandwich mit Avocado, Bacon, Ei und Käse.
 tags:
 - Making
 - Food
@@ -14,7 +14,7 @@ tags:
 | Was   | Wert        |
 |-------|-------------|
 | Zeit  | 10 Min      |
-| Menge | 1 Personen |
+| Menge | 1 Person |
 
 ## Rezept
 
@@ -23,23 +23,23 @@ tags:
     - [ ] 1x Baguette
     - [ ] Salat
     - [ ] 1x Avocado
-    - [ ] 50g Bacon
+    - [ ] 50 g Bacon
     - [ ] 1x Ei
     - [ ] 1x Tomate
     - [ ] 4x Käsescheiben
+    - [ ] Butter zum Bestreichen
     - [ ] Salz
     - [ ] Pfeffer
 
 === "Zubereitung"
 
-    - [ ] Ei und Bacon in Pfanne vorbereiten
-    - [ ] Baguette im Ofen aufbacken/warm machen
-    - [ ] Tomaten schnieden und Salatblätter abzupfen
-    - [ ] Avocado schmierfertig machen und Salz und Pfeffer hinzufügen
-    - [ ] Baguette halbieren, aufschneiden und alle 4 hälften mit Butter dann Avocado beschmieren und anschließend mit Käse belegen
-    - [ ] Auf die eine Seite Bacon, Ei und dann Salat legen
-    - [ ] Auf die andere Hälfte Tomatenscheiben legen
-    - [ ] Beide Seiten zusammenklappen
+    - [ ] Bacon in einer Pfanne anbraten und das Ei im ausgelassenen Fett braten.
+    - [ ] Baguette nach Packungsangabe aufbacken oder erwärmen.
+    - [ ] Tomate und Salat waschen. Tomate in Scheiben schneiden und Salatblätter abzupfen.
+    - [ ] Avocado halbieren, entkernen und das Fruchtfleisch zerdrücken. Mit Salz und Pfeffer abschmecken.
+    - [ ] Baguette quer halbieren und beide Stücke längs aufschneiden. Die vier Schnittflächen mit Butter und Avocadocreme bestreichen und mit Käse belegen.
+    - [ ] Bacon, Ei und Salat auf die unteren Hälften verteilen, Tomatenscheiben auf die oberen Hälften legen.
+    - [ ] Die beiden Sandwiches zusammenklappen und servieren.
 
 ## Foto
 

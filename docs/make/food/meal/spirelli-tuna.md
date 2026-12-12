@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: Eignet sich besonders gut für unterwegs weil es einfach ist und alle Zutaten ungekühlt lange halten... daher sage ich auch Travel Tuna :D
+description: "Travel Tuna: schnelle Spirelli mit Thunfisch, Sahne und Pesto."
 tags:
 - Making
 - Food
@@ -9,7 +9,7 @@ tags:
 
 # Spirelli Tuna
 
-Eignet sich besonders gut für unterwegs weil es einfach ist und alle Zutaten ungekühlt lange halten... daher sage ich auch Travel Tuna :D
+Schnelle Pasta für unterwegs mit Thunfisch aus der Dose, haltbarer Sahne und Pesto nach Wahl: Travel Tuna :D
 
 ## Stats
 
@@ -24,9 +24,9 @@ Eignet sich besonders gut für unterwegs weil es einfach ist und alle Zutaten un
 
     Einkaufen:
 
-    - [ ] 1x Tunfisch aus der Dose
-    - [ ] 250g Spirelli
-    - [ ] 1x Sahne aus dem Tetrapack
+    - [ ] 1 Dose Thunfisch
+    - [ ] 250 g Spirelli
+    - [ ] 1 Packung H-Sahne
     - [ ] 1x Pesto nach Wahl
     - [ ] Parmesan
 
@@ -37,8 +37,8 @@ Eignet sich besonders gut für unterwegs weil es einfach ist und alle Zutaten un
 
 === "Zubereitung"
 
-    - [ ] Nudeln 10min kochen
-    - [ ] Tunfisch, Sahne und Pesto, Kräuter der Provence und Pfeffer vermengen
-    - [ ] Nudeln abgießen
-    - [ ] Tunfisch-Pesto mit Nudeln vermengen und Parmesan hinzugeben
+    - [ ] Nudeln nach Packungsangabe bissfest kochen.
+    - [ ] Thunfisch abtropfen lassen und mit Sahne, Pesto, Kräutern der Provence und Pfeffer verrühren.
+    - [ ] Nudeln abgießen und mit der Thunfisch-Pesto-Soße vermengen.
+    - [ ] Parmesan reiben und dazugeben.
 

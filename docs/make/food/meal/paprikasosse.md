@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: === "Zutaten"
+description: Paprikasoße mit Thüringer Mett, Zucchini und Basmatireis.
 tags:
 - Making
 - Food
@@ -11,10 +11,6 @@ tags:
 
 ## Stats
 
-| Was   | Wert        |
-|-------|-------------|
-| Zeit  | xx Min      |
-| Menge | xx Personen |
 
 ## Rezept
 
@@ -23,17 +19,18 @@ tags:
     Einkaufen:
     
     - [ ] 3x Paprikaschoten (rot, grün, gelb)
-    - [ ] 400g Thüringer Mett
+    - [ ] 400 g Thüringer Mett
     - [ ] 1x kleine Zucchini
     - [ ] Kartoffelmehl zum Binden
-    - [ ] 250g Basmati Reis
+    - [ ] 250 g Basmatireis
 
     Ggf. schon vorhanden:
 
-    - [ ] 500ml Gemüsebrühe
-    - [ ] 15g Margarine    
+    - [ ] 500 ml Gemüsebrühe
+    - [ ] 15 g Margarine
     - [ ] 1x Zwiebel
-    - [ ] 2L Wasser
+    - [ ] 2 l Wasser für den Reis
+    - [ ] Etwas kaltes Wasser zum Anrühren des Kartoffelmehls
 
     Gewürze:
 
@@ -43,12 +40,11 @@ tags:
 
 === "Zubereitung"
 
-    - [ ] Paprika und Zucchini putzen, waschen und in Würfel schneiden.Die Zwiebel schälen und ebenfalls in Würfel schneiden.
-    - [ ] In einer Pfanne einen Esslöffel Margarine erhitzen, das Mett zugeben, zerbröseln und bräunen.
+    - [ ] Paprika und Zucchini putzen, waschen und würfeln. Zwiebel schälen und ebenfalls würfeln.
+    - [ ] Die Margarine in einer Pfanne erhitzen, das Mett zugeben und krümelig anbraten.
     - [ ] Die Paprikawürfel, die Zucchini und die Zwiebel hinzufügen und alles zusammen weiter braten. 
-    - [ ] Wenn alle Zutaten schön braun gebraten sind, die Gemüsebrühe dazugeben und eine Weile köcheln lassen.
-    - [ ] In der Zwischenzeit das Wasser für den Reis kochen lassen und salzen, den Reis einstreuen und ca. 8 Min. bei schwacher Hitze kochen lassen.
-    - [ ] Danach das Wasser abgießen, den Reis wieder in den Topf geben und noch weitere 8 Min. an warmer Stelle, z. B. auf der ausgeschalteten Herdplatte, stehen lassen.
+    - [ ] Gemüsebrühe dazugeben und köcheln lassen, bis das Gemüse weich und das Mett vollständig gegart ist.
+    - [ ] Parallel den Reis in den 2 l kochendem Salzwasser nach Packungsangabe garen und abgießen.
     - [ ] Nun die gegarte Paprikasoße je nach Geschmack mit Paprikapulver und evtl. etwas Zucker und Salz abschmecken.
-    - [ ] Kartoffelmehl mit etwas kaltem Wasser in einer Tasse verrühren, unter die Soße geben und nochmals aufkochen lassen. Den fertigen Reis dazu servieren.
+    - [ ] Kartoffelmehl mit etwas kaltem Wasser glatt rühren, portionsweise in die Soße rühren und kurz aufkochen, bis sie die gewünschte Konsistenz hat. Mit dem Reis servieren.
 

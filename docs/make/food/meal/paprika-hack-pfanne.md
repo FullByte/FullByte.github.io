@@ -1,13 +1,13 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: === "Zutaten"
+description: Paprika-Hack-Pfanne mit Sahnesoße und Porree-Jasminreis.
 tags:
 - Making
 - Food
 ---
 
-# Paprika Hack Pfanne
+# Paprika-Hack-Pfanne
 
 ## Stats
 
@@ -22,32 +22,35 @@ tags:
 
     Einkaufen:
     
-    - [ ] 400g Rinderhack
+    - [ ] 400 g Rinderhack
     - [ ] 2x rote Paprika
     - [ ] 2x grüne Paprika
-    - [ ] 300g Kochsahne
-    - [ ] 2x Porree
+    - [ ] 300 g Kochsahne
+    - [ ] 2 Stangen Porree
 
     Ggf. schon vorhanden:
 
     - [ ] 1x Knoblauchzehe
-    - [ ] 4x Frühlingszwiebel
-    - [ ] 300g Jasminreis
+    - [ ] 4x Frühlingszwiebeln
+    - [ ] 300 g Jasminreis
     - [ ] Öl
+    - [ ] 100 ml Wasser für die Soße
+    - [ ] Wasser für den Reis nach Packungsangabe
 
     Gewürze:
 
     - [ ] Pfeffer
     - [ ] Salz
-    - [ ] 8g Rinderbrühe
-    - [ ] 8g Paprikagewürz
+    - [ ] 8 g Rinderbrühepulver
+    - [ ] 8 g Paprikapulver
 
 === "Zubereitung"
 
-    - [ ] Porree schneiden und zusammen mit Reis ca 10min kochen, dann 10min ziehen lassen.
-    - [ ] Frühlingszwiebel und Knoblauch klein sowie Paprika in streifen schneiden.
-    - [ ] Rinderhack mit Öl anbraten und Frühlingszwiebel, Knoblauch und Paprika dazugeben.
-    - [ ] Zur Hackpfanne Sahne und 100ml Wasser hinzugeben und mit Rinderbrühe, Paprikagewürz, Pfeffer und Salz würzen.
+    - [ ] Porree längs aufschneiden, gründlich waschen und in Ringe schneiden. Zusammen mit dem Reis und Wasser nach Reis-Packungsangabe garen und ziehen lassen.
+    - [ ] Frühlingszwiebeln waschen und klein schneiden. Knoblauch schälen und hacken, Paprika waschen und in Streifen schneiden.
+    - [ ] Rinderhack im Öl krümelig anbraten. Frühlingszwiebeln und Paprika mitbraten, Knoblauch kurz zum Ende dazugeben.
+    - [ ] Kochsahne und 100 ml Wasser einrühren. Rinderbrühepulver und Paprikapulver dazugeben und köcheln lassen, bis Paprika und Hackfleisch gar sind.
+    - [ ] Mit Salz und Pfeffer abschmecken und mit dem Porree-Reis servieren.
 
 ## Foto
 

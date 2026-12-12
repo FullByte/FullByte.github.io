@@ -25,30 +25,29 @@ Pasta mit gebackener Feta-Tomatensauce.
     Einkaufen:
     
     - [ ] 1 Bund Basilikum
-    - [ ] 200g Tomaten
-    - [ ] 150g Fetakäse
+    - [ ] 200 g Tomaten
+    - [ ] 150 g Fetakäse
 
     Ggf. schon vorhanden:
 
     - [ ] 1x Knoblauchzehe
-    - [ ] 250g Fusilli
-    - [ ] Olivenöl
+    - [ ] 250 g Fusilli
+    - [ ] 20 g Olivenöl
 
     Gewürze:
 
     - [ ] Oregano
     - [ ] Thymian
-    - [ ] Rosmain
+    - [ ] Rosmarin
     - [ ] Pfeffer
     - [ ] Salz
 
 === "Zubereitung"
 
-    - [ ] Backofen auf 225°C vorheizen
-    - [ ] Fetkäse sowie geschnitte Tomaten und Knoblauch in Auflaufform geben
-    - [ ] Oregano, Thymian, Rosmain und Pfeffer darüber geben
-    - [ ] Dann 20g Olivenöl über alles geben und für 25min in den Ofen schieben
-    - [ ] Fusilli-Nudeln für 10 Minuten im Salzwasser kochen
-    - [ ] Ergebnis aus dem Ofen mixen und ggf mit Nudelwasser strecken
-    - [ ] Pesto mit Nudeln vermengen und kleingehacktes Basilikum darüber geben
+    - [ ] Backofen auf 225 °C vorheizen. Tomaten waschen und schneiden, Knoblauch schälen und hacken.
+    - [ ] Feta, Tomaten und Knoblauch in eine Auflaufform geben. Mit Oregano, Thymian, Rosmarin und Pfeffer würzen und das Olivenöl darübergeben.
+    - [ ] Etwa 25 Minuten backen, bis die Tomaten weich sind und der Feta gebräunt ist.
+    - [ ] Währenddessen Fusilli nach Packungsangabe in Salzwasser bissfest kochen. Etwas Nudelwasser aufheben, dann die Nudeln abgießen.
+    - [ ] Feta und Tomaten mit einer Gabel zu einer Soße zerdrücken oder pürieren. Bei Bedarf mit Nudelwasser verdünnen.
+    - [ ] Mit den Nudeln vermengen und abschmecken. Basilikum waschen, hacken und darübergeben.
 
