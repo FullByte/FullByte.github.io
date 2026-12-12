@@ -1,18 +1,18 @@
 ---
 date: 2025-09-15
 modified: 2026-05-20
-description: I am trying out new services and if the host websites i try to run 0xfab1.net. Here ist an overview of what I have tried and what is currently running ...
+description: Hosting services I have tried for 0xfab1.net, with notes from those experiments.
 tags:
 - Personal
 ---
 
 # Hosts
 
-I am trying out new services and if the host websites i try to run 0xfab1.net. Here ist an overview of what I have tried and what is currently running parallel to the main page on Github Pages:
+I try out new services, and if they host websites, I try running 0xfab1.net on them. Here is an overview of my experiments alongside the main page on GitHub Pages. These links and notes record what I tried, not a current availability check.
 
 ## Hosting Services
 
-This website is hosted/built using the following services:
+Services I have used to host or build this website:
 
 | Service                                         | Direct Link                                                     | 0xfab1 Link                         |
 | ----------------------------------------------- | --------------------------------------------------------------- | ----------------------------------- |
@@ -25,7 +25,7 @@ This website is hosted/built using the following services:
 | [Sevalla](https://app.sevalla.com/)             | [0xfab1@kinsta](https://xfab1net-t93nk.kinsta.page/)            | <https://kinsta.0xfab1.net>         |
 | [statichost](https://statichost.eu/)            | [0xfab1@statichost](https://builder.statichost.eu/0xfab1/)      | TODO: https://statichost.0xfab1.net |
 
-Services to try (again):
+Services to try (again), with my last recorded notes:
 
 | Service                                                  | Comment                                                                                                     |
 | -------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
@@ -38,7 +38,7 @@ Services to try (again):
 | [edg.io](https://edg.io/)                                | annoying DNS and build setup                                                                                |
 | [Fly.io](https://fly.io/)                                | complicated build/requires extra files and github action changes                                            |
 | [Firebase](https://console.firebase.google.com/)         | complicated build/requires extra files and github action changes                                            |
-| [Feta](https://www.deta.sh/)                             | complicated build/requires extra files and github action changes                                            |
+| [Deta](https://www.deta.sh/)                             | complicated build/requires extra files and github action changes                                            |
 | [Hostman](https://hostman.com)                           | no free option                                                                                              |
 | [Qovery](https://console.qovery.com)                     | looks great but didn't get it to work for simple static websites                                            |
 | [Statically](https://statically.io)                      | great for one-pagers, not suitable for 0xfab1.net                                                           |

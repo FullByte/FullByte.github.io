@@ -1,7 +1,7 @@
 ---
 date: 2025-09-15
 modified: 2025-09-15
-description: 'Quick Development Setup:'
+description: Building and previewing this MkDocs website, with optional Docker hosting.
 tags:
 - Personal
 ---
@@ -10,28 +10,36 @@ tags:
 
 **Quick Development Setup:**
 
-``` sh
-git clone https://github.com/FullByte/FullByte.github.io.git # clone repo
-cd FullByte.github.io # Go to main folder
-docker run --rm -it -p 8000:8000 -v ${PWD}:/docs squidfunk/mkdocs-material # run the container
+Use a virtual environment with the project's dependencies. On Windows PowerShell:
+
+``` powershell
+git clone https://github.com/FullByte/FullByte.github.io.git
+cd FullByte.github.io
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe site_manager.py serve
 ```
+
+Open <http://127.0.0.1:8000>. See [Python](#python) for the equivalent POSIX setup and [Docker](#docker) for container-based development.
 
 **Production Deployment:**
 
+The main site is deployed to [GitHub Pages](github.md) by GitHub Actions. The optional Docker image instead builds the site and serves static files with NGINX:
+
 ``` sh
-git clone https://github.com/FullByte/FullByte.github.io.git
-cd FullByte.github.io
-docker build -t 0xfab1-site .
-docker run -d -p 80:80 -p 443:443 -v letsencrypt:/etc/letsencrypt 0xfab1-site
+docker build -f dockerfile -t 0xfab1-site .
+docker run --rm -p 127.0.0.1:8080:80 0xfab1-site
 ```
+
+Run these commands from the repository root and open <http://127.0.0.1:8080>. This is an HTTP preview; publishing port 443 alone does not enable HTTPS.
 
 ## MkDocs
 
 To honor [this post](https://rakhim.org/images/honestly-undefined/blogging.jpg) (and ensure the message remains true) I will use my own website as an example and show how I configured the static web app and make it work the way it does.
 
-I am using [Github Pages](https://pages.github.com/) to host the content, [Mkdocs](https://www.mkdocs.org/) to create the website from markdown files as input and have my own [domain](https://0xfab1.net/) for a nicer URL.
+I am using [GitHub Pages](https://pages.github.com/) to host the content, [MkDocs](https://www.mkdocs.org/) to create the website from Markdown files as input and have my own [domain](https://0xfab1.net/) for a nicer URL.
 
-[MkDocs](https://github.com/MkDocs/MkDocs/) is a great way to host a simple, static website. This website uses [Material for MkDocs](https://github.com/squidfunk/MkDocs-material) which is a theme for MkDocs.
+[MkDocs](https://github.com/mkdocs/mkdocs/) builds a simple, static website that can be hosted separately. This website uses [Material for MkDocs](https://github.com/squidfunk/mkdocs-material), a theme for MkDocs.
 
 To quickly create and host a static website (or rebuild this website), you have two options:
 
@@ -42,20 +50,22 @@ To quickly create and host a static website (or rebuild this website), you have 
 
 If you do not like the default design of a theme or something is missing or extra that needs to be removed it is possible to overwrite template blocks: <https://www.mkdocs.org/user-guide/customizing-your-theme/#using-the-theme-custom_dir>.
 
-I use method to add some files as well as overwrite a few things. It is generally more work as sometimes there are changes in mkdocs or material that force you to update your overrides as well. To see what I added to my "overrides" folder look here: <https://github.com/FullByte/FullByte.github.io/tree/main/overrides>
+I use this method to add some files as well as overwrite a few things. It is generally more work as sometimes there are changes in MkDocs or Material that force you to update your overrides as well. To see what I added to my "overrides" folder look here: <https://github.com/FullByte/FullByte.github.io/tree/main/overrides>
 
 ### Extensions
 
-[MkDocs-material](https://squidfunk.github.io/mkdocs-material/) is a great theme and comes integrated with the pymkdown extensions, which lets you add tabbed code blocks, progress bars, task lists, keyboard symbols and more.
+[Material for MkDocs](https://squidfunk.github.io/mkdocs-material/) integrates with [PyMdown Extensions](https://facelessuser.github.io/pymdown-extensions/), which add tabbed code blocks, task lists, keyboard symbols and more. Only extensions listed in `mkdocs.yml` are enabled.
 
-Currently installed plugins for enhanced functionality:
+Plugins configured in [mkdocs.yml](https://github.com/FullByte/FullByte.github.io/blob/main/mkdocs.yml):
 
+- **Search and tags**: Built-in search and the [tag overview](../../tags.md)
+- **Social**: Social cards enabled in CI with `ENABLE_SOCIAL_CARDS=true`; disabled by default locally because they require additional system libraries
 - **[mkdocs-minify-plugin](https://github.com/byrnereese/mkdocs-minify-plugin)**: Minifies HTML, CSS, and JavaScript for faster loading
-- **[mkdocs-rss-plugin](https://github.com/Guts/mkdocs-rss-plugin)**: Generates RSS feeds automatically
-- **[mkdocs-git-revision-date-localized-plugin](https://github.com/timvink/mkdocs-git-revision-date-localized-plugin)**: Shows last modification dates
-- **[mkdocs-htmlproofer-plugin](https://github.com/manuzhang/mkdocs-htmlproofer-plugin)**: Validates links and HTML structure
+- **[mkdocs-rss-plugin](https://github.com/Guts/mkdocs-rss-plugin)**: Generates feeds from frontmatter, excluding the statistics page
 
-Additional useful plugins to consider:
+Dates come from `scripts/update_frontmatter.py`, not a git-revision plugin at build time. HTML proofer is not configured; `site_manager.py test` performs the repository's basic built-site checks.
+
+Additional plugins to consider, but not currently configured:
 
 - **[mkdocs-redirects](https://github.com/datarobot/mkdocs-redirects)**: `pip install mkdocs-redirects`
 - **[mkdocs-awesome-pages-plugin](https://github.com/lukasgeiter/mkdocs-awesome-pages-plugin)**: Enhanced navigation control
@@ -66,34 +76,44 @@ This website includes several performance optimizations:
 
 #### Image Optimization
 
-- **Automated WebP conversion**: All JPG/PNG images are automatically converted to WebP format during build
-- **55.2% size reduction**: From 76MB to 34MB total image size
-- **Smart processing**: Only new images are converted, existing optimized images are preserved
-- **Format preservation**: Animated GIFs preserved for animation, SVG files converted but originals kept
+- **Automated WebP conversion**: `site_manager.py build` processes JPG/JPEG/PNG files with lowercase extensions; `--no-optimize` skips this step
+- **Source changes**: Successful conversions update Markdown references and delete originals. Back up or commit source images before running optimization
+- **Quality**: Conversion is lossy by default, with quality 85; `optimize --lossless` requests lossless WebP
+- **Smart processing**: An existing WebP file is skipped if it is newer than its source image
+- **Format preservation**: GIF and SVG files are not converted by this optimizer
+
+Savings depend on the input images and settings; see the dated [statistics snapshots](stats.md) rather than treating an old percentage as a current benchmark.
 
 #### Build Optimizations
 
-- **Docker multi-stage builds**: Efficient caching and smaller final images
-- **Gzip & Brotli compression**: Enhanced compression in nginx
-- **HTTP/2 support**: Server push for critical resources
-- **Progressive Web App**: Service worker for offline functionality
-- **Build caching**: Faster subsequent builds
+- **Docker multi-stage builds**: Separate the Python builder from the NGINX runtime
+- **Minification**: Configured for HTML, CSS and JavaScript
+- **Compression**: The optional NGINX configuration enables gzip, not Brotli
+- **HTTP/2**: The opt-in NGINX HTTPS configuration requests HTTP/2; this does not imply server push
+- **Progressive Web App**: The repository includes a manifest and service worker; offline coverage must be tested, not assumed for every page
+- **Build caching**: Docker layers cache dependency installation, and CI caches Python dependencies and social cards
 
 #### Security Features
 
-- **Content Security Policy**: Comprehensive CSP implementation
-- **Security headers**: HSTS, X-Frame-Options, and more
-- **SSL/TLS support**: Automated certificate management with Let's Encrypt
+These settings concern optional NGINX hosting, not GitHub Pages:
+
+- **Security headers**: The NGINX files contain frame, content-type and referrer policies, plus HSTS in the opt-in HTTPS configuration. Location-specific header rules can change which headers reach a response
+- **Content Security Policy**: No CSP is configured in the inspected NGINX files
+- **SSL/TLS support**: The entrypoint has an opt-in Let's Encrypt path, but certificate issuance and renewal must be verified before production use
 
 ## Docker
 
+For development with Linux containers, this Bash example mounts the checkout and installs the project's dependencies. The stock Material image alone does not include every plugin in `requirements.txt`.
+
 ``` sh
-git clone https://github.com/FullByte/FullByte.github.io.git # clone repo
-cd FullByte.github.io # Go to main folder
-docker run --rm -it -p 8000:8000 -v ${PWD}:/docs squidfunk/MkDocs-material # run the container
+docker run --rm -it -p 127.0.0.1:8000:8000 \
+  -v "${PWD}:/docs" -w /docs python:3.12-slim \
+  sh -c "python -m pip install -r requirements.txt && python site_manager.py serve --host 0.0.0.0"
 ```
 
-Previous Dockerfile (Legacy)
+This disposable development container reinstalls dependencies each time. The `0.0.0.0` bind is inside the container; the published host port remains loopback-only.
+
+Previous Dockerfile (Legacy): retained as a historical example. It does not install all dependencies required by the current configuration.
 
 ``` dockerfile
 FROM python:3
@@ -108,93 +128,41 @@ ENTRYPOINT ["mkdocs"]
 CMD ["serve", "-a", "0.0.0.0:8000"]
 ```
 
-Current Dockerfile (Production-Ready with SSL/TLS Support)
+The current source is [dockerfile](https://github.com/FullByte/FullByte.github.io/blob/main/dockerfile), with [nginx.conf](https://github.com/FullByte/FullByte.github.io/blob/main/nginx.conf) and [entrypoint.sh](https://github.com/FullByte/FullByte.github.io/blob/main/entrypoint.sh). Use `-f dockerfile` explicitly because the tracked filename is lowercase.
 
-``` dockerfile
-FROM python:3-slim AS builder
-
-RUN apt-get update && apt-get install -y git && rm -rf /var/lib/apt/lists/*
-
-# Create non-root user
-RUN adduser --disabled-password --gecos "" mkdocs
-
-# Install dependencies
-RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir mkdocs mkdocs-material mkdocs-minify-plugin mkdocs-rss-plugin mkdocs-git-revision-date-localized-plugin mkdocs-htmlproofer-plugin pillow cairosvg
-
-WORKDIR /site
-
-# Copy files in order of change frequency (least to most)
-COPY requirements.txt .
-RUN pip install -r requirements.txt
-
-COPY mkdocs.yml .
-COPY overrides ./overrides
-COPY site_manager.py .
-COPY pre_build_hook.py .
-COPY docs ./docs
-
-# Build (site_manager handles image optimization then mkdocs build)
-RUN python site_manager.py build --quiet
-
-FROM nginx:alpine
-RUN apk add --no-cache certbot certbot-nginx openssl curl
-
-# Create directories for Let's Encrypt
-RUN mkdir -p /etc/letsencrypt /var/lib/letsencrypt /var/www/certbot
-
-COPY --from=builder /site/site /usr/share/nginx/html
-RUN chown -R nginx:nginx /usr/share/nginx/html && \
-    chown -R nginx:nginx /var/www/certbot
-
-COPY nginx.conf /etc/nginx/nginx.conf
-COPY entrypoint.sh /entrypoint.sh
-
-# Make entrypoint executable
-RUN chmod +x /entrypoint.sh
-
-EXPOSE 80
-EXPOSE 443
-
-VOLUME /etc/letsencrypt
-VOLUME /var/lib/letsencrypt
-VOLUME /var/www/certbot
-
-# Health check
-HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-    CMD curl -f http://localhost/ || exit 1
-
-ENTRYPOINT ["/entrypoint.sh"]
-```
+The final image serves a built site on port 80; it is not a Python/MkDocs development image. HTTPS requires `ENABLE_SSL=true`, `DOMAIN` and an appropriate `EMAIL`, reachable ACME challenge endpoints and persistent certificate storage. The entrypoint initially creates a self-signed certificate and does not abort if Certbot fails, so a running container is not proof of valid HTTPS. Review and test issuance, renewal and the served certificate before exposing it publicly.
 
 ## Python
 
-Run this once to install all requirements:
+Install Python first; CI currently uses Python 3.12. Use the PowerShell setup above on Windows, or this POSIX setup from the repository root:
 
 ``` sh
-choco install -y python
-python -m pip install --upgrade pip
-pip install -r requirements.txt
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
 ```
 
-Run this in the folder of the mkdocs.yml file to host the MkDocs page:
+With the environment activated, preview the site from the folder containing `mkdocs.yml`:
 
 ``` sh
-mkdocs serve
+python site_manager.py serve
 ```
 
-Or use the optimized build scripts with automatic image optimization:
+Or run the unified site manager:
 
 ``` sh
-# Python build script (cross-platform)
-python build.py --serve
-
-# PowerShell build script (Windows)
-.\build.ps1 -Serve
-
-# Manual image optimization (use site_manager)
-# - Full build (includes image optimization):
+# Build, optimize images, refresh statistics and mirror Markdown sources
 python site_manager.py build
-# - Only optimize images (convert, update refs, cleanup):
+
+# Skip image conversion, but still refresh statistics
+python site_manager.py build --no-optimize
+
+# Convert images, update references and delete converted originals
 python site_manager.py optimize --mode all
+
+# Test the built site separately
+python site_manager.py test
+python site_manager.py check
 ```
+
+For a preview build without image or statistics source changes, use `python -m mkdocs build`. Neither build command automatically runs the site tests.

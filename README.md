@@ -6,39 +6,43 @@ Personal website built with MkDocs Material. Contributions are welcome!
 
 ## Quick Start
 
-**Run with Docker:**
+**Preview a built site with Docker** (from the cloned repository root):
 
 ```bash
-docker run -it --rm -p 8000:8000 0xfab1/0xfab1.net serve -a 0.0.0.0:8000
+docker build -f dockerfile -t 0xfab1-site .
+docker run --rm -p 127.0.0.1:8080:80 0xfab1-site
 ```
 
-**Local development:**
+Open <http://127.0.0.1:8080>. This image serves static files with NGINX, not the MkDocs development server.
 
-```bash
+**Local development on Windows PowerShell:**
+
+```powershell
 git clone https://github.com/FullByte/FullByte.github.io.git
 cd FullByte.github.io
 python -m venv .venv
-.venv\\Scripts\\activate
-pip install -r requirements.txt
-python site_manager.py serve
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe site_manager.py serve
 ```
+
+Open <http://127.0.0.1:8000>. On Linux/macOS, create the environment with `python3 -m venv .venv`, activate with `. .venv/bin/activate`, install with `python -m pip install -r requirements.txt`, then run `python site_manager.py serve`.
 
 ## Site Manager
 
 The `site_manager.py` script provides unified site management:
 
 ```bash
-# Build the site with image optimization (includes optimize and test)
+# Build with image optimization, statistics and Markdown-source mirroring
 python site_manager.py build
 
 # Start development server
 python site_manager.py serve
 
-# Optimize images (converts JPG/PNG to WebP, excludes SVG)
+# Optimize JPG/JPEG/PNG; update references and delete converted originals
 python site_manager.py optimize
 
-# Generate site statistics
-python site_manager.py stats --export json
+# Generate statistics and a timestamped JSON export
+python site_manager.py stats
 
 # Test built site for issues
 python site_manager.py test
@@ -49,6 +53,8 @@ python site_manager.py check
 # Clean build artifacts
 python site_manager.py clean
 ```
+
+Builds do not run tests automatically. `build --no-optimize` skips image conversion but still updates statistics; `python -m mkdocs build` builds without either source-changing step. Back up or commit original images before optimization; the default conversion is lossy WebP at quality 85, and GIF/SVG files are left unchanged.
 
 ## Frontmatter & RSS
 
@@ -64,25 +70,21 @@ python scripts/update_frontmatter.py --all
 
 ## Docker
 
-Build and run with HTTPS support:
+The tracked file is named [`dockerfile`](dockerfile), so specify it explicitly for case-sensitive platforms:
 
 ```bash
-# Development
-docker build -t site .
-docker run -p 8000:8000 site
-
-# Production with SSL
-docker run -p 80:80 -p 443:443 \
-  -v /path/to/certs:/etc/nginx/ssl \
-  site
+docker build -f dockerfile -t 0xfab1-site .
+docker run --rm -p 127.0.0.1:8080:80 0xfab1-site
 ```
+
+The final image serves HTTP on port 80. HTTPS is an opt-in entrypoint path using `ENABLE_SSL`, `DOMAIN`, `EMAIL` and Let's Encrypt storage under `/etc/letsencrypt`; merely mapping port 443 or mounting `/etc/nginx/ssl` does not enable it. Certificate issuance failures can leave a self-signed certificate in use. See the [build guide](https://0xfab1.net/about/website/index.html#docker) before public deployment.
 
 ## Contributing
 
 1. Fork this repository
 2. Make your changes
-3. Test with `python site_manager.py build`
-4. Submit a pull request
+3. Build with `python site_manager.py build --no-optimize`, then run `python site_manager.py test` and `python site_manager.py check`
+4. Submit a pull request following [CONTRIBUTING.md](CONTRIBUTING.md)
 
 ## Contact
 

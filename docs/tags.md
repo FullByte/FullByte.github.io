@@ -1,13 +1,13 @@
 ---
 date: 2026-07-02
 modified: 2026-07-02
-description: All pages grouped by topic.
+description: Pages with tags, grouped by topic.
 hide:
 - navigation
 ---
 
 # Tags
 
-All pages grouped by topic.
+Pages with tags, grouped by topic.
 
 <!-- material/tags -->
