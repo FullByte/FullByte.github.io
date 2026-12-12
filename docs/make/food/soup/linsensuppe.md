@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: === "Zutaten"
+description: Linsensuppe mit Wurzelgemüse, Kartoffeln und Schweinswurst oder Kasseler.
 tags:
 - Making
 - Food
@@ -13,28 +13,30 @@ tags:
 
 | Was   | Wert        |
 |-------|-------------|
-| Zeit  | xx Min      |
-| Menge | xx Personen |
+| Zeit  | Etwa 20-30 Min Kochzeit plus Vorbereitung; abhängig von Linsen und Fleischprodukt |
+| Menge | Nicht notiert |
 
-## Rezept 1
+Rote Linsen und Berglinsen sind nicht gleichwertig in Garzeit und Konsistenz: Rote Linsen zerfallen schneller, Berglinsen bleiben eher bissfest. Packungsangaben beachten und bis zur gewünschten Konsistenz garen.
+
+## Rezept
 
 === "Zutaten"
 
     Einkaufen:
 
-    - [ ] 250g Rote Linsen bzw Berglinsen
+    - [ ] 250 g rote Linsen oder Berglinsen
     - [ ] 2x Möhre
     - [ ] 2x Kartoffel
     - [ ] 1x Knollensellerie
     - [ ] 1x Speckschwarte
-    - [ ] 4x Grobe Schweinswurst oder Kasselerscheiben
+    - [ ] 4x grobe Schweinswurst oder Kasselerscheiben (Garzustand und Zubereitung laut Produkt beachten)
 
     Ggf. schon vorhanden:
 
     - [ ] 1x Zwiebel
     - [ ] 2 EL Rapsöl
-    - [ ] 5g Essig
-    - [ ] 10g Senf
+    - [ ] 5 g Essig
+    - [ ] 10 g Senf
     - [ ] 1 Liter Gemüsebrühe
 
     Gewürze:
@@ -47,68 +49,9 @@ tags:
 
 === "Zubereitung"
 
-    - [ ] Zwiebel abziehen und in feine Würfel schneiden. Wurzelgemüse putzen und würfeln. Alles zusammen in einen Topf mit Öl und der Speckschwarte anbraten.
-    - [ ] Linsen mit Wasser zum Gemüse geben. Das Einweichwasser verkochen lassen. Gemüsebrühe, in Stücke geschnittene Kartoffeln sowie Senf zufügen. 
-    - [ ] Alles ca. 20-30 Minuten köcheln lassen.
-    - [ ] Würstchen oder Kasseler in mundgerechte Stücke schneiden, zufügen und im Eintopf nachziehen lassen. Mit Salz, Pfeffer, Muskat und Zucker abschmecken und fein geschnittene Petersilie zufügen.
-
-## Rezept 2
-
-=== "Zutaten"
-
-    Einkaufen:
-
-    - [ ] 1kg geschälte Tomaten
-    - [ ] 4x Möhren
-
-    Ggf. schon vorhanden:
-
-    - [ ] 1x Knoblauchzehen
-    - [ ] 2x Gemüsebrühwürfel
-
-    Gewürze:
-
-    - [ ] Bohnenkraut
-    - [ ] Basilikum
-    - [ ] Kräuter der Provence
-    - [ ] Salz
-    - [ ] Peffer
-    - [ ] Zimt
-    - [ ] Zucker
-
-=== "Zubereitung"
-
-    - [ ] Zwiebeln, Knoblauch und Möhren schälen und mit den Tomaten pürieren.
-    - [ ] In einem Topf zum Kochen bringen und etwas köcheln lassen.
-    - [ ] Mit den gehackten Kräutern und Gewürzen abschmecken und am Besten noch warmes Brot dazu reichen.
-
-## Rezept 3
-
-=== "Zutaten"
-
-    Einkaufen:
-
-    - [ ] 2x Zwiebeln
-    - [ ] 1kg geschälte Tomaten
-    - [ ] 150g Creme fresh
-    - [ ] 15g frisches Basilikum
-
-    Ggf. schon vorhanden:
-
-    - [ ] 10g Olivenöl
-
-    Gewürze:
-
-    - [ ] Salz
-    - [ ] Peffer
-    - [ ] Basilikum
-    - [ ] Oregano,
-    - [ ] Kräuter der Provence
-    - [ ] Bohnenkraut
-    - [ ] Italialienische Kräuter
-
-=== "Zubereitung"
-
-    - [ ] Die Zwiebeln schälen, kleinschneiden und in heißem Öl anbraten.
-    - [ ] Die geschälten Tomaten werden klein geschnitten, zu den Zwiebeln gegeben und zum Köcheln gebracht. Mit Kräutern pikant abschmecken.
-    - [ ] Soja-Creme fresh mit Basilikum vermengen und bei Tisch je 1 Eßlöffel auf der Suppe verteilen.
+    - [ ] Zwiebel abziehen und fein würfeln. Möhren und Sellerie putzen und würfeln. Kartoffeln schälen und in Stücke schneiden.
+    - [ ] Zwiebel, Möhren und Sellerie mit dem Rapsöl und der Speckschwarte in einem Topf anbraten.
+    - [ ] Linsen nach Packungsangabe vorbereiten und abspülen. Falls Einweichen vorgesehen ist, das Einweichwasser wegschütten, nicht im Topf verkochen lassen.
+    - [ ] Linsen, Gemüsebrühe, Kartoffeln und Senf zum Gemüse geben. Etwa 20-30 Minuten köcheln lassen; Garzeit nach Linsensorte anpassen und prüfen, ob Linsen und Kartoffeln weich sind.
+    - [ ] Rohe Schweinswurst oder rohes Kasseler nach Produktanleitung vollständig garen; bloßes Nachziehenlassen reicht dafür nicht. Bereits gegartes Fleisch in mundgerechte Stücke schneiden und in der Suppe gründlich erhitzen.
+    - [ ] Speckschwarte herausnehmen. Mit Essig, Salz, Pfeffer, Muskat und Zucker abschmecken und fein geschnittene Petersilie zufügen.

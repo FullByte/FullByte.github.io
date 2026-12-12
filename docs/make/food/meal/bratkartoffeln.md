@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: === "Zutaten"
+description: Bratkartoffeln mit Speck und einer Zucchini-Feta-Ei-Pfanne.
 tags:
 - Making
 - Food
@@ -13,7 +13,7 @@ tags:
 
 | Was   | Wert        |
 |-------|-------------|
-| Zeit  | 40 Min      |
+| Zeit  | Ca. 40 Min Arbeits-/Garzeit; zusätzlich Zeit zum Abkühlen der Kartoffeln |
 | Menge | 4 Personen |
 
 ## Rezept
@@ -22,35 +22,36 @@ tags:
 
     Einkaufen:
 
-    - [ ] 500g Kartoffeln (Möglichst große, festkochende Kartoffelsorte wählen)
-    - [ ] 100g Speck
-    - [ ] 50g Griebenschmalz
+    - [ ] 500 g Kartoffeln (möglichst große, festkochende Kartoffeln)
+    - [ ] 100 g Speck
+    - [ ] 50 g Griebenschmalz
     - [ ] 1x Zucchini
-    - [ ] 20g Schnittlauch
-    - [ ] 100g Feta
+    - [ ] 20 g Schnittlauch
+    - [ ] 100 g Feta
     - [ ] 4x Peperoni
     
     Ggf. schon vorhanden:
 
-    - [ ] 4x Ei
-    - [ ] 25g Öl
+    - [ ] 4x Eier
+    - [ ] 25 g Öl
     - [ ] 2x Zwiebeln
 
     Gewürze:
     
-    - [ ] 10g Majoran
-    - [ ] 20g Petersilie
-    - [ ] 10g Chilli
-    - [ ] 10g Salz
-    - [ ] 10g Pfeffer
+    - [ ] 10 g Majoran
+    - [ ] 20 g Petersilie
+    - [ ] 10 g Chili (Form nicht notiert; Schärfe beachten)
+    - [ ] 10 g Salz (Originalnotiz; nach Geschmack dosieren)
+    - [ ] 10 g Pfeffer (Originalnotiz; nach Geschmack dosieren)
 
 === "Zubereitung"
 
-    - [ ] Kartoffeln abwaschen (nicht schneiden) und leicht vorkochen, sodass sie noch etwas hart bleiben.
-    - [ ] Die Kartoffeln abkühlen, 2cm dicke Stücke schneiden, wässern (so tritt die Stärke aus und die Kartoffeln werden nicht matschig) und abtropfen lassen.
-    - [ ] Eine große Pfanne mit dem Griebenschmalz auf höchster Stufe erhitzen. Während des Bratvorgangs auf mittlere Hitze zurückschalten. Beim Braten der Kartoffeln darauf achten das die Kratoffelscheiben einzeln komplett auf dem Pfannenboden liegen (nicht zu kleine Pfanne verwenden).
-    - [ ] Kurz vor Ende die Bratkartoffeln mit Salz, Pfeffer, Majoran, Petersilie und Schnittlauch würzen.
-    - [ ] Parallel in einer weiteren Pfanne Speck, Zwiebeln, Zucchini anbraten. Anschließend Feta, Ei und Peperoni hinzugeben und mit Chilli, Pfeffer und Salz würzen.
+    - [ ] Kartoffeln waschen und im Ganzen vorkochen, bis sie fast gar, aber noch schnittfest sind.
+    - [ ] Kartoffeln abgießen, ausdampfen und abkühlen lassen. Nach Wunsch pellen und in etwa 2 cm dicke Stücke schneiden. Bereits vorgekochte Kartoffeln nicht erneut wässern; trockene Oberflächen fördern das Bräunen.
+    - [ ] Griebenschmalz in einer großen Pfanne erhitzen, ohne es rauchen zu lassen. Kartoffeln möglichst in einer Lage bei mittlerer bis mittelhoher Hitze braten; bei Bedarf portionsweise arbeiten. Erst wenden, wenn die Unterseite gebräunt ist, und vollständig garen.
+    - [ ] Schnittlauch und Petersilie waschen und klein schneiden. Kurz vor Ende die Kartoffeln mit Salz, Pfeffer, Majoran, Petersilie und Schnittlauch abschmecken.
+    - [ ] Zwiebeln, Zucchini und Peperoni vorbereiten und klein schneiden. Parallel Speck, Zwiebeln und Zucchini in einer zweiten Pfanne mit den angegebenen 25 g Öl anbraten.
+    - [ ] Feta, Eier und Peperoni hinzugeben. Unter Rühren garen, bis die Eier gestockt sind. Mit Chili, Pfeffer und wenig Salz abschmecken und zu den Bratkartoffeln servieren.
 
 ## Foto
 

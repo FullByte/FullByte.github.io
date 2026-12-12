@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: === "Zutaten"
+description: Mango-Kokos-Currysuppe mit Ingwer, Chili und Limettensaft.
 tags:
 - Making
 - Food
@@ -22,35 +22,36 @@ tags:
 
     Einkaufen:
     
-    - [ ] 800ml Kokosmilch
+    - [ ] 800 ml Kokosmilch
     - [ ] 2x Mango
-    - [ ] 15g Limettensaft
-    - [ ] 15g Butterschmalz
+    - [ ] 15 g Limettensaft
+    - [ ] 15 g Butterschmalz
     - [ ] 2x Chilischote
 
     Ggf. schon vorhanden:
 
     - [ ] 2x Zwiebel
     - [ ] 5x Knoblauchzehen
-    - [ ] 20g Ingwer
-    - [ ] 1L Gemüsebrühe
+    - [ ] 20 g Ingwer
+    - [ ] 1 l Gemüsebrühe
 
     Gewürze:
 
     - [ ] 2x Lorbeerblatt
     - [ ] 6x Pimentkörner
-    - [ ] 20g Currypulver
-    - [ ] 15g Brauner Zucker
-    - [ ] 15g Salz
-    - [ ] 15g Pfeffer
+    - [ ] 20 g Currypulver
+    - [ ] 15 g brauner Zucker
+    - [ ] 15 g Salz (Originalnotiz; nach Geschmack dosieren)
+    - [ ] 15 g Pfeffer (Originalnotiz; zunächst deutlich sparsamer dosieren)
 
 === "Zubereitung"
 
-    - [ ] Butterschmalz in einem Topf erhitzen und erst die Zwiebel dann Knoblauch, Chili, Ingwer und Curry darin anbraten.
-    - [ ] Mit der Gemüsebrühe ablöschen und Pimentkörner, Lorbeerblatt und die kleingeschnitte Mango zugeben.
+    - [ ] Zwiebeln, Knoblauch und Ingwer schälen und klein schneiden. Chilis entstielen und klein schneiden; für weniger Schärfe die Kerne und hellen Innenhäute entfernen. Mangos schälen und das Fruchtfleisch vom Stein schneiden.
+    - [ ] Butterschmalz in einem Topf erhitzen und zunächst die Zwiebeln andünsten. Knoblauch, Chili, Ingwer und Curry kurz mitdünsten, ohne sie zu verbrennen.
+    - [ ] Mit der Gemüsebrühe ablöschen und Pimentkörner, Lorbeerblätter und das klein geschnittene Mangofruchtfleisch zugeben.
     - [ ] Kokosmilch zugießen und 20 Minuten köcheln lassen.
-    - [ ] Pimentkörner und Lorbeerblatt wieder entfernen und die Suppe pürieren.
-    - [ ] Mit Salz, Pfeffer, Zucker und Limettensaft würzen.
+    - [ ] Alle sechs Pimentkörner und beide Lorbeerblätter wieder entfernen. Den Topf vom Herd nehmen und die heiße Suppe vorsichtig pürieren.
+    - [ ] Mit Salz, Pfeffer, Zucker und Limettensaft abschmecken; die notierten Salz- und Pfeffermengen nicht ungeprüft vollständig zugeben.
 
 ## Foto
 
