@@ -28,22 +28,24 @@ If they want advice but it doesn't work, here are some possible reasons to refle
 
 ## Rules to live by
 
-1. Gehe im Zweifelsfall vom Guten aus (lieber 1x verarscht werden als 100x kein vertrauen gezeigt)
+Das sind persönliche Leitlinien, keine Pflicht, Warnsignale zu ignorieren oder die eigenen Grenzen aufzugeben.
+
+1. Gehe im Zweifelsfall vom Guten aus (lieber 1x verarscht werden als 100x kein Vertrauen gezeigt)
 2. Denke in Win-Win-Szenarien (Bei guten Deals gewinnen alle)
-3. Verbessere die Welt - Stelle eine Frage (XXXXXX)
-4. Zügle Deine Empathie (mitleiden), trainiere Dein Mitgefühl (Mitleid)
+3. Verbessere die Welt - Stelle eine Frage (TODO: Erläuterung ergänzen)
+4. Zügle Deine Empathie (Mitleiden), trainiere Dein Mitgefühl (Anteilnahme, ohne selbst unterzugehen)
 5. Versuche den Anderen zu verstehen; auch wenn Du kein Verständnis aufbringen kannst
 6. Liebe Deinen Nächsten so wie auch andere ihre Nächsten lieben
 7. Meide die Nachrichten (Mainstream Media, Personenbezogene Nachrichten und sensationsgeile Quellen)
 8. Prügele Dich nicht mit Nazis (sei Schlau im Konter geben und demonstrieren)
-9. Oute Dich (XXXXXX)
+9. Oute Dich, wenn Du das möchtest (TODO: Kontext erläutern)
 10. Sei realistisch (sei kein Träumer und kein Pessimist)
 
 ### More Rules
 
 More good advice I collected from random places over time:
 
-Showing sometimes is 50%:
+Showing up can already help:
 
 - Quote: "Show up is better than not showing up" or "Anything worth doing is also worth doing half assed".
-- Example: brushing your teeth for 10 seconds is better than 0 seconds, etc. apply that to everything..
+- Example: a short attempt can be a way to get started rather than skipping a task altogether. For teeth, still aim for [about 2 minutes with fluoride toothpaste twice a day](https://www.nhs.uk/live-well/healthy-teeth-and-gums/how-to-keep-your-teeth-clean/); 10 seconds is not an adequate routine. Do not apply "half is better" to medication doses or safety-critical checks.

@@ -1,13 +1,15 @@
 ---
 date: 2023-12-22
 modified: 2026-04-09
-description: === "Action"
+description: Personal movie and series recommendations, plus YouTube channels grouped by topic.
 tags:
 - Fun
 - Media
 ---
 
 # Watch
+
+These are personal recommendations, not a complete catalogue or strict genre classification. Sequel numbers indicate my selections, not the total number of films in a franchise. Some titles use their German release names.
 
 ## Movies
 
@@ -28,7 +30,7 @@ tags:
     - Million Dollar Baby
     - Rambo 4
     - Robocop
-    - The Dark Night 1-3
+    - The Dark Knight trilogy (Batman Begins, The Dark Knight, The Dark Knight Rises)
     - The Expendables 1+3
     - The Zero Theorem
     - Turbo Kid
@@ -39,7 +41,7 @@ tags:
 === "Cinematic"
 
     - Apocalypto
-    - Blade Runner 2048
+    - Blade Runner 2049
     - Dead Man
     - Ghost in the Shell
     - Kill Bill Vol 1+2
@@ -67,7 +69,7 @@ tags:
     - 28 Days Later
     - Amélie
     - Angel-A
-    - Being John Malcovich
+    - Being John Malkovich
     - Ben X
     - Big Fish
     - Border
@@ -86,14 +88,14 @@ tags:
     - Frank
     - Horns
     - I Origins
-    - Inglorious Basterds
+    - Inglourious Basterds
     - Into the Wild
     - Jackie Brown
     - Kiss Kiss Bang Bang
     - Life of Pi
     - Man on the moon
     - Moon
-    - Mullholland Drive
+    - Mulholland Drive
     - Naked Lunch
     - Natural Born Killers
     - Nightcrawler
@@ -126,14 +128,13 @@ tags:
     - Date Movie
     - Dead Snow 2: Red vs Dead
     - Death Race 2050
-    - Demoliution Man
+    - Demolition Man
     - Die City Cobra
     - Dodgeball - Voll auf die Nüsse
     - Drive Angry
     - Ey Mann - wo is mein Auto
     - George - der aus dem Dschungel kam
     - Happy Gilmore
-    - Hot Tub Time Machine 2
     - Hot Tub Time Machine 2
     - Machete
     - Movie 43
@@ -154,7 +155,7 @@ tags:
 === "Romantic"
 
     - Her
-    - I love you Philipp Morris
+    - I Love You Phillip Morris
     - Match Point
 
 ## Series
@@ -189,8 +190,8 @@ tags:
     - Adventure Time
     - Aqua Teen Hunger Force
     - Archer
-    - Beavis and Butthead
-    - Bobs Burgers
+    - Beavis and Butt-Head
+    - Bob's Burgers
     - Brickleberry
     - Celebrity Deathmatch
     - Courage the cowardly dog
@@ -205,7 +206,7 @@ tags:
     - Primal
     - Ren and Stimpy
     - Rick and Morty
-    - Rock's Modern Life
+    - Rocko's Modern Life
     - South Park
     - Squidbillies
     - Superjail!
@@ -214,7 +215,7 @@ tags:
     - The Head
     - The Maxx
     - The Simpsons
-    - The Venture Bros Brothers
+    - The Venture Bros.
     - Tiny Toon Adventures
     - Ugly Americans
     - Wonder Showzen
@@ -288,7 +289,7 @@ tags:
     - AlsGeekLab: <https://www.youtube.com/c/AlsGeekLab/>
     - Applied Science: <https://www.youtube.com/c/AppliedScience>
     - AWS Events: <https://www.youtube.com/c/AWSEventsChannel>
-    - Azure Acadamy: <https://www.youtube.com/channel/UC-MXgaFhsYU8PkqgKBdnusQ>
+    - Azure Academy: <https://www.youtube.com/channel/UC-MXgaFhsYU8PkqgKBdnusQ>
     - Carter Hurd: <https://www.youtube.com/c/AltasProjects>
     - CCC: <https://www.youtube.com/c/mediacccde>
     - Computer History Archives: <https://www.youtube.com/channel/UCOyJD0RHtF_77_oAf5tT1nQ>
@@ -456,7 +457,7 @@ tags:
     - Michael Cthulhu: <https://www.youtube.com/c/michaelcthulhu>
     - Scott Bez1: <https://www.youtube.com/user/scottbez1/>
     - Simone Giertz: <https://www.youtube.com/c/simonegiertz/>
-    - Stuff Made Here:<https://www.youtube.com/c/StuffMadeHere>
+    - Stuff Made Here: <https://www.youtube.com/c/StuffMadeHere>
     - The Post Apocalyptic Inventor: <https://www.youtube.com/c/ThePostApocalypticInventor>
     - This Old Tony: <https://www.youtube.com/c/ThisOldTony>
     - Tronics fix (Fix stuff): <https://www.youtube.com/c/Tronicsfix>
@@ -514,7 +515,7 @@ tags:
     - Gamestar: <https://www.youtube.com/c/gamestar>
     - IGN <https://www.youtube.com/c/IGN>
     - World of Longplays: <https://www.youtube.com/recordedamigagames>
-    - Ith.io Games: <https://www.youtube.com/c/itchiogames>
+    - itch.io Games: <https://www.youtube.com/c/itchiogames>
 
     SpeedRuns
 
@@ -653,7 +654,7 @@ tags:
 === "Random"
 
     - ASMR Janina NO TALKING: <https://www.youtube.com/channel/UCeRYd-cHw3_Ua_pDB_cHooQ>
-    - Brady Brandwood (Lean the Lobster): <https://www.youtube.com/c/Bradybrandwood>
+    - Brady Brandwood (Leon the Lobster): <https://www.youtube.com/c/Bradybrandwood>
     - Captain Disillusion: <https://www.youtube.com/c/CaptainDisillusion>
     - Chiropractic Medicine: <https://www.youtube.com/channel/UCzgyo1MvMJwmsr3T0mblNZg>
     - Chubbyemu (Medical Stories): <https://www.youtube.com/c/ChubbyemuGames>

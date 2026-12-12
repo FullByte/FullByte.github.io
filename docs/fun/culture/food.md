@@ -10,6 +10,8 @@ tags:
 
 ## Japanese Chopstick Faux Pas
 
+This glossary follows [Nippon.com's overview of chopstick faux pas](https://www.nippon.com/en/articles/-/18244). Names and expectations can vary by setting; not every minor etiquette mistake carries the weight of the funeral-related taboos. Use serving chopsticks for shared dishes and a chopstick rest when provided.
+
 | Term       | Reading       | Description                                                      | Notes                            |
 | ---------- | ------------- | ---------------------------------------------------------------- | -------------------------------- |
 | あげ箸     | Agebashi      | Raising chopsticks above the height of one’s mouth               |                                  |
@@ -22,7 +24,7 @@ tags:
 | 押し込み箸 | Oshikomibashi | Pushing food deep into one’s mouth with chopsticks               |                                  |
 | 落とし箸   | Otoshibashi   | Dropping chopsticks while eating                                 |                                  |
 | 返し箸     | Kaeshibashi   | Reversing chopsticks to serve food                               |                                  |
-| かき箸     | Kakibashi     | Pushing food into mouth or using chopsticks to scratch body      |                                  |
+| かき箸     | Kakibashi     | Shoveling food from a dish held against the mouth; also scratching the body with chopsticks | |
 | かみ箸     | Kamibashi     | Biting chopsticks                                                |                                  |
 | くわえ箸   | Kuwaebashi    | Holding chopsticks in one’s mouth                                |                                  |
 | こじ箸     | Kojibashi     | Digging into food from the bottom of a dish                      |                                  |
@@ -37,7 +39,7 @@ tags:
 | たたき箸   | Tatakibashi   | Making noise by tapping chopsticks                               |                                  |
 | 立て箸     | Tatebashi     | Sticking chopsticks upright in rice                              | Serious taboo (funeral offering) |
 | 違い箸     | Chigaibashi   | Using mismatched chopsticks                                      |                                  |
-| ちぎり箸   | Chigiribashi  | Using chopsticks like knife and fork to cut food                 |                                  |
+| ちぎり箸   | Chigiribashi  | Holding one chopstick in each hand to tear or cut food            |                                  |
 | 調伏箸     | Chōbukubashi  | Placing chopsticks with tips pointing right                      |                                  |
 | 涙箸       | Namidabashi   | Letting liquid drip from chopsticks                              |                                  |
 | 握り箸     | Nigiribashi   | Gripping chopsticks in a fist                                    |                                  |
@@ -49,7 +51,7 @@ tags:
 | 惑い箸     | Madoibashi    | Hovering chopsticks indecisively over food                       |                                  |
 | 回し箸     | Mawashibashi  | Stirring soup with chopsticks                                    |                                  |
 | もぎくわえ | Mogikuwae     | Holding chopsticks sideways in mouth                             |                                  |
-| もぎ箸     | Mogibashi     | Eating rice stuck to chopsticks                                  |                                  |
+| もぎ箸     | Mogibashi     | Biting off rice grains stuck to chopsticks                       |                                  |
 | 持ち箸     | Mochibashi    | Holding dish and chopsticks in one hand                          |                                  |
 | 楊枝箸     | Yōjibashi     | Using chopsticks like a toothpick                                |                                  |
 | 横箸       | Yokobashi     | Using chopsticks like a spoon                                    |                                  |

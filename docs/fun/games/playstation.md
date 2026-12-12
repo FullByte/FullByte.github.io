@@ -11,11 +11,13 @@ tags:
 
 A list of PlayStation games I own:
 
+Local players means people playing on **one console**, not the size of an online party. Counts can depend on the mode or edition and do not guarantee offline play; for example, Crash Bandicoot 4 includes turn-taking multiplayer. PS4/PS5 differences are noted below.
+
 | Game                                    | Local Players | Genre              |
 | --------------------------------------- | ------------------- | ------------------ |
 | Sackboy: A Big Adventure                | 1–4                 | Platformer         |
 | Call of Duty: Warzone                   | 1                   | Battle Royale, FPS |
-| Destruction AllStars                    | 1–2                 | Vehicular Combat   |
+| Destruction AllStars                    | 1                   | Vehicular Combat   |
 | Oddworld: Soulstorm                     | 1                   | Platformer, Puzzle |
 | The Pedestrian                          | 1                   | Puzzle             |
 | Trackmania Turbo                        | 1–4                 | Racing             |
@@ -26,7 +28,7 @@ A list of PlayStation games I own:
 | Mortal Kombat 11                        | 1–2                 | Fighting           |
 | HOT WHEELS UNLEASHED                    | 1–2                 | Racing             |
 | Riders Republic                         | 1                   | Sports             |
-| Wreckfest                               | 1–2                 | Racing             |
+| Wreckfest                               | 1                   | Racing             |
 | LEGO Star Wars: The Skywalker Saga      | 1–2                 | Action, Adventure  |
 | The Ascent                              | 1–4                 | Action RPG         |
 | Star Wars Jedi: Fallen Order            | 1                   | Action             |
@@ -42,7 +44,7 @@ A list of PlayStation games I own:
 | LEGO Builder's Journey                  | 1                   | Puzzle             |
 | Goat Simulator 3                        | 1–4                 | Sandbox            |
 | A Plague Tale: Requiem                  | 1                   | Adventure          |
-| Redout 2                                | 1–2                 | Racing             |
+| Redout 2                                | 1                   | Racing             |
 | The Last of Us Part I                   | 1                   | Action             |
 | Psychonauts 2                           | 1                   | Platformer         |
 | Machinarium                             | 1                   | Puzzle             |
@@ -52,15 +54,15 @@ A list of PlayStation games I own:
 | Marvel’s Spider-Man: Miles Morales      | 1                   | Action             |
 | Blood Bowl 3                            | 1–2                 | Strategy           |
 | The Eternal Cylinder                    | 1                   | Adventure          |
-| Disney Speedstorm                       | 1–4                 | Racing             |
-| Diablo II: Resurrected                  | 1–4                 | Action RPG         |
-| PONG Quest                              | 1–2                 | Arcade             |
+| Disney Speedstorm                       | 1–4[^speedstorm-local] | Racing          |
+| Diablo II: Resurrected                  | 1                   | Action RPG         |
+| PONG Quest                              | 1–4                 | Arcade             |
 | Session: Skate Sim                      | 1                   | Simulation         |
 | SpeedRunners                            | 1–4                 | Party              |
-| Gran Turismo 7                          | 1–2                 | Racing             |
+| Gran Turismo 7                          | 1–4[^gt7-local]     | Racing             |
 | Mortal Kombat 1                         | 1–2                 | Fighting           |
 | Viewfinder                              | 1                   | Puzzle             |
-| You Suck at Parking                     | 1–4                 | Party              |
+| You Suck at Parking                     | 1                   | Party              |
 | UNCHARTED: Legacy of Thieves Collection | 1                   | Action             |
 | Thumper                                 | 1                   | Rhythm             |
 | Rez Infinite                            | 1                   | Rhythm             |
@@ -68,7 +70,7 @@ A list of PlayStation games I own:
 | It Takes Two                            | 2                   | Co-op Adventure    |
 | LittleBigPlanet 3                       | 1–4                 | Platformer         |
 | Journey                                 | 1                   | Adventure          |
-| Bee Simulator                           | 1–2                 | Simulation         |
+| Bee Simulator                           | 1–4                 | Simulation         |
 | Firewatch                               | 1                   | Adventure          |
 | Sonic Frontiers                         | 1                   | Action             |
 | COCOON                                  | 1                   | Puzzle             |
@@ -77,7 +79,7 @@ A list of PlayStation games I own:
 | Maquette                                | 1                   | Puzzle             |
 | SpiderHeck                              | 1–4                 | Party              |
 | Wattam                                  | 1–2                 | Puzzle             |
-| Knack                                   | 1                   | Action             |
+| Knack                                   | 1–2                 | Action             |
 | Knack 2                                 | 1–2                 | Action             |
 | ASTRO BOT                               | 1                   | Platformer         |
 | God of War Ragnarök                     | 1                   | Action             |
@@ -99,9 +101,14 @@ A list of PlayStation games I own:
 | TEKKEN 8                                | 1–2                 | Fighting           |
 | Assetto Corsa Competizione              | 1                   | Racing             |
 | Beat Saber                              | 1                   | Rhythm             |
-| No Man’s Sky                            | 1–4                 | Survival           |
+| No Man’s Sky                            | 1                   | Survival           |
 | SUPERHOT VR                             | 1                   | Shooter            |
 | SUPER BOMBERMAN R 2                     | 1–4                 | Party              |
 | Uncharted: The Nathan Drake Collection  | 1                   | Action             |
 | GigaBash                                | 1–4                 | Fighting           |
 | Planet of Lana                          | 1                   | Puzzle             |
+
+Online co-op is not couch co-op: [Diablo II: Resurrected](https://www.playstation.com/en-us/games/diablo-ii-resurrected/) supports up to eight online players but one local player, while [No Man's Sky](https://www.playstation.com/en-us/games/no-mans-sky/) has online multiplayer without split-screen. [Knack's two-player mode](https://blog.playstation.com/2013/11/07/more-ways-to-play-knack-co-op-mode-mobile-app-detailed/) lets a second controller play Robo Knack.
+
+[^gt7-local]: [Gran Turismo 7's manual](https://www.gran-turismo.com/gb/gt7/manual/multiplayer/09) lists up to four split-screen players on PS5, but only two on PS4.
+[^speedstorm-local]: [Disney Speedstorm](https://store.playstation.com/concept/10002651) supports up to four local players on PS5 and two on PS4.

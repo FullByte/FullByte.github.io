@@ -1,7 +1,7 @@
 ---
 date: 2026-04-08
 modified: 2026-04-09
-description: Look here for a https://en.wikipedia.org/wiki/ListofdownloadablesongsfortheRockBandseries.
+description: My Rock Band 4 song collection, Spotify playlist, and a reference for series-wide downloadable songs.
 tags:
 - Fun
 - Games
@@ -9,11 +9,13 @@ tags:
 
 # Rock Band 4
 
-Look here for a [https://en.wikipedia.org/wiki/List_of_downloadable_songs_for_the_Rock_Band_series](list of songs for the Rock Band).
+See the [list of downloadable songs for the Rock Band series](https://en.wikipedia.org/wiki/List_of_downloadable_songs_for_the_Rock_Band_series).
+
+The reference covers the whole series, not a guarantee that every song can be bought for Rock Band 4 today. Availability and older exports depend on platform and existing licenses. Harmonix [ended new weekly Rock Band 4 DLC releases on 25 January 2024](https://www.harmonixmusic.com/blog/an-update-on-rock-band-4-dlc); that announcement did not mean already owned songs stopped working.
 
 ## My Songs
 
-Here is the spotify playlist
+Here is the Spotify playlist:
 
 <iframe data-testid="embed-iframe" style="border-radius:12px" src="https://open.spotify.com/embed/playlist/2KNjYCV6EYHm0H2IKKE66n?utm_source=generator" width="100%" height="352" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
 
@@ -27,7 +29,7 @@ The list below contains the songs I have:
 | Shot In The Dark                    | AC/DC                                           |
 | All That She Wants                  | Ace of Base                                     |
 | Angel                               | Aerosmith                                       |
-| Cryin                               | Aerosmith                                       |
+| Cryin'                              | Aerosmith                                       |
 | Rats in the Cellar                  | Aerosmith                                       |
 | Shipwrecked                         | Alestorm                                        |
 | Feed My Frankenstein                | Alice Cooper                                    |
@@ -76,7 +78,7 @@ The list below contains the songs I have:
 | All the Small Things                | Blink-182                                       |
 | The Party Song                      | Blink-182                                       |
 | The Bad Touch                       | Bloodhound Gang                                 |
-| (Don't Fear) The Reaper             | Blue Oyster Cult                                |
+| (Don't Fear) The Reaper             | Blue Öyster Cult                                |
 | Godzilla                            | Blue Öyster Cult                                |
 | Song 2                              | Blur                                            |
 | Livin' on a Prayer                  | Bon Jovi                                        |
@@ -102,7 +104,7 @@ The list below contains the songs I have:
 | The Serpentine Offering             | Dimmu Borgir                                    |
 | Holy Diver                          | Dio                                             |
 | Stand Up and Shout                  | Dio                                             |
-| California Dreamin                  | Dirty Honey                                     |
+| California Dreamin'                 | Dirty Honey                                     |
 | Asylum                              | Disturbed                                       |
 | Down with the Sickness              | Disturbed                                       |
 | Meaning of Life                     | Disturbed                                       |
@@ -120,7 +122,7 @@ The list below contains the songs I have:
 | Bodies                              | Drowning Pool                                   |
 | RudeBoys                            | Dutch ReBelle                                   |
 | Save Tonight                        | Eagle-Eye Cherry                                |
-| September                           | Earth                                           |
+| September                           | Earth, Wind & Fire                              |
 | The Bitch Is Back                   | Elton John                                      |
 | Everybody's Fool                    | Evanescence                                     |
 | Going Under                         | Evanescence                                     |

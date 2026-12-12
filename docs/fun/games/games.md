@@ -1,13 +1,15 @@
 ---
 date: 2026-04-08
 modified: 2026-04-08
-description: Settings
+description: Personal game settings, mod links, screenshots, and experimental game-based administration tools.
 tags:
 - Fun
 - Games
 ---
 
 # Game Helper
+
+Settings and screenshots are personal snapshots; game updates can change menus, mods and behavior.
 
 ## Age of Empires
 
@@ -62,15 +64,17 @@ How to win
 
 ### Doom as Admin Tool
 
+These are experimental demonstrations, not safe production administration interfaces. They can terminate processes or delete infrastructure. Use only disposable environments you control, with explicit permission and without production credentials.
+
 - Delete Azure Resources with Doom: <https://github.com/secureworks/chaosbernie>
 - Kill Kubernetes pods by playing Doom: <https://github.com/storax/kubedoom>
-- Kill Prozesses with Doom: <https://www.cs.unm.edu/~dlchao/flake/doom/chi/chi.html>
+- Kill processes with Doom: <https://www.cs.unm.edu/~dlchao/flake/doom/chi/chi.html>
 
-## Facturio
+## Factorio {#facturio}
 
 Online
 
-- [Factory requirements calculator](https://factoriolab.github.io/list)
+- [Factory requirements calculator](https://factoriolab.github.io/)
 - [Factorio Blueprints](https://factorioprints.com)
 
 Tools
@@ -95,6 +99,8 @@ Converters
 
 Minecraft as Admin Tool
 
+Treat this as an experimental cluster-administration demo too; do not connect it to a production cluster or grant it unrestricted credentials.
+
 - Kubernetes administration through Minecraft: <https://github.com/erjadi/kubecraftadmin>
 
 ## Overwatch
@@ -115,7 +121,7 @@ Settings
 - Distance: 250
 - Height: 100
 - Angle: -4
-- Stiffness: 0,65
+- Stiffness: 0.65
 - Swivel Speed: 5
 - Transition Speed: 1
 

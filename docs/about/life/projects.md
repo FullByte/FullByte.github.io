@@ -1,33 +1,35 @@
 ---
 date: 2023-12-22
 modified: 2025-09-03
-description: What ever you do, what ever you want to achieve, approach it as a project- If you're constantly craving more, you won't appreciate what you already have.
+description: Whatever you do, whatever you want to achieve, approach it as a project.
 tags:
 - Personal
 ---
 
 # Projects
 
-What ever you do, what ever you want to achieve, approach it as a project- If you're constantly craving more, you won't appreciate what you already have.
+Whatever you do, whatever you want to achieve, approach it as a project. If you're constantly craving more, you won't appreciate what you already have.
 
 Most of the time, the project you are doing either mainly needs to be done by a due-date or done according to specs/requirements.
 Figure out what project you are working on (what is the main focus?).
-Choose two of the three constraints shown below and choose the best framework that seems to fit best:
+Decide which constraints must stay fixed and which can change. The diagram below is a trade-off heuristic, not a rule that choosing a framework guarantees any two constraints:
 
 ![projects_overview](_projects_overview.drawio.svg)
 
 Choosing the correct project management process depends on the specific requirements of your project, team, and organization. To make the best decision, consider the following factors:
 
-- Project complexity and scope: Assess the overall complexity and scope of your project. Waterfall works well for simpler projects with well-defined requirements, while Scrum and Kanban are better suited for more complex projects with changing requirements.
-- Flexibility: Determine how flexible your project needs to be. Scrum and Kanban allow for adaptability and continuous improvement, while Waterfall follows a more rigid structure.
-- Team size and skill-set: Consider the size of your team and their individual skills. Scrum works well for small to medium-sized teams with cross-functional skill-sets, while Kanban can be more suitable for larger teams or those with specialized roles.
-- Time constraints: Evaluate the timeline of your project. If you have tight deadlines or need a faster time to market, Scrum or Kanban might be more suitable due to their iterative nature. Waterfall can take longer to complete due to its sequential structure.
-- Stakeholder involvement: Determine the level of stakeholder involvement required for your project. Scrum encourages frequent communication and collaboration between team members and stakeholders, while Waterfall and Kanban can be more focused on individual tasks and progress.
-- Communication and collaboration: Assess your team's communication and collaboration capabilities. Scrum and Kanban emphasize frequent communication, while Waterfall relies more on documentation.
-- Risk management: Consider the level of risk associated with your project. Agile methods like Scrum and Kanban allow for better risk management due to their iterative approach, while Waterfall may not handle unexpected changes as effectively.
-- Organizational culture: Analyze your organization's culture and its openness to change. Agile methodologies like Scrum and Kanban require a collaborative and adaptive mindset, while Waterfall might be more suitable for traditional, hierarchical organizations.
+- Project complexity and scope: Plan-driven approaches can suit stable, well-understood requirements, including complex projects. Scrum is designed for complex problems; Kanban improves flow across many kinds of work.
+- Flexibility: Scrum uses inspection and adaptation within Sprints. Kanban manages flow and work in progress without requiring Sprints; it can also complement Scrum.
+- Team size and skill-set: Scrum Teams are cross-functional and self-managing, typically with 10 or fewer people in total. Kanban does not prescribe a particular team size or structure.
+- Time constraints: Match delivery cadence to the work and deadlines. No framework alone guarantees faster delivery or a fixed completion date.
+- Stakeholder involvement: Identify who needs to provide feedback and make decisions. Scrum includes a Sprint Review with stakeholders; other approaches also need deliberate feedback arrangements.
+- Communication and collaboration: Choose useful communication practices and documentation for the team. Agile work does not mean avoiding documentation, and plan-driven work does not mean avoiding collaboration.
+- Risk management: Make risks visible and review them regularly. Short feedback loops can expose problems earlier, but no approach eliminates uncertainty.
+- Organizational culture: Consider whether the team has the authority and support to use the chosen approach. Hierarchy alone does not determine which framework fits.
 
 By weighing these factors, you can make a more informed decision on which project management process to adopt for your project. Keep in mind that you can also customize or combine methodologies to create a hybrid approach that best suits your needs.
+
+For the frameworks' definitions, see the [Scrum Guide](https://scrumguides.org/scrum-guide.html) and [Kanban Guide](https://kanbanguides.org/english/).
 
 ![actual_progress](_projects_actual_progress.webp)
 
@@ -45,13 +47,15 @@ You can't have it all. Know what to focus on and be aware what you decide to mak
 
 ![_goals](_goals.webp)
 
-Define SMART goals:
+A common interpretation of SMART goals is:
 
 - Specific
 - Measurable
 - Attainable
-- Rewarding
-- Timely
+- Relevant
+- Time-bound
+
+There are other SMART variants. Making a goal rewarding can also help, but that is an additional consideration rather than the meaning of R in this version.
 
 ### Get stuff done
 
@@ -84,7 +88,7 @@ Hard problems are hard - here is some advice:
 
 - Say: "I can do hard things". Doing hard things has intrinsic value, and they will make me a better person, even if I end up failing.
 - The key is recognizing that the urge to avoid hard things is human, and should be expected. It’s part of the process. Figure out what combination of motivation, and circumstances, and accountability work best for your particular personality.
-- Break large goals down into manageable pieces. Creating an accurate road maps toward this goal. Find out what is important. Differentiate between activities you want to be important and what actually makes a difference.
+- Break large goals down into manageable pieces. Create a realistic roadmap toward the goal. Find out what is important. Differentiate between activities you want to be important and what actually makes a difference.
 
 ### Productivity, purpose and passion
 
@@ -115,15 +119,17 @@ Enlarging the success surface through networking:
 - Level 3 - Talk to new people: Each new person you meet expands your surface area.
 - Level 4 - Be known: Create value for people. Become known with something. Build a reputation.
 
-Reflect what topics are important to you, what level you are on at this moment and what you can do to Enlarging the success surface with work and networking.
+Reflect on what topics are important to you, what level you are on at this moment and what you can do to enlarge the success surface with work and networking.
 
-## Oranize
+## Organize {#oranize}
 
 ### Scrum
 
-Scrum is an agile project management and product development framework that aims to improve collaboration, flexibility, and iterative progress in software development and other complex projects. Scrum provides a flexible, adaptive approach to project management and product development, allowing teams to respond to changing requirements, deliver value continuously, and improve their processes over time.
+Scrum is a lightweight framework for generating value through adaptive solutions to complex problems, in software development and other domains. It uses iterative, incremental work in Sprints of one month or less; this is not a guarantee of continuous deployment.
 
-Scrum is based on key principles (Empiricism, Self-organization and Iterative as well as incremental progress), roles (Product Owner, Scrum Master, Development Team), artifacts (Product Backlog, Sprint Backlog, Increment) and events (Sprint Planning, Daily Scrum, Sprint Review, Sprint Retrospective). I created this overview of relevant scrum terminology to prepare for the PSM and PSPO certifications.
+The [2020 Scrum Guide](https://scrumguides.org/scrum-guide.html) bases Scrum on empiricism and lean thinking, with the pillars of transparency, inspection and adaptation. A self-managing Scrum Team contains a Product Owner, a Scrum Master and Developers; "Development Team" is older terminology. The three artifacts and their commitments are Product Backlog / Product Goal, Sprint Backlog / Sprint Goal, and Increment / Definition of Done. The Sprint contains Sprint Planning, Daily Scrum, Sprint Review and Sprint Retrospective, making five events in total.
+
+I created the overview below to prepare for the PSM and PSPO certifications. It is retained as a historical study diagram; use the current guide rather than its older team-size and terminology notes.
 
 ![scrum](_projects_scrum.drawio.svg)
 
@@ -142,7 +148,7 @@ The OKR model encourages regular check-ins and updates to ensure that teams and 
 
 ## Team communication
 
-As team size increases, so does the frequency of communication, which is essential for information exchange. However, if information can be accessed without direct interaction, this method may be favored for its simplicity over engaging in conversations, phone calls, or organizing meetings.
+As team size increases, the number of possible pairwise communication links grows. Actual communication frequency depends on how the team works, not just its size. However, if information can be accessed without direct interaction, this method may be favored for its simplicity over engaging in conversations, phone calls, or organizing meetings.
 
 Not every exchange of information can or should be circumvented. Effective teamwork hinges on the ability to deliberate on views, issues, objectives, and tactics. Moreover, communication fosters team cohesion and collaborative efficiency. On the flip side, superfluous communication can overshadow necessary interactions, rendering all forms of communication monotonous and uninteresting, leading team members to view meetings as unproductive.
 
@@ -157,33 +163,33 @@ This formula can be used to count the number of possible communication connectio
 - C(n,k) is the number of combinations,
 - n is the total number of items,
 - k is the number of items to choose,
-- n! denotes the factorial of n, which is the product of all positive integers up to n.
+- n! denotes the factorial of n, which is the product of all positive integers up to n; by convention, 0! = 1.
 
-For single communications (pairs of people) k=2 because each connection involves two people. For group communications, k can range from 2 to n−1 (since a group can range from a pair to all but one of the people, with the last person being the one they are communicating with).
+For pairwise links, k=2 because each connection involves two people, giving `C(n, 2) = n(n-1)/2`. To count possible participant groups, choose sizes k from 2 to n−1: pairs up to all but one team member. This counts unordered groups, without designating a sender or recipient; it does not count actual messages or meetings.
 
-To calculate the sum of all possible group communications for n=15, we would sum the combinations for k from 2 to 14:
+For n=15, sum `C(15, k)` for k from 2 to 14. The original image below shows that range, but its leading `n = 15 =` is misleading: 15 is the team size, not the value of the sum.
 
 ![projects_combination_possibilities](_projects_combination_possibilities2.webp)
 
-The number of all possible group sizes, from pairs to groups of 14 results in n = 15 = 2^15 − 2 = 32768−2 = 32766
+The sum is `2^n - n - 2`: exclude the empty group, n singleton groups and the full team. For 15 people, this is `2^15 - 15 - 2 = 32751` possible participant groups, spread over 13 group sizes. If you include the full team, the count becomes `2^n - n - 1`.
 
-Here's the completed table with the actual calculations for single communications and the formula for all possible group communications in a group of 3 to 15 people:
+Here are the counts of possible pairwise links and participant groups for teams of 3 to 15 people:
 
-| People | Single Communications | All Possible Group Communications |
+| People | Pairwise Links | Participant Groups (sizes 2 to n−1) |
 |--------|-----------------------|-----------------------------------|
-| 3      | C(3, 2) = 3           | 2^3 - 2 = 6                       |
-| 4      | C(4, 2) = 6           | 2^4 - 2 = 14                      |
-| 5      | C(5, 2) = 10          | 2^5 - 2 = 30                      |
-| 6      | C(6, 2) = 15          | 2^6 - 2 = 62                      |
-| 7      | C(7, 2) = 21          | 2^7 - 2 = 126                     |
-| 8      | C(8, 2) = 28          | 2^8 - 2 = 254                     |
-| 9      | C(9, 2) = 36          | 2^9 - 2 = 510                     |
-| 10     | C(10, 2) = 45         | 2^10 - 2 = 1022                   |
-| 11     | C(11, 2) = 55         | 2^11 - 2 = 2046                   |
-| 12     | C(12, 2) = 66         | 2^12 - 2 = 4094                   |
-| 13     | C(13, 2) = 78         | 2^13 - 2 = 8190                   |
-| 14     | C(14, 2) = 91         | 2^14 - 2 = 16382                  |
-| 15     | C(15, 2) = 105        | 2^15 - 2 = 32766                  |
+| 3      | C(3, 2) = 3           | 2^3 - 3 - 2 = 3                   |
+| 4      | C(4, 2) = 6           | 2^4 - 4 - 2 = 10                  |
+| 5      | C(5, 2) = 10          | 2^5 - 5 - 2 = 25                  |
+| 6      | C(6, 2) = 15          | 2^6 - 6 - 2 = 56                  |
+| 7      | C(7, 2) = 21          | 2^7 - 7 - 2 = 119                 |
+| 8      | C(8, 2) = 28          | 2^8 - 8 - 2 = 246                 |
+| 9      | C(9, 2) = 36          | 2^9 - 9 - 2 = 501                 |
+| 10     | C(10, 2) = 45         | 2^10 - 10 - 2 = 1012              |
+| 11     | C(11, 2) = 55         | 2^11 - 11 - 2 = 2035              |
+| 12     | C(12, 2) = 66         | 2^12 - 12 - 2 = 4082              |
+| 13     | C(13, 2) = 78         | 2^13 - 13 - 2 = 8177              |
+| 14     | C(14, 2) = 91         | 2^14 - 14 - 2 = 16368             |
+| 15     | C(15, 2) = 105        | 2^15 - 15 - 2 = 32751             |
 
 ## Reflect
 
@@ -195,7 +201,7 @@ Reflecting regularly on your goals and life choices is essential for personal an
 
     Answer the following questions about the ideal near future:
 
-    - What of type of Person am I? Who do I want to become?
+    - What type of person am I? Who do I want to become?
     - What do I value the most? What are my top priorities?
     - What drives me? What gets me motivated?
     - What is my area of highest contribution?
@@ -205,7 +211,7 @@ Reflecting regularly on your goals and life choices is essential for personal an
 
     Based on what you answered in the questions above, break down your big goal:
 
-    - To what goal you want to achieve in the next three months.
+    - Which goal do you want to achieve in the next three months?
     - Define habits and actions to achieve that goal in three months.
 
     Every three months, reflect on your goals:
@@ -259,7 +265,7 @@ Reflecting regularly on your goals and life choices is essential for personal an
 
 === "DE"
 
-    - Was mache ich heute, dass mich begeistert oder voranbringt?
+    - Was mache ich heute, das mich begeistert oder voranbringt?
 
 ### Quarter Review
 

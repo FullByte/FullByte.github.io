@@ -10,6 +10,8 @@ tags:
 
 Aside from spending or investing money, doing things without involving money can be very satisfying too... but this page is not about that.
 
+These are my personal principles, not individualized financial advice. I use "investing" below in a narrow financial sense; education, health and relationships can also be investments in a broader sense without a predictable monetary return.
+
 ## Spend
 
 Spending money means that this money is gone and you get something in return which is not money.
@@ -20,7 +22,7 @@ Good things to spend money on:
 
 - Health (sports, sport equipment, healthy food)
 - Hobbies and fun stuff (games, holidays, events)
-- Education (learn things and have a good time, not college, just fund your experiments. (Education can be an investment, but not under my definition above and I suggest to not look at it that way)
+- Education (learn things and have a good time; for me, this means funding experiments rather than college. Education can be an investment, but I do not require a financial payoff from it.)
 - Things that make you feel good (a picture on the wall, nice clothes, replace that thing that bothered you)
 
 ### What to buy
@@ -39,7 +41,7 @@ Don't pay the first price if you won't pay the second price.
 This cycle leads to a feeling of insufficiency and self-defeat, as you accumulate an "unpaid" debt of second prices and end up feeling overwhelmed and time-poor.
 
 Eventually you pay with more money and time to fix it, have it fixed or buy it again.
-This is the part where quality and repair friendliness maters.
+This is the part where quality and repair friendliness matter.
 As the saying goes: "You get what you pay for", "Buy cheap, buy twice", "It's only cheap on paper"...
 
 Not only usage leads to maintenance, repairs and placement: Your purchase will also age and become useless, old and broken over time.
@@ -53,24 +55,25 @@ It encapsulates the core idea of her KonMari Method, which is a system of simpli
 According to Kondo, if something makes you feel happy or joyful when you hold it, you should keep it; otherwise, you should let it go.
 
 Regularly evaluate your possessions, retaining only those that bring joy and discarding the rest.
+Use this as a guide for optional possessions, not a reason to discard essential equipment or records you need to keep. Donate, sell or recycle where appropriate.
 Unnecessary items not only consume physical space and require upkeep but also occupy your mental landscape.
 Often, these superfluous belongings lack a proper place in your home and frequently obstruct your living areas.
 
 ## Invest
 
-Investing money means you use money to trade for other things of value (like money) with sole purpose on making more money and possibly transferring the investment back into money (e.g. selling, dividend, rent)
+Here, investing means committing capital with the expectation of financial returns through growth or income (for example, sale proceeds, dividends or rent). Returns are not guaranteed: you can lose money, and fees, taxes and inflation affect what you actually gain.
 
 Some basic advice on investing money:
 
-- Only invest what you can spare. Establish an emergency fund to define what you can spare.
-- Time in the market beats timing the market: Start early, diversify (but only the stuff you know and are convinced of) and set clear goals for yourself (investment objectives, time horizon, and risk tolerance) and stay true to those values for any investment.
+- Only invest money you can leave invested for the intended time horizon and whose risks you can bear. Keep an accessible emergency fund and money needed for near-term bills separate; consider expensive debt before investing.
+- "Time in the market beats timing the market" is a long-term rule of thumb, not a guarantee. Set clear goals, a time horizon and an appropriate risk level. Understand what you buy and diversify across investments that are not all exposed to the same risks; [diversification](https://www.fca.org.uk/investsmart/diversification) reduces concentration risk but does not eliminate losses.
 - Regularly contribute, periodically review your portfolio and make adjustments for new investments.
-- Be patient and HODL and never look back. Don't day trade, bet short term or similar actions that require to check your balance and the current events frequently. This will simply be exhausting.
+- Be patient, but do not confuse long-term investing with ignoring changing circumstances. Review your goals and holdings periodically; holding forever is not appropriate for every investment. I prefer this to day trading or short-term bets that require constant attention.
 - Read the [Ferengi](https://memory-beta.fandom.com/wiki/Ferengi_Rules_of_Acquisition) (Star Trek) [Rules of Acquisition](https://memory-alpha.fandom.com/wiki/Rules_of_Acquisition) and [Bogleheads investment philosophy](https://www.bogleheads.org/wiki/Video:Bogleheads%c2%ae_investment_philosophy)
 
 ### Rules of Acquisition
 
-My favorite Ferengi Rules of Acquisition
+My favorite fictional Ferengi Rules of Acquisition. These are Star Trek satire, not financial or ethical guidance.
 
 | Rule                                                                                                             | Source                                                                                    |
 |------------------------------------------------------------------------------------------------------------------|-------------------------------------------------------------------------------------------|

@@ -1,7 +1,7 @@
 ---
 date: 2026-04-08
 modified: 2026-04-08
-description: '- After the Fall - Arizona Sunshine - Audica - Audio Trip - Beat Saber - Breachers - Half Life Alyx - Hyper Dash - Karnage Chronicles - Paradiddle - ...'
+description: Personal game-session ideas, adventure-game history, and Zocki and ZoMo house rules.
 tags:
 - Fun
 - Games
@@ -9,7 +9,11 @@ tags:
 
 # Game Sessions
 
+Status labels reflect my recorded plans and history, not a live schedule.
+
 ### VR Team
+
+This is a mixed session list, not a list of multiplayer or co-op titles only. Check platform, headset, player count and cross-play support before choosing a shared game; solo games can be played in turns.
 
 - After the Fall
 - Arizona Sunshine
@@ -17,7 +21,7 @@ tags:
 - Audio Trip
 - Beat Saber
 - Breachers
-- Half Life Alyx
+- Half-Life: Alyx (single-player)
 - Hyper Dash
 - Karnage Chronicles
 - Paradiddle
@@ -28,7 +32,7 @@ tags:
 - Rush
 - Sprint Vector
 - Star Wars Squadrons
-- Superhot VR
+- SUPERHOT VR (single-player)
 - Synth Riders
 - To the Top
 - Ultimechs
@@ -38,23 +42,24 @@ tags:
 
 ### Point-And-Click Dates
 
+This includes story-driven adventures and interactive films, not just traditional point-and-click games. Many are single-player games we enjoy by making decisions together.
+
 #### Currently playing
 
 - Sherlock Holmes Chapter One (Playstation)
 
 #### Played
 
-- Tales of Monkey Island: Complete Season (Switch)
+- Tales of Monkey Island: Complete Season (platform unverified; originally noted as Switch)
 - Life is Strange: True Colors (Playstation)
 - Runaway, The Dream of The Turtle (PC)
 - Runaway: A Twist of Fate (PC)
 - Unforeseen Incidents (PC)
 - Erica (PC)
-- Runaway: A Twist of Fate (PC)
-- Runaway: The Dream of the Turtle (PC)
 - Tales of Monkey Island: Chapter 1 - Launch of the Screaming Narwhal (PC)
-- Unforeseen Incidents (PC)
 - Road 96 (Playstation)
+
+The earlier Switch label for *Tales of Monkey Island* needs checking: the [documented releases](https://en.wikipedia.org/wiki/Tales_of_Monkey_Island) do not list Switch. I have not substituted a different Monkey Island title or guessed which platform we used.
 
 #### Possible next games
 
@@ -62,7 +67,7 @@ tags:
 - Silence
 - Tales of Monkey Island
 - The Night of the Rabbit
-- The Wolf among us
+- The Wolf Among Us
 
 #### Other Point and Click Adventures I have
 
@@ -129,11 +134,11 @@ tags:
 
 ### Zocki
 
-First recorded Zocki event happened in 9.9.2019.
+The first recorded Zocki event was on 9 September 2019.
 
-The **Zocki-Ten-Fight** is an epic battle over 10 games in local mulitplayer mode.
+The **Zocki-Ten-Fight** is an epic battle over 10 games in local multiplayer mode.
 
-To determin the winner we use the following scoring per game:
+To determine the winner we use the following scoring per game:
 
 | Place | Score |
 |-------|-------|
@@ -142,15 +147,19 @@ To determin the winner we use the following scoring per game:
 | 3     | 1     |
 | 4     | 0     |
 
+This table assumes four players with distinct places in each game. Add each player's points across all games; the maximum is 40 points over ten games, or 20 over five. Agree beforehand how to handle ties within a game, disconnections or a different number of players.
+
 Should there be a tie for first place between:
 
 - 2 players after all 10 games one match of "Not Not - A Brain Buster", "Super Bloody Hockey" or "Nidhogg2" will determine the winner.
 - 3 players after all 10 games one match of "Wand Wars" or "Astro Bears" will determine the winner.
 - 4 players after all 10 games one match of "Wand Wars" or "Astro Bears" will determine the winner.
 
+Choose the tiebreaker before the event and agree what to do if it also ends in a tie.
+
 #### Ten-Fight-Table
 
-This is the currently official 10 fight game list and settings/modes:
+Our Ten-Fight game list and house settings/modes:
 
 | Game             | Settings                                                                                                                                             |
 |------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -159,15 +168,17 @@ This is the currently official 10 fight game list and settings/modes:
 | Flat Heroes      | Versus → 2x3 games: zones, battle, runner                                                                                                            |
 | SpeedRunners     | Versus → Offline → Create Game → normal random Map (3 games, count wins)                                                                             |
 | Roof Rage        | Local Rooftops → Stock Match → Stock: 5 → HP: 200                                                                                                    |
-| Brawlhalla       | Custom → Create Room → Private Room → Custom Online: Stock: Teams=off, Lives=6, Match=10, Damage=100%                                                |
+| Brawlhalla       | Offline Play → Couch Party → Stock: Teams=off, Lives=6, Match=10, Damage=100%                                                                          |
 | Astro Bears      | Party → 4 Player → 40 Points → Big Planet → Finite Ribbon                                                                                            |
 | Puyo Puyo Tetris | Multiplayer Arcade → Single Screen → Versus → 4 Player → Win Count = 2, Harddrop = ON, Hold = ON                                                      |
 | Mario Kart 8     | 4P → vs race → 150cc → No Teams, Normal Items, No CPU, all Vehicles, Random → random map, 4 Races                                                  |
 | Fast RMX         | Multiplayer → Split Screen → CPU Drivers disabled, League: Subsonic, Mode: Cup, Laps: 3                                                               |
 
+The Brawlhalla entry uses [Couch Party](https://brawlhalla.wiki.gg/wiki/Couch_Party), its offline local mode, rather than an online custom room. Menu labels can vary by version.
+
 #### Five-Fight-Table
 
-This is the currently official 5 fight game list and settings/modes:
+Our Five-Fight game list and house settings/modes:
 
 | Game             | Settings                                                                                                                                             |
 |------------------|------------------------------------------------------------------------------------------------------------------------------------------------------|
@@ -190,7 +201,7 @@ These are the games currently not in the Ten-Fight-Table but are generally suita
 | Ultimate Chicken Horse         | N/A                                                                                                                    | Disliked by Team                                           |
 | Nidhogg2                       | Local → Tournament → Double Elimination = Off → Time Limit 3min                                                        | Only 2 Players play at once and very long battles possible |
 | Smash Bros                     | Smash → Smash → zocki10 (Stock 5, 6min, FS Meter = off, Spirits = on, Stage = random, Items = med, 2wins) → random map | Replaced by Brawlhalla and Roof Rage                       |
-| Broforce                       | Versus                                                                                                                 | Mulitplayer to chaotic                                     |
+| Broforce                       | Versus                                                                                                                 | Multiplayer too chaotic                                   |
 | Wand Wars                      | Versus → hexout, 21 wins, merlins rules → Random map                                                                   | Replaced in favor of Fast RMX                              |
 | Super Bloody Hockey            |                                                                                                                        | 4 players in 2 Teams                                       |
 | Super Mario Party              |                                                                                                                        | Disliked by Team                                           |
@@ -210,7 +221,7 @@ These are the games currently not in the Ten-Fight-Table but are generally suita
 
 ### ZoMo
 
-First recorded ZoMo event happened in 30.11.2015.
+The first recorded ZoMo event was on 30 November 2015.
 
 #### ZoMo Games
 
@@ -225,7 +236,7 @@ If not everyone can make it
 - Gloomhaven
 - Northgard
 - AoE II
-- Asches
+- Ashes of the Singularity: Escalation
 - Dungeons 3
 - Terraforming Mars
 
@@ -244,7 +255,7 @@ Other games
 
 #### To be played
 
-- Galatic Civilizations III
+- Galactic Civilizations III
 - Total War: Warhammer
 
 #### Played but currently not active

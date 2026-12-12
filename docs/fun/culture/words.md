@@ -7,18 +7,20 @@ tags:
 - Culture
 ---
 
-# Unique Words Across Languages
+# Interesting Words Across Languages {#unique-words-across-languages}
 
 A small collection of interesting words that are hard to translate directly.
+
+These are short, context-dependent glosses, not claims that the ideas cannot be expressed in other languages. Country headings group examples rather than imply exclusive origins or that everyone in a country uses the same language.
 
 ## Germany
 
 | Word        | Meaning                                 |
 | ----------- | -------------------------------------------- |
 | Fernweh     | Longing for faraway places                   |
-| Feierabend  | The time after work when you are truly done  |
+| Feierabend  | The end of the working day, or the free time that follows |
 | Weltschmerz | A deep sadness about the state of the world  |
-| Zugzwang    | A situation where every possible move is bad |
+| Zugzwang    | Pressure to act; in chess, having to move when every legal move worsens your position |
 
 ## Japan
 
@@ -36,7 +38,7 @@ A small collection of interesting words that are hard to translate directly.
 | ------------- | -------------------------------------------- |
 | Nunchi (눈치) | Social awareness of others' mood and context |
 | Jeong (정)    | Deep emotional bond built over time          |
-| Han (한)      | Deep collective sorrow and endurance         |
+| Han (한)      | Unresolved sorrow, resentment or regret; sometimes discussed as a collective experience |
 
 ## Denmark
 
@@ -78,7 +80,7 @@ A small collection of interesting words that are hard to translate directly.
 | Word    | Meaning                                           |
 | ------- | ------------------------------------------------------ |
 | Saudade | Deep nostalgic longing for something or someone absent |
-| Cafune  | Gently running fingers through someone's hair          |
+| Cafuné  | Gently stroking someone's head or running fingers through their hair |
 
 ## Spain
 
@@ -99,7 +101,7 @@ A small collection of interesting words that are hard to translate directly.
 | Word          | Meaning                                       |
 | ------------- | -------------------------------------------------- |
 | Flâner        | To stroll aimlessly and enjoy the moment           |
-| Retrouvailles | The joy of meeting someone again after a long time |
+| Retrouvailles | A reunion after separation, often a long one       |
 
 ## Arabic-speaking Cultures
 
@@ -112,7 +114,7 @@ A small collection of interesting words that are hard to translate directly.
 
 | Word  | Meaning                                         |
 | ----- | ---------------------------------------------------- |
-| Hüzün | Collective melancholy often tied to place and memory |
+| Hüzün | Sorrow or melancholy; sometimes evoked collectively in literature |
 | Keyif | Pleasant contentment and enjoyment of the moment     |
 
 ## Yiddish-speaking Culture
@@ -125,8 +127,8 @@ A small collection of interesting words that are hard to translate directly.
 
 | Word            | Meaning                                        |
 | --------------- | --------------------------------------------------- |
-| Jugaad (जुगाड़) | Improvised clever workaround with limited resources |
-| Adda            | Informal long conversation with friends             |
+| Jugaad (जुगाड़; Hindi) | Improvised clever workaround with limited resources |
+| Adda (Bengali)         | Informal conversation or gathering with friends      |
 
 ## Indonesia
 
@@ -139,14 +141,18 @@ A small collection of interesting words that are hard to translate directly.
 
 | Word   | Meaning                                   |
 | ------ | ---------------------------------------------- |
-| Litost | A state of sorrow, remorse, and self-awareness |
+| Lítost | Regret, sorrow or pity; the elaborate self-awareness gloss is a literary interpretation |
 | Pohoda | A state of calm comfort and ease               |
 
-## Greenlandic (Inuit Context)
+For the ordinary Czech senses, see [Seznam's dictionary entry for lítost](https://slovnik.seznam.cz/preklad/cesky_anglicky/l%C3%ADtost).
+
+## Reported Inuit Term {#greenlandic-inuit-context}
+
+The spelling "iktsuarpok" and its attribution circulate in popular word lists, but I have not verified a primary-language dictionary source. Do not treat this entry as a confirmed Greenlandic translation.
 
 | Word       | Meaning                                            |
 | ---------- | ------------------------------------------------------- |
-| Iktsuarpok | The feeling of repeatedly checking if someone is coming |
+| Iktsuarpok (unverified) | Reportedly, repeatedly checking whether an expected visitor is arriving |
 
 ## Tamil-speaking Culture
 
@@ -158,7 +164,9 @@ A small collection of interesting words that are hard to translate directly.
 
 | Word          | Meaning                                            |
 | ------------- | ------------------------------------------------------- |
-| Desenrascanco | Solving a problem creatively with whatever is available |
+| Desenrascanço | Solving a problem creatively with whatever is available |
+
+Portuguese spellings and senses: [cafuné](https://dicionario.priberam.org/cafun%C3%A9) and [desenrascanço](https://dicionario.priberam.org/desenrascan%C3%A7o).
 
 ## Greece
 

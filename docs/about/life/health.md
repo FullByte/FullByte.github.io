@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2025-09-03
-description: Nobody will care more about your health than you. Treat yourself well and your body will treat you well. Take care of your physical health first, then ...
+description: Personal notes on physical and mental health, exercise, mindfulness and habits.
 tags:
 - Personal
 ---
@@ -10,25 +10,29 @@ tags:
 
 Nobody will care more about your health than you.
 Treat yourself well and your body will treat you well.
-Take care of your physical health first, then keep doing that and take care of your mental health.
+Take care of physical and mental health together; you do not need to fix one before seeking help for the other.
+
+These are personal notes and general information, not medical advice. Good habits support health but do not guarantee freedom from illness. Seek qualified care for symptoms or concerns.
 
 ![_health](_health.webp)
 
 ## Physical health
 
-Good physical health relies on quality sleep, daily exercise, and a healthy diet:
+Quality sleep, regular movement and a balanced diet support physical health:
 
 - Establish good sleep habits: Quality sleep is essential for stress recovery. Understand your sleep needs and create a routine that supports restful sleep.
-- Exercise daily: Physical activity helps the body manage stress hormones. Engage in daily movement, even in small amounts.
-- Eat well: The gut-brain connection drives how we feel as we digest. Healthy food can be delicious. Preparing meals doesn't need to be time consuming.
+- Move regularly: Physical activity can support physical and mental health. Daily movement can be small and gentle; harder training also needs recovery.
+- Eat well: A varied, balanced diet supports health. The gut and brain communicate, but food alone does not explain or treat mental-health conditions. Healthy food can be delicious. Preparing meals doesn't need to be time-consuming.
 
 ### Exercise
 
-A good daily routine is 100 push-ups, 100 sit-ups, 100 squats and a 10-kilometer run.
+The 100 push-ups, 100 sit-ups, 100 squats and 10-kilometer run routine is Saitama's fictional training from *One-Punch Man*, not a safe universal daily plan.
+
+For adults, [WHO guidance](https://www.who.int/publications/i/item/9789240015128) recommends 150–300 minutes of moderate-intensity aerobic activity or 75–150 minutes of vigorous activity per week, or an equivalent mix, plus muscle-strengthening activity on at least 2 days a week. Some activity is better than none; start at a suitable level, increase gradually and allow recovery. Age, health conditions and individual circumstances can require different guidance.
 
 #### No free shower
 
-Before stepping into the shower, ensure you've worked up a sweat. If your day mainly involves desk work, engage in activities like running to break a sweat before you bathe. Commit to exercising first so every shower feels truly deserved.
+If it helps, use a planned shower as a cue for some movement when you feel well. Shower as needed whether or not you exercised or sweated; hygiene does not need to be earned. Do not train through illness or injury to satisfy this rule.
 
 ## Mental health
 
@@ -68,15 +72,17 @@ Practice:
 
 Consistency is key to developing mindfulness. Try to incorporate mindfulness into your daily routine, even if it's just for a few minutes each day.
 
+If practice increases distress, pause or adapt it and seek appropriate help. Mindfulness is not a replacement for necessary mental-health care.
+
 ### The power necessary to live happily (Ikigai)
 
-The concept of Ikigai suggests living a life focused on personal satisfaction and societal contribution without a direct focus on financial gain or professional achievement.
+Ikigai roughly refers to what makes life feel worth living; it is not a clinical treatment or a guarantee of career success. The following is my interpretation, focused on personal satisfaction and contribution rather than financial gain or professional achievement.
 
-Trust that success will be a byproduct of the meaning you find in daily experiences.
+Meaningful daily experiences can be worthwhile independently of financial or professional success; they do not guarantee either.
 
 Follow these principles:
 
-- Derive meaning from daily experiences and interactions, and remain curious about the world and oneself. (Pursuing a singular passion will not bring purpose to life)
+- Derive meaning from daily experiences and interactions, and remain curious about the world and oneself. You do not need to find a single overriding passion to have purpose.
 - Embrace the journey of lifelong learning, appreciating the process of starting anew, making mistakes, and growing beyond comfort zones without the pressure of being an expert.
 - Financial goals should not overshadow the pursuit of a meaningful life, advocating for financial comfort but recognizing wealth as a secondary outcome of living purposefully.
 - Make a positive impact within your immediate circle and community, fostering meaningful connections and personal contributions to effect change.
@@ -99,13 +105,13 @@ If friends alter their plans or back out at the last moment, don't be deterred. 
 
 #### Do nothing
 
-Be able to do nothing. Allow yourself to unwind, releasing both the tension and the need for your actions to serve a specific purpose, even momentarily. Ultimately, action is inevitable, even if it manifests as mere stillness. The key to "Niksen", the dutch verb meaning "doing nothing", is to do nothing, without a purpose. As Olga Mecking puts it: "We always have in mind some kind of outcome. When we prepare meals, we think, ‘This meal will help me lose weight or will make me healthier.’ If we go for a walk, it has to be part of our 10,000 steps. So we lose that fun of just eating or just walking. So it’s about letting go of the outcome."
+Be able to do nothing. Allow yourself to unwind, releasing both the tension and the need for your actions to serve a specific purpose, even momentarily. Ultimately, action is inevitable, even if it manifests as mere stillness. The key to "Niksen", the Dutch verb meaning "doing nothing", is to do nothing, without a purpose. As Olga Mecking puts it: "We always have in mind some kind of outcome. When we prepare meals, we think, ‘This meal will help me lose weight or will make me healthier.’ If we go for a walk, it has to be part of our 10,000 steps. So we lose that fun of just eating or just walking. So it’s about letting go of the outcome."
 
 Consider this a mental exercise, akin to the mental equivalent of progressive muscle relaxation. While planning to engage in Niksen might seem contradictory, it's a valid approach. The more one practices Niksen, the more natural and spontaneous it becomes, transcending the need for deliberate planning.
 
 ## Habits
 
-On average it takes around 66 days for a behavior to become automatic.
+The often-quoted 66 days comes from [Lally et al.'s habit-formation study](https://doi.org/10.1002/ejsp.674), published online in 2009. It was a median model estimate for reaching 95% of an individual's automaticity plateau, with estimates ranging from 18 to 254 days, not a universal deadline. The person, behavior and context all matter; missing one opportunity did not reset progress in that study.
 Consistency and persistence are key factors in successfully establishing a new habit.
 
 ### Forming a New Good Habit

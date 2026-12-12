@@ -8,3 +8,8 @@ tags:
 
 # Gadgets
 
+Small electronics projects and other builds, including unfinished construction notes.
+
+- [ASCII Aquarium](ASCII-Aquarium.md): an ESP32 display in a wooden stand.
+- [Quarter Dome Shelter](shelter.md): recorded member lengths and thread dimensions, not a complete construction plan.
+

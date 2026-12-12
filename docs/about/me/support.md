@@ -20,13 +20,15 @@ Support this website by [reporting an issue](https://github.com/FullByte/FullByt
 
 ## Me
 
-Support me via [liberapay](https://liberapay.com/Fullbyte), [patreon](https://www.patreon.com/0xfab1/creators) or by transferring money to one of these crypto currency accounts:
+Support me via [Liberapay](https://liberapay.com/Fullbyte) or by transferring money to one of these cryptocurrency addresses. Check the asset and network carefully before sending; the addresses are not interchangeable.
 
 - Bitcoin: ```1DGPKnZ6VuHD4R93dL96QpvpuTvttandpW```
 - Ethereum: ```0x11b8881E57EA61810b44053Fc70fc3B6658A84dB```
 - zcash: ```t1StvTKicuaTshVTkyxqS6tN7CsD9fU39uo```
 - Litecoin: ```LMfELCzKSvpUVgq5hGzV3p8h9Hz3DXR2eV```
 - Filecoin: ```f12zguoe44sdjov5lfkrgulpd75zruvp5zclmx4cq```
+
+My [Patreon page](https://www.patreon.com/0xfab1/creators) shows a member profile rather than a creator membership checkout as of December 2026, so it is not currently a donation route.
 
 ## Others
 

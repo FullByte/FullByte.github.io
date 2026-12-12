@@ -18,15 +18,15 @@ Some facts about me:
 - I think the best time of the day is 22:22 🕰
 - I say "Entweder es klappt oder es klappt zusammen." 😤
 
-Last link i visited which I would like to share:
+Last link I visited which I would like to share:
 
 <script src="https://status.lol/yolo.js?no-emoji"></script>
 
 ## IT background
 
-My first interaction with a PC was in 1991. At that time everything with a screen was interesting to me. I typed off my favorite dinosaur story from a book (on my dads work notebook) because I thought it would be cool to have it digital. I later wrote my first program in basic and was amazed by loop functions. New shareware games came on floppy disks through friends and flee markets. I loved gaming on the PC.
+My first interaction with a PC was in 1991. At that time everything with a screen was interesting to me. I typed out my favorite dinosaur story from a book (on my dad's work notebook) because I thought it would be cool to have it digital. I later wrote my first program in BASIC and was amazed by loop functions. New shareware games came on floppy disks through friends and flea markets. I loved gaming on the PC.
 
-I drank Jolt Cola and even visited the german headquarters in Cologne. I read the "[Bastard Operator From Hell](https://bofh.bjash.com/)" and "[Bastard Assistant from Hell](https://de.wikipedia.org/wiki/Bastard_Assistant_from_Hell)", watched [Hackers](https://en.wikipedia.org/wiki/Hackers_(film)) and was hooked by the connection between "[Dreiundzwanzig - 23 - Die Geschichte des Hackers Karl Koch](https://de.wikipedia.org/wiki/23_%E2%80%93_Nichts_ist_so_wie_es_scheint)" and "[Kuckucksei](https://de.wikipedia.org/wiki/Kuckucksei_(Clifford_Stoll))".
+I drank Jolt Cola and even visited the German headquarters in Cologne. I read the "[Bastard Operator From Hell](https://bofh.bjash.com/)" and "[Bastard Assistant from Hell](https://de.wikipedia.org/wiki/Bastard_Assistant_from_Hell)", watched [Hackers](https://en.wikipedia.org/wiki/Hackers_(film)) and was hooked by the connection between "[Dreiundzwanzig - 23 - Die Geschichte des Hackers Karl Koch](https://de.wikipedia.org/wiki/23_%E2%80%93_Nichts_ist_so_wie_es_scheint)" and "[Kuckucksei](https://de.wikipedia.org/wiki/Kuckucksei_(Clifford_Stoll))".
 
 I saved up money for a few years to buy my first own cheap PC which I built myself and got sick because my computer didn't work because of mismatching cheap "vendorless" RAM pieces. Eventually I fixed it, learned stuff on the way and gained freedom with my own PC and explored the internet and modded some games (nothing serious, just learning stuff). I did all kinds of experiments but mainly used the PC for gaming and internet in my teens. It was around that time that I knew I wanted to do stuff with computers my entire life.
 
@@ -53,6 +53,6 @@ I saved up money for a few years to buy my first own cheap PC which I built myse
     ![WinRAR](_winRAR4.webp)
 
 ??? question "Do you have an avatar you use?"
-    I often use this avatar online. More about how to create this with [Context Free Art is written here](https://0xfab1.net/tech/art/random/contextfreeart/).
+    I often use this avatar online. More about how to create this with [Context Free Art is written here](../../tech/art/random/contextfreeart.md).
 
     ![avatar](_avatar_aboutme.webp)

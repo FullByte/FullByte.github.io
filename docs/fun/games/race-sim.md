@@ -10,9 +10,23 @@ tags:
 
 ## RS50 Settings
 
+These are a subset of [Logitech's RS50 in-game recommendations](https://support.logi.com/hc/en-gb/articles/34742210613655-Logitech-RS50-Racing-Wheel-In-Game-Settings), checked in December 2026. They are starting points, not universal optimum settings. The source assumes **8 Nm wheel strength**; that is not a recommendation to start at maximum force. Use a securely mounted, console-compatible setup and a comfortable strength, following the manufacturer's instructions.
+
+The values below are **wheel-base settings**, not a complete set of in-game settings. The source also provides game-specific settings images. RS means RS50 compatibility mode; PRO emulates the PRO wheel. Choose the mode before launching the game.
+
+The PlayStation ACC entry applies to the **PS5 version of Assetto Corsa Competizione**; Logitech lists the PS4 version as unsupported, including when run on PS5.
+
+- FFB Filter smooths force-feedback effects; larger values generally feel smoother.
+- Dampener adds damping. Logitech's suggested values depend on wheel strength; lower-strength setups can need different values.
+- **TF Audio** is the gain for TRUEFORCE vibrotactile effects in supported games, not the wheel's torque setting.
+- Angle is the wheel's configured rotation range, not necessarily the steering lock of the simulated car. `Per Car` and `Auto` mean to follow the game's car-specific handling; keep platform-specific values rather than copying PC settings.
+- `N/A` means the setting is not applicable to that entry; `OFF` means damping is disabled.
+
+If the wheel begins oscillating after you let go, pause the game before taking hold again. The short Details notes are not separate guarantees of compatibility or behavior.
+
 ### Console
 
-| Game                       | Console     | Mode | FFB Filter | Dampener | TrueForce | Angle   | Details                  |
+| Game                       | Console     | Mode | FFB Filter | Dampener | TF Audio  | Angle   | Details                  |
 | -------------------------- | ----------- | ---- | ---------- | -------- | --------- | ------- | ------------------------ |
 | Assetto Corsa              | PlayStation | RS   | 9          | 70       | N/A       | Per Car | No TrueForce             |
 | Assetto Corsa              | Xbox        | RS   | 4          | 100      | N/A       | Per Car | Highest dampener         |

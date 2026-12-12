@@ -21,9 +21,9 @@ Don't limit yourself in undesired ways but rather optimize how to consume inform
 
 ## File over app
 
-The principle of valuing files above applications underscores the importance of producing lasting digital assets. These assets should be both manipulatable and stored in universally readable formats. Opt for tools that provide such adaptability.
+The principle of valuing files above applications underscores the importance of producing lasting digital assets. Prefer files that can be edited and exported in well-documented, open formats rather than formats readable only by one application.
 
-To guarantee that your documents remain legible for generations to come, even on computers from the years 2050 or 2525, they should also be understandable on a system from the 1960s. The lasting impact of your digital work depends more on the files themselves than on the software tools with which they were made. While applications might become obsolete, files have the potential to persist. Consider the ancient hieroglyphs in the Egyptian pyramids - the messages they convey are more significant than the instruments used to etch them.
+For long-term readability, ask whether you can recover the content without the original application. Plain text with a documented encoding such as UTF-8 is useful where it fits the content; other media need appropriate formats of their own. Open formats improve the odds, but no format guarantees readability for centuries or compatibility with a 1960s computer. Keep backups, check that files can still be opened, and migrate them when needed. The lasting impact of your digital work depends more on the files themselves than on the software tools with which they were made. While applications might become obsolete, files have the potential to persist. Consider the ancient hieroglyphs in the Egyptian pyramids - the messages they convey are more significant than the instruments used to etch them.
 
 This principle can be extended to:
 
@@ -35,13 +35,13 @@ This principle can be extended to:
 ## Own a domain
 
 Owning a domain makes moving mail services easier.
-It also makes it possible to have endless aliases for various services. This allows username/mail AND password to be different for any service.
+It can also make separate email aliases for various services possible, depending on your mail provider's limits and features. This allows username/mail AND password to be different for each service. Keep the domain renewed so you do not lose access to mail and account-recovery messages.
 
 ## Use a password manager
 
-Until some distant future, passwords and 2FA will be the method of logging in to any service online.
+Passwords remain common, but passkeys already offer passwordless sign-in on supporting services. Use a password manager for unique credentials and supported passkeys, and enable multi-factor authentication where available.
 
-- The amount of passwords = the amount of services you use. This will grow and quickly becomes unmanageable when following basic password guidelines (every password should be different, complex and changed regularly).
+- The number of credentials grows with the number of accounts you use. Use a unique, long, randomly generated password for each password-based account. Change exposed or compromised passwords, rather than rotating them solely on a calendar; [NIST's current guidance](https://pages.nist.gov/800-63-4/sp800-63b/authenticators/#passwordver) rejects mandatory periodic changes.
 - You probably have more than one device on which you need your credentials. Password managers help you sync all credentials across your devices.
-- If you have a partner and/or children sharing passwords is a thing. Password managers help.
-- Password managers are not only ideal for credentials. Use them to store sensitive information of any kind you may need and comes in handy when you have access to one of your devices.
+- If you have a partner and/or children, sharing credentials may be useful. Use the manager's shared-vault or item-sharing features rather than reusing the same password across accounts.
+- Password managers can also store secure notes and recovery codes where supported. Keep a separate, secure copy of the manager's own recovery information so losing a device or vault access does not lock you out of everything.

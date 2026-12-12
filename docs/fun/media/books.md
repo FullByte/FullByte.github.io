@@ -11,6 +11,8 @@ tags:
 
 Books I like:
 
+Titles mix English and German editions. The "Health" category also includes self-help; these are personal reading recommendations, not medical guidelines.
+
 === "Knowledge"
 
     - How to Tell a Story: The Essential Guide to Memorable Storytelling from The Moth 

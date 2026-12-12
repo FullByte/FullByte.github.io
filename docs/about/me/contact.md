@@ -1,17 +1,33 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: 'Query a DNS for TXT records of 0xfab1.net to get some contact details and currently relevant pages I add content to:'
+description: Contact details through DNS TXT records, plus my published OpenPGP public key.
 tags:
 - Personal
 ---
 
 # Contact
 
-Query a DNS for TXT records of [0xfab1.net](https://0xfab1.net) to get some contact details and currently relevant pages I add content to:
+Query DNS for TXT records of [0xfab1.net](https://0xfab1.net) to get some contact details and currently relevant pages I add content to:
 
-- Linux: ```curl -s -H 'accept: application/dns-json' 'https://cloudflare-dns.com/dns-query?name=0xfab1.net&type=TXT'  | jq -r .Answer[].data```
-- Windows: ```(Resolve-DnsName 0xfab1.net -Type TXT | Select-Object -ExcludeProperty Strings).Text | Format-Table```
+Bash (requires `curl` and `jq`):
+
+``` bash
+set -o pipefail
+curl --fail --silent --show-error -H 'accept: application/dns-json' \
+  'https://cloudflare-dns.com/dns-query?name=0xfab1.net&type=TXT' |
+  jq -er 'if .Status != 0 then error("DNS query failed") else .Answer[] | select(.type == 16) | .data end'
+```
+
+Windows PowerShell:
+
+``` powershell
+Resolve-DnsName -Name 0xfab1.net -Type TXT -ErrorAction Stop |
+    Where-Object { $_.Type -eq 'TXT' } |
+    ForEach-Object { $_.Strings -join '' }
+```
+
+A TXT record can contain multiple character strings; the PowerShell example joins the parts of each record. The DNS JSON result retains the quoted presentation of TXT data. DNS may also return unrelated TXT records, so not every result is a contact link.
 
 ## Mail
 
@@ -19,19 +35,32 @@ Send a mail, use [PGP](https://de.wikipedia.org/wiki/Pretty_Good_Privacy).
 
 Email address in brainfuck:
 
+This snippet assumes 8-bit wrapping cells.
+
 ``` Brainfuck
 --[----->+<]>---.++++++++++++.-.++++++.+[->+++<]>++.++.-[--->+<]>--.-[->+++++<]>+.[---->+++<]>.[-->+++++<]>.[->+++<]>--.-----.+.[-->+<]>.---.--[-->+++++<]>.---------.[--->+<]>---.
 ```
 
-Download public key:
+Download public key. The primary fingerprint of the key published below is:
 
-- From [Keybase](https://keybase.io): ```curl https://keybase.io/0xfab1/pgp_keys.asc | gpg --import```
+``` text
+3829 D7FB 818E BF5E 801B 0F05 3EDE 3E4A DD75 6300
+```
+
+Verify the full fingerprint through a separate trusted channel before using it. Finding a key on a keyserver does not authenticate its owner. These command-line examples use Bash; on Windows use `curl.exe` instead of the PowerShell `curl` alias.
+
+The Brainfuck snippet and the key's user ID use different email aliases. If your mail client does not match them automatically, select the verified key explicitly.
+
+- From [Keybase](https://keybase.io): ```curl --fail --show-error --location --output 0xfab1-keybase.asc https://keybase.io/0xfab1/pgp_keys.asc```
 - From [keys.mailvelope.com](https://keys.mailvelope.com/): <https://keys.mailvelope.com/pks/lookup?op=get&search=ten.1bafx0%400xfab1.net>
-- From [keyserver.ubuntu.com](https://keyserver.ubuntu.com) ```gpg --keyserver hkp://keyserver.ubuntu.com --search-key '3EDE3E4ADD756300'```
+- From [keyserver.ubuntu.com](https://keyserver.ubuntu.com): ```gpg --keyserver hkps://keyserver.ubuntu.com --search-keys '3829D7FB818EBF5E801B0F053EDE3E4ADD756300'```
 - by copying below text (or [download the file](0xfab1.net.pub.gpg.asc)):
+
+Inspect a downloaded file with `gpg --show-keys --with-fingerprint 0xfab1-keybase.asc`; import it with `gpg --import 0xfab1-keybase.asc` only after verifying its fingerprint.
 
 ``` PGP
 -----BEGIN PGP PUBLIC KEY BLOCK-----
+
 xsFNBGG7vEcBEAC3ZLLZdoz0ZfbwSYEnkhacOaZihxp8Ta6MkBof9qU1/HRX
 Tvv2xjDTp4x7w+rMWSHT/pMtTT6OqR0FCRPPZhF5z/iC8PwK0rNiPdSaSCJT
 WD16jgrOsDv60vj+f9A68+noUd0/FoLV/pYzDorC1tuQ2tG5/6JHCQKtGjNq

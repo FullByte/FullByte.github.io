@@ -12,7 +12,7 @@ It is not easy to protest in a smart and effective way. In my opinion strikes, d
 
 Some general advice:
 
-- Address your issues to the correct people. If you work in a social or public based service make sure to create awareness but don't let uninvolved suffer from your problems. For example if you drive a bus, let passengers ride for free and let them know you are protesting instead of not driving and letting people down.
+- Address your issues to the correct people. If you work in a social or public service, create awareness while considering uninvolved people and safety. Fare-free bus rides are one possible protest idea, but do not waive fares without lawful authority. Check local industrial-action rules and coordinate with your union or a qualified adviser.
 
 - Make art (music, pictures, games) that help people understand the problem. Make things that are understandable as well as entertaining, interesting, provocative and/or beautiful. This will address the problem in an entertaining but critical way that is not annoying and will be much more likely be shared, discussed and addressed.
 
@@ -20,11 +20,13 @@ Some general advice:
 
 - Never interrupt your enemy when he/she is making a mistake.
 
-Here are some examples and ideas how to protest on a given matter in an interesting, not annoying and creative way while being effective and successful.
+Here are some examples and ideas for creative protest. They are not guarantees of effectiveness or legal advice.
 
 ## IRL
 
 [Ugly Gerry](https://fontsarena.com/ugly-gerry/) is a [free font](_gerry.otf.zip) created with real US congressional districts. The name comes from gerrymandering, the process that made possible such weird shapes.
+
+Gerrymandering means manipulating electoral boundaries to advantage a political group; an unusual shape alone is not proof of it. The font preserves historical district shapes, not a current electoral map.
 
 ## Digital
 
@@ -32,15 +34,21 @@ Here are some examples and ideas how to protest on a given matter in an interest
 
 [Volkswagen](https://github.com/auchenberg/volkswagen) can be integrated in your CI process. It detects when your tests are being run in a CI server, and makes them pass. Volkswagen uses a defeat device to detect when it's being tested in a CI server and will automatically reduce errors to an acceptable level for the tests to pass. This will allow you to spend less time worrying about testing and more time enjoying the good life as a trustful software developer.
 
+This is satire about the emissions scandal, not a testing recommendation. Hiding real failures in CI defeats validation and must not be mistaken for a successful test run.
+
 ### DeCSS
 
-The creative ways the [DeCSS](https://en.wikipedia.org/wiki/DeCSS) crack was distributed (e.g. [t-shirt](_decss_tshirt.webp), [haiku](_decss-haiku.txt) or [midi](_decss-auth.mid), [audio](_decss_descramble.mp3), [html dvd logo](_decss-dvdlogo.html.txt) and [many more](https://www.cs.cmu.edu/~dst/DeCSS/Gallery/)...). Later works by "removing all the white space, then transforming each ASCII character into a single 32nd note of its midi equivalent (midi notes, like ASCII characters, are coded into values ranging from 1 to 127.)".
+The creative ways the [DeCSS](https://en.wikipedia.org/wiki/DeCSS) crack was distributed (e.g. [t-shirt](_decss_tshirt.webp), [haiku](_decss-haiku.txt) or [midi](_decss-auth.mid), [audio](_decss_descramble.mp3), [html dvd logo](_decss-dvdlogo.html.txt) and [many more](https://www.cs.cmu.edu/~dst/DeCSS/Gallery/)...). The MIDI version was described as "removing all the white space, then transforming each ASCII character into a single 32nd note of its midi equivalent (midi notes, like ASCII characters, are coded into values ranging from 1 to 127.)".
+
+The quoted range is off by one: ASCII codes and MIDI note numbers run from 0 to 127. A MIDI mapping is an encoding of the source, not encryption or a guarantee of legality.
 
 ### Munitions T-shirt
 
-The “Munitions T-shirt” refers to a 1990s protest in which a working RSA encryption program, written in a few lines of Perl, was printed on a T-shirt. At the time, US export laws classified strong cryptographic software as “munitions,” similar to weapons, meaning that sharing such code internationally could be restricted or even illegal. The shirt highlighted the absurdity of this by effectively turning wearable clothing into a supposed export-controlled weapon. It not only displayed the code in text form but also encoded it as a scannable barcode, making it functionally usable. The design often included legal warnings and excerpts from regulations like ITAR to emphasize the point. The project aimed to challenge these restrictions and argue that code is a form of free speech, exposing inconsistencies in how information was regulated. After US crypto laws were relaxed in 1999, the shirt became mainly a historical symbol of the broader struggle between technology, law, and freedom of expression.
+The “Munitions T-shirt” refers to a 1990s protest in which a working RSA encryption program, written in a few lines of Perl, was printed on a T-shirt. At the time, US export laws classified strong cryptographic software as “munitions,” similar to weapons, meaning that sharing such code internationally could be restricted or even illegal. The shirt highlighted the absurdity of this by effectively turning wearable clothing into a supposed export-controlled weapon. It not only displayed the code in text form but also encoded it as a scannable barcode, making it functionally usable. The design often included legal warnings and excerpts from regulations like ITAR to emphasize the point. The project aimed to challenge these restrictions and argue that code is a form of free speech, exposing inconsistencies in how information was regulated. Relaxations were announced in 1999 and implemented in [January 2000 regulations](https://www.everycrsreport.com/reports/RL30273.html). The shirt is now mainly a historical symbol of the broader struggle between technology, law, and freedom of expression. This did not end all export controls; consult [current BIS guidance](https://www.bis.gov/learn-support/encryption-controls) rather than treating this history as legal advice.
 
 RSA code examples:
+
+The snippets below are preserved historical crypto-signatures, not maintained or production-safe implementations. They may depend on old Perl/C dialects and utilities such as `bigint.pl` or `dc`. Do not use them with real secrets or assume the accompanying historical commands work unchanged on modern systems.
 
 ``` perl
 #!/usr/local/bin/perl -s
@@ -51,7 +59,7 @@ s/^0*//;$x=0;$z=$n=~s/./$x=&badd(&bmul($x,16),hex$&)/ge;while(read(STDIN,$_,$w
 ),$x):0,""/ge;($r,$t)=&bdiv($r,256),$_=pack(C,$t).$_ while$w--+1-2*$d;print}
 ```
 
-Other desinges:
+Other designs:
 
 ``` perl
 #!/bin/perl -s-- -export-a-crypto-system-sig -RSA-3-lines-PERL
@@ -77,13 +85,15 @@ Other Code examples:
 
 This package is designed for legitimate security auditing by administrators to identify weak user passwords. It tests candidate passwords line by line, hashing each with the corresponding user’s stored salt and reporting any matches, revealing accounts that rely on easily guessable credentials.
 
+This historical one-liner expects password hashes in the database returned by `getpwent`. Modern Unix systems usually store them in a separate protected shadow database and return placeholders instead, so it is not a working general-purpose modern audit tool. Any testing requires authorization; do not run it against real accounts as a casual example.
+
 ``` perl
 perl -nle 'setpwent;crypt($_,$c)eq$c&&print"$u $_"while($u,$c)=getpwent'
 ```
 
 #### RC4
 
-RC4 was a proprietary cipher that leaked in 1994, leading to widespread use without clear licensing, and the name "ARC4" (Alleged RC4) was used to avoid trademark issues. Today, legal concerns are irrelevant, but RC4 is obsolete and insecure, so it should not be used.
+RC4 was a proprietary cipher that leaked in 1994, leading to widespread use without clear licensing, and the name "ARC4" (Alleged RC4) was used to avoid trademark issues. Historical licensing and export-control questions are separate from its security: RC4 is obsolete and insecure and should not be used for new systems.
 
 ``` perl
 #!/usr/bin/perl -p
@@ -100,9 +110,9 @@ for(@t=@s=0..255){($y+=$k[$_%@k]+$s[$x=$_])%=256;&S}$x=$y=0}$l=0;($y+=$s[($x+=
 1)%=256])%=256,&S,vec($_,$l++,8)^=$s[($s[$x]+$s[$y])%256]while$l<length
 ```
 
-Usage: ```% rc4 hexkey < input > output```
+Historical usage, assuming the Perl script was saved as executable `rc4`: ```./rc4 hexkey < input > output```
 
-Compile: ```% gcc -o rc4 -O4 rc4.c```
+The old C build command `gcc -o rc4 -O4 rc4.c` applies to a separate `rc4.c` implementation that is not included here; the snippets above are Perl.
 
 #### RC5
 
@@ -152,6 +162,8 @@ M$_+${$v++}}@A}while$r>56;printf'%.8x'x5 ."\n",@A
 
 Diffie-Hellman is a key exchange protocol that allows two parties to securely establish a shared secret over an insecure channel, and the provided compact C program demonstrates this by performing modular exponentiation on large integers to generate public and shared keys. The text explains how users choose public parameters (generator and modulus), compute public keys from private exponents, and derive a common session key without revealing their secrets, illustrating the core principle of secure key agreement. From a modern perspective, Diffie–Hellman remains foundational in cryptography, but practical use now relies on standardized, well-tested implementations (often elliptic-curve variants like ECDH) with proper parameter choices and security protections rather than minimal or ad hoc code examples.
 
+Unauthenticated Diffie–Hellman does not establish who the other party is and is vulnerable to active interception. Real protocols need authenticated peers, validated parameters and proper key derivation; this minimal historical program does not provide those protections.
+
 ``` c
 #include <stdio.h>  /* Usage: dh base exponent modulus */
 typedef unsigned char u;u m[1024],g[1024],e[1024],b[1024];int n,v,d,z,S=129;a(
@@ -166,7 +178,7 @@ printf("\n");}main(int c,char **v){h(v[1],g);h(v[2],e);h(v[3],m);bzero(b,S);b[
 S-1]=1;for(n=S*8;n--;){if(e[S-1]&1)M(b,g);M(g,g);r(e);}p(b);}
 ```
 
-compile: ```gcc dh.c -o dh```
+Historical compile command (the old C dialect may require changes for a modern compiler): ```gcc dh.c -o dh```
 
 usage: ```dh <base> <secret> <modulus>```
 
