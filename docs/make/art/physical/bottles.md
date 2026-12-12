@@ -1,13 +1,15 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: I mainly use this bottle when bouldering :)
+description: A bottle-cap engraving with a monkey motif, on a bottle I use when bouldering.
 tags:
 - Making
 - Art
 ---
 
 # Bottles
+
+A small gallery of bottle customization.
 
 ## Monkey Engraving
 

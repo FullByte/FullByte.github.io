@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: Stuff for easter :)
+description: Easter decorations, including rabbit-themed ornaments and egg holders.
 tags:
 - Making
 - Art
@@ -9,10 +9,10 @@ tags:
 
 # Easter
 
-Stuff for easter :)
+Stuff for Easter :) Rabbit-themed decorations and egg holders, plus a bird-themed egg holder.
 
-![easter](_easter1.webp)
+![Rabbit-themed egg holder](_easter1.webp)
 
-![easter](_easter2.webp)
+![Painted rabbit-and-egg ornament](_easter2.webp)
 
-![easter](_easter3.webp)
+![Bird-themed egg holder](_easter3.webp)

@@ -1,7 +1,7 @@
 ---
 date: 2024-09-18
 modified: 2024-09-18
-description: A song text collection of my band "Stranded Stanglers".
+description: A lyrics collection for my band "Stranded Stranglers".
 tags:
 - Making
 - Art
@@ -9,7 +9,7 @@ tags:
 
 # Stranded Stranglers
 
-A song text collection of my band "Stranded Stanglers".
+A lyrics collection for my band "Stranded Stranglers".
 
 ## Love
 

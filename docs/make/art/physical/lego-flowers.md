@@ -1,14 +1,17 @@
 ---
 date: 2024-04-30
 modified: 2025-01-09
+description: LEGO flower arrangements and a bonsai build, shown in a photo gallery.
 tags:
 - Making
 - Art
 ---
 
-# Lego Flowers
+# LEGO Flowers
 
-![_lego-flowers.jpg](_lego-flowers.webp)
+LEGO flowers arranged in a vase, followed by photos of the bonsai build.
+
+![LEGO flower arrangement in a vase](_lego-flowers.webp)
 
 ## Bonsai
 

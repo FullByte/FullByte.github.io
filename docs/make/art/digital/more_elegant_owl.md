@@ -1,7 +1,7 @@
 ---
 date: 2024-01-16
 modified: 2024-04-30
-description: The idea come from this post in which a user requests DALL-E to draw a hungry hamster and asks to make the crated image even hungrier with every ...
+description: An image-generation experiment that makes an owl increasingly elegant over ten stages.
 tags:
 - Making
 - Art
@@ -9,13 +9,15 @@ tags:
 
 # Elegant Owl
 
-The idea come from [this post](https://www.reddit.com/r/ChatGPT/comments/185u141/blah_blah_blah_hungrier_hamster/) in which a user requests DALL-E to draw a hungry hamster and asks to make the crated image even hungrier with every iteration. The result is hilarious so I tried my own version :)
+The idea came from [this post](https://www.reddit.com/r/ChatGPT/comments/185u141/blah_blah_blah_hungrier_hamster/), in which a user asks DALL-E to draw a hungry hamster and make the created image even hungrier with every iteration. The result is hilarious, so I tried my own version :)
 
-To get ideas I used this Prompt:
+To get ideas, I used this prompt:
 
 > Answer in the form "thing" - "property" - "what to exaggerate" and list 10 ideas. Name me something simple to draw and a property for that thing. The property should be something which can be drawn simple as well as very exaggerated.
 
 I went with an elegant owl with the goal to exaggerate its elegance. Here are the results:
+
+The increasingly elaborate stage descriptions are part of the experiment, not factual claims about owls.
 
 Stage 1: Here are the images of the elegant owl sitting on a tree branch under the moonlight.
 

@@ -1,49 +1,59 @@
 ---
 date: 2023-12-22
 modified: 2024-04-30
-description: 'Install tools:'
+description: PyTorch CUDA checks and historical deep-daze and Big Sleep image-generation experiments.
 tags:
 - Making
 - Art
 ---
 
-# pytorch
+# PyTorch
 
-Install tools:
+## Installation
 
-- Install CUDA: <https://developer.nvidia.com/cuda-downloads>
-- Install Miniconda: <https://docs.conda.io/en/latest/miniconda.html>
+Use a separate Python environment for these experiments. For a current installation, choose the operating system, package manager and supported compute platform in the [official PyTorch selector](https://pytorch.org/get-started/locally/). Use the command it provides for that environment.
 
-Check status of nvidia settings:
+Prebuilt CUDA-enabled PyTorch packages include their CUDA runtime dependencies. They require a compatible NVIDIA GPU and driver, but **do not normally require a locally installed CUDA Toolkit**. A toolkit is needed when building PyTorch or CUDA extensions from source; see the [source-build requirements](https://github.com/pytorch/pytorch#from-source).
 
-``` sh
+`nvidia-smi` shows driver information; its CUDA version is the driver's compatibility level. `nvcc -V` reports a locally installed toolkit, if any, and is not the version you must blindly match when choosing a PyTorch wheel.
+
+```sh
 nvidia-smi
-nvcc -V
 ```
 
-Install tools using Miniconda CLI:
+Optional tools:
 
-``` sh
-conda install numpy ninja pyyaml mkl mkl-include setuptools cmake cffi typing_extensions future six requests dataclasses
-conda install -c conda-forge libuv=1.39 # Windows
+- [CUDA Toolkit](https://developer.nvidia.com/cuda-downloads), for source builds or CUDA development.
+- [Miniconda](https://www.anaconda.com/docs/getting-started/miniconda/main), for managing environments.
+
+The previous source-build dependency list, including `dataclasses` and a pinned `libuv`, is not a prerequisite for installing prebuilt PyTorch. Follow the requirements for the selected release instead.
+
+### Historical CUDA 11.1 Example
+
+These PyTorch 1.8.1-era commands are historical Windows examples, not recommendations for a current Python environment. Check the [previous-version guide](https://pytorch.org/get-started/previous-versions/) for supported Python versions and matching packages. Choose one installation method, not both.
+
+```sh
+conda install pytorch==1.8.1 torchvision==0.9.1 torchaudio==0.8.1 cudatoolkit=11.1 -c pytorch -c conda-forge
 ```
 
-PyTorch does not use the systems CUDA library. You can clone and compile pytorch yourself or you need to choose the correct precompiled binaries matching your local CUDA library. So, use the right CUDA version you got from```nvcc -V``` and check the [pytorch install guide](https://pytorch.org/) for details.
+```sh
+python -m pip install torch==1.8.1+cu111 torchvision==0.9.1+cu111 torchaudio==0.8.1 -f https://download.pytorch.org/whl/torch_stable.html
+```
 
-Example for CUDA 11 for windows with Conda or PIP:
-
-- Install PyTorch via Csonda: ```conda install pytorch torchvision torchaudio cudatoolkit=11.1 -c pytorch -c conda-forge```
-Install PyTorch via PIP: ```pip install torch==1.8.1+cu111 torchvision==0.9.1+cu111 torchaudio===0.8.1 -f https://download.pytorch.org/whl/torch_stable.html```
-
-Now, test with python if tools are installed and pytorch with CUDA works.
+## Check CUDA
 
 ``` python
 import torch
-print(torch.rand(5, 3)) # Torch Test
-print(torch.cuda.is_available()) # CUDA Test
+
+print("PyTorch:", torch.__version__)
+print("Build CUDA:", torch.version.cuda)
+if not torch.cuda.is_available():
+    raise RuntimeError("CUDA is unavailable; check the PyTorch build, GPU and driver.")
+print("GPU:", torch.cuda.get_device_name(0))
+print(torch.rand(5, 3, device="cuda"))
 ```
 
-Expected output:
+This checks a real GPU allocation, not just CPU tensor creation. Tensor values vary. The screenshot below is the original, simpler test on Python 3.9.1:
 
 ![test pytorch](_pytorch-test.webp)
 
@@ -52,41 +62,64 @@ Expected output:
 |What|Where|
 |-|-|
 |Source|<https://github.com/lucidrains/deep-daze>|
-|Install|```pip install deep-daze```|
+|Install|`python -m pip install deep-daze`|
+
+deep-daze is an older CLIP/SIREN experiment. Its GPU and dependency requirements differ from a current PyTorch installation; use an isolated, compatible environment rather than assuming the latest packages work unchanged.
 
 ### deep-daze examples
 
 - Create Image: ```imagine "a house in the forest"```
-- Create Image with better quality: ```imagine "shattered plates on the ground" --deeper```
-- Create Image and add more layers = better results: ```imagine "stranger in strange lands" --num-layers 32```
+- Try a deeper network: ```imagine "shattered plates on the ground" --deeper```
+- Try more layers: ```imagine "stranger in strange lands" --num-layers 32```
 
-I created a video of all 34 pictures created while running this command```imagine "a house in the forest"``` and the output looks like this:
+More layers require additional resources and do not guarantee better results for every prompt.
 
-![pytorch output](_pytorch-test.webp)
+I created a video from all 34 pictures generated while running `imagine "a house in the forest"`. That animation is not embedded here; the earlier screenshot shows the PyTorch test, not generated artwork.
 
-This script will create a new folder on the local desktop and run deep-daze for 60min. The resulting images will be used to create an mp4 and webp video within the same folder.
+This **PowerShell 7** example runs deep-daze for **up to 60 minutes**, then converts saved progress frames to MP4 and animated WebP. It requires `imagine` and FFmpeg in the active environment. PowerShell 7 is required for terminating the generator's process tree, including launcher subprocesses. Use a short, filename-safe prompt; the example uses the upstream six-digit frame names with timestamps disabled.
 
 ``` ps1
-# Add a new input
+if ($PSVersionTable.PSVersion.Major -lt 7) { throw "Use PowerShell 7 for this example." }
 $text = "Correct Horse Battery Staple"
-
-# Create folder and prepare variables
+$imaginePath = (Get-Command imagine -CommandType Application -ErrorAction Stop).Source
+$ffmpegPath = (Get-Command ffmpeg -CommandType Application -ErrorAction Stop).Source
 $DesktopPath = [System.Environment]::GetFolderPath([System.Environment+SpecialFolder]::Desktop)
-Set-Location -Path $DesktopPath
-$folder = $text -replace " ","_"
-$fullpath = $DesktopPath +  "/" + $folder
-New-Item -Path $DesktopPath -Name ($text -replace " ","_") -ItemType "directory" -Force
-Set-Location -Path $fullpath
+$folder = $text -replace " ", "_"
+$fullpath = Join-Path $DesktopPath $folder
+New-Item -Path $fullpath -ItemType Directory -ErrorAction Stop | Out-Null
 
-# Run imagine for 60min
-$job = Start-Job -ScriptBlock { imagine $input } -InputObject ("'" + $text + "'")
-Start-Sleep -s 3600
-Stop-Job $job
+$arguments = @("`"$text`"", "--save-progress", "--save-every", "10", "--save-date-time=False", "--open-folder=False")
+$generator = Start-Process -FilePath $imaginePath -ArgumentList $arguments -WorkingDirectory $fullpath -NoNewWindow -PassThru
+try {
+    if (-not $generator.WaitForExit(3600000)) {
+        $generator.Kill($true)
+        $generator.WaitForExit()
+        Write-Warning "60-minute limit reached; converting the frames already saved."
+    } elseif ($generator.ExitCode -ne 0) {
+        throw "imagine failed with exit code $($generator.ExitCode)"
+    }
+} finally {
+    if (-not $generator.HasExited) {
+        $generator.Kill($true)
+        $generator.WaitForExit()
+    }
+    $generator.Dispose()
+}
 
-# Create Video
-ffmpeg -framerate 5 -i "$folder.%06d.jpg" -c:v libx264 "$folder.mp4"
-ffmpeg -i "$folder.mp4" -vf "fps=10,scale=512:-1:flags=lanczos" -vcodec libwebp -lossless 0 -compression_level 6 -q:v 50 -loop 0 -preset picture -an -vsync 0 "$folder.webp"
+$firstFrame = Join-Path $fullpath "$folder.000001.jpg"
+if (-not (Test-Path -LiteralPath $firstFrame)) {
+    throw "No numbered progress frames found; check the output or run for longer."
+}
+$pattern = Join-Path $fullpath "$folder.%06d.jpg"
+$mp4 = Join-Path $fullpath "$folder.mp4"
+$webp = Join-Path $fullpath "$folder.webp"
+& $ffmpegPath -framerate 5 -start_number 1 -i $pattern -c:v libx264 -pix_fmt yuv420p $mp4
+if ($LASTEXITCODE -ne 0) { throw "MP4 conversion failed with exit code $LASTEXITCODE" }
+& $ffmpegPath -i $mp4 -vf "fps=10,scale=512:-1:flags=lanczos" -vcodec libwebp -lossless 0 -compression_level 6 -q:v 50 -loop 0 -preset picture -an $webp
+if ($LASTEXITCODE -ne 0) { throw "WebP conversion failed with exit code $LASTEXITCODE" }
 ```
+
+The script refuses to reuse an existing output directory, preventing old and new frames from being mixed. Upstream numbering starts at `000001`; the unnumbered JPEG is repeatedly overwritten. A timed-out run is deliberately stopped, while an early generation failure or a failed conversion is reported.
 
 ### deep-daze script
 
@@ -108,7 +141,9 @@ imagine()
 |What|Where|
 |-|-|
 |Source|<https://github.com/lucidrains/big-sleep>|
-|Install|```pip install big-sleep```|
+|Install|`python -m pip install big-sleep`|
+
+Big Sleep is an older CLIP/BigGAN experiment, not Stable Diffusion. As with deep-daze, check its upstream requirements in a separate environment.
 
 ### Big Sleep example
 

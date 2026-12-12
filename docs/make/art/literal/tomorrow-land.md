@@ -1,12 +1,12 @@
 ---
 date: 2024-09-12
 modified: 2024-09-12
-description: in tommrow land kann man nicht heute machen und tun und haben und sein was man nicht am tag davor geplannt und gebucht hat.
+description: In Tomorrow Land kann man heute nur machen, was man am Tag davor geplant und gebucht hat.
 tags:
 - Making
 - Art
 ---
 
-# Tomorrow land
+# Tomorrow Land
 
-in tommrow land kann man nicht heute machen und tun und haben und sein was man nicht am tag davor geplannt und gebucht hat.
+In Tomorrow Land kann man heute nicht machen und tun und haben und sein, was man nicht am Tag davor geplant und gebucht hat.

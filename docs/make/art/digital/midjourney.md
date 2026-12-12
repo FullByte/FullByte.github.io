@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2024-04-30
-description: 'Some pictures I created with midjourney:'
+description: A gallery of pictures I created with Midjourney.
 tags:
 - Making
 - Art
@@ -9,7 +9,7 @@ tags:
 
 # Midjourney
 
-Some pictures I created with midjourney:
+Some pictures I created with [Midjourney](https://www.midjourney.com/):
 
 ![midjourney](_midjouney0.webp)
 

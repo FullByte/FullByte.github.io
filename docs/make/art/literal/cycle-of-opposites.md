@@ -1,7 +1,7 @@
 ---
 date: 2024-09-12
 modified: 2024-09-12
-description: '"Everything creates its opposite, and therefore cyclically itself" is a statement that encapsulates a profound and philosophical concept. This idea can be ...'
+description: Exploring a cycle-of-opposites metaphor without treating it as a universal scientific law.
 tags:
 - Making
 - Art
@@ -9,11 +9,22 @@ tags:
 
 # Cycle of Opposites
 
-"Everything creates its opposite, and therefore cyclically itself" is a statement that encapsulates a profound and philosophical concept. This idea can be interpreted in various ways depending on the context:
+"Everything creates its opposite, and therefore cyclically itself" can be read as a philosophical metaphor. It is not a universal scientific law, and the different interpretations should not be treated as interchangeable proofs of it.
 
-    Philosophical and Metaphysical Interpretation: Philosophically, this statement might be aligned with the concept of dialectics, which is central in the philosophies of Hegel and Marx, among others. In this view, every idea or condition (thesis) inevitably generates its opposite (antithesis), and the interaction or conflict between these leads to a new stage or condition (synthesis), which in turn becomes a new thesis, continuing the cycle. This is a process of perpetual self-creation and transformation.
-    Psychological Interpretation: From a psychological standpoint, it might suggest that our actions and thoughts often produce unintended consequences or reactions. For instance, an extreme emphasis on happiness can sometimes lead to an awareness or creation of its opposite, sadness or dissatisfaction, which might then motivate a person to seek balance or understanding, thus perpetuating a cycle of self-exploration and change.
-    Physical or Natural Sciences Interpretation: In the realm of physics or natural sciences, this could be seen as reflecting certain principles such as Newton's Third Law of Motion ("For every action, there is an equal and opposite reaction") or the concept of ecological balance, where actions in nature often create counter-actions, maintaining a dynamic equilibrium.
-    Cultural and Societal Interpretation: In cultural or societal terms, this statement can reflect how social movements or cultural trends often give rise to opposing views or counter-movements, which then influence the original movement, leading to continuous evolution in culture and society.
+## Philosophical and Metaphysical Interpretation
 
-Each of these interpretations reflects a different aspect of the idea that everything is in a constant state of flux and interaction, with forces and ideas perpetually generating their opposites and thereby creating cycles of change and rebirth.
+The idea resembles dialectical accounts of change through contradiction. However, the familiar "thesis, antithesis, synthesis" formula is an oversimplification of Hegel's method, not a rule that every idea inevitably creates its opposite. Hegel's account involves determinate negation and preserving aspects of earlier concepts within later ones; see the [Stanford Encyclopedia of Philosophy](https://plato.stanford.edu/entries/hegel-dialectics/). Marx's treatment of historical and material conflict should not simply be equated with a cycle of abstract ideas.
+
+## Psychological Interpretation
+
+Actions and thoughts can produce unintended reactions. For example, a relentless pursuit of happiness might lead to dissatisfaction and a search for balance. This is an illustration, not evidence that everyone follows a predictable cycle or that each feeling must generate its opposite.
+
+## Physical or Natural Sciences Interpretation
+
+Newton's third law describes equal and opposite interaction forces **acting on different bodies at the same time**. It does not say that an event later creates its opposite or eventually recreates itself. Similarly, ecological feedback can stabilize or destabilize a system; it does not guarantee balance or a repeating cycle.
+
+## Cultural and Societal Interpretation
+
+Social movements and cultural trends can provoke counter-movements, which may influence the original movement. This is one possible pattern, not an inevitable or symmetrical process.
+
+These comparisons can help explore conflict, feedback and change, but they do not establish the opening statement as a universal explanation.

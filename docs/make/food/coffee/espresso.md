@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2024-06-10
-description: Currently I am using the 9barista with the JX Pro grinder and coffee from
+description: My 9Barista and JX-Pro setup, with grinding, bean storage and maintenance notes.
 tags:
 - Making
 - Food
@@ -11,15 +11,17 @@ tags:
 
 ## Make Espresso
 
-Currently I am using the 9barista with the JX Pro grinder and coffee from 
+I use a 9Barista with a JX-Pro grinder and try different coffee beans.
 
 ## Tips
 
+Follow the machine's instructions for water and coffee quantities. Keep the coffee dose consistent, distribute the grounds evenly and tamp level. Record the dose, beverage weight and extraction time, and change one variable at a time when dialing in.
+
 ## Good coffee beans
 
-Coffee preference is subjective, so take the time to explore different beans, roasts, and origins to find the flavors that delight your taste buds the most. Generally, here a few things to consider:
+Coffee preference is subjective, so explore different beans, roasts and origins to find what you enjoy. A few things to consider:
 
-- **Beans and packaging**: Whole coffee beans retain their freshness and flavor much longer than pre-ground coffee. Grinding the beans just before brewing ensures the best flavor. Good coffee roasters use airtight bags with one-way valves that release gases while preventing air from entering. Look for coffee beans with a recent roast date. Coffee is at its peak freshness within a few weeks of roasting. Avoid beans that are several months old or coffee without roast date. This type of packaging helps maintain freshness. Open the bag and take a whiff. Fresh beans should have a strong, pleasant aroma that matches the flavor notes described. Beans that appear overly oily or shiny might be over-roasted or old. A moderate sheen is acceptable, but excessive oiliness can indicate poor quality.
+- **Beans and packaging**: Whole beans generally retain flavor longer than ground coffee; grind just before brewing. A roast date and well-sealed packaging help you judge freshness. One-way valves allow roasting gases to escape, but a valve alone does not prove quality. The best resting period and freshness window vary with roast, packaging and brewing method. Oily beans can simply be a feature of a darker roast, not proof of age or poor quality.
 
 - **Buy from reputable roasters**: Local coffee shops often carry beans from local or regional roasters. You can ask baristas for recommendations based on your preferences. Purchase coffee beans from reputable specialty coffee roasters. They often source high-quality beans, roast them with care, and provide detailed information about the beans' origin and flavor profile. Roasters often provide tasting notes describing the coffee's flavor and aroma characteristics. Coffee beans are roasted to different levels, from light to dark. Experiment with various roast levels to find the one that suits your taste. Many specialty coffee roasters offer subscription services that deliver fresh beans to your doorstep regularly.
 
@@ -31,14 +33,14 @@ I like these:
 
 ## Coffee bean storage
 
-Behave correctly:
+Keep beans away from air, light, moisture and heat:
 
-- No matter your storage solution, minimize the coffee beans exposure to air, light, moisture, and heat. Heat means nothing over room temperature. No need to freeze beans, in fact this is bad.
-- Use the Beans within 2-4 weeks and use a package size accordingly. Coffee beans have a peak freshness period. While they can be good for a few months, their flavor will start to deteriorate over time.
-- Avoid Constant Opening: Minimize the number of times you open the container. Each time you open the container, you introduce air and moisture that can contribute to flavor loss.
-- Do Not Mix Old and New Beans: If you purchase new coffee beans, avoid mixing them with any leftover older beans. This can dilute the flavor and freshness of the newer batch.
+- Store the daily supply in a well-sealed, opaque container in a cool, dry cupboard, away from the stove and direct sunlight.
+- Buy an amount you can use while you enjoy its flavor; 2-4 weeks is my planning range, not a universal expiry date.
+- Freezing is an option for longer storage, not inherently harmful. Use truly airtight portions and avoid moisture, odors and condensation when handling them. See the [National Coffee Association's storage guide](https://www.aboutcoffee.org/beans/storage-and-shelf-life/).
+- Avoid repeatedly opening the reserve container. Keeping old and new batches separate makes freshness and dialing-in easier to track; mixing them does not spoil fresh beans by itself.
 
-Based on this i follow this setup:
+Based on this, I follow this setup:
 
 - Use the original bag and keep it as airtight as possible. Refill every week or so into my daily use airtight container. Choose the bag size so that I can refill the airtight container up to 4 times. I store the bag in the kitchen drawer.
 - Use an airtight container for daily use. Size is about the size needed for a week. Clean this once the bag is empty. I store the container next to my coffee equipment for easy use.
@@ -51,7 +53,7 @@ Grinding coffee beans to the correct fineness is crucial for making a good espre
 
 Always use whole beans and grind them just before brewing. This helps to preserve the flavor compounds and aromatic oils within the beans.
 
-Start by defining your starting point by turning the adjustment dial clockwise till the crank handle won’t spin freely without any resistance.
+Find the starting point by turning the adjustment dial clockwise until the crank handle begins to encounter resistance. Do not force the burrs together or overtighten the dial. The zero point need not align with the printed number 0; see the [JX-Pro manual](https://1zpresso.coffee/jp/manual-jxpro-en/).
 
 Then turn the adjustment dial anti-clockwise to your preferred grind size.
 
@@ -61,19 +63,19 @@ For my JX-Pro grinder the following settings are recommended by 1zpresso:
 
 ![JX-Pro-Grind-Setting](_JX-Pro-Grind-Setting.webp)
 
-For Espresso this is about 1.5 rotation = turn counter-clockwise a round and 5 numbers. (60 clicks).
+For espresso, my starting point is about 1.5 rotations counter-clockwise from zero: one full turn plus five numbered steps. The JX-Pro has 40 clicks per rotation, so this is 60 clicks. Treat the chart as a starting range, not a setting that works for every bean or grinder revision.
 
 Start here and adjust according to your results. Here's how you can tell if your coffee beans have been ground properly for espresso:
 
-- **Extraction Time**: Espresso extraction time is the time it takes for water to pass through the coffee grounds in your espresso machine. A properly ground espresso should take about 25 to 30 seconds to extract a shot. If it takes significantly less time, the coffee is likely ground too coarsely; if it takes significantly more time, the coffee is likely ground too fine.
+- **Extraction Time**: [9Barista recommends 25-30 seconds](https://9barista.com/a/knowledge-base/brewing-advice/making-delicious-espresso-with-your-9barista) for the espresso to fill the portafilter cup, not for the whole heating cycle. This is a starting target, not proof of correct extraction. With dose and preparation held constant, a very fast shot can indicate that the grind is too coarse, and a very slow shot that it is too fine.
 
-- **Crema Formation**: The crema is the golden-brown layer of foam that forms on top of a well-pulled espresso shot. It contains the volatile compounds that contribute to the aroma and flavor of the espresso. If you notice that your crema is too dark and your espresso tastes bitter or overly strong, it's a good indication that your grind is too fine.
+- **Crema Formation**: Crema varies with bean variety, roast, age and extraction. Its color or thickness alone cannot tell you whether the grind is correct.
 
-- **Taste and Flavor**: The taste of the espresso is a clear indicator of whether the beans have been ground properly. If the coffee tastes sour or weak, it might be under-extracted, which could be due to a too-coarse grind. If it tastes bitter or overly strong, it might be over-extracted, which could be due to a too-fine grind. A well-ground espresso should have a balanced and full flavor.
+- **Taste and Flavor**: Sour or weak coffee can suggest under-extraction, while harsh bitterness can suggest over-extraction. Roast, dose, yield and uneven flow also affect taste, so do not diagnose grind size from one symptom alone. Adjust for a flavor you enjoy.
 
-- **Visual Appearance**: After tamping the coffee grounds into the portafilter, the puck should have a smooth and even surface. If the puck is crumbly or falls apart easily, the grind might be too coarse. If the puck is too hard and difficult to extract, the grind might be too fine.
+- **Visual Appearance**: Aim for evenly distributed grounds and a level tamp. A crumbly or wet spent puck is not a reliable grind-size test.
 
-- **Flow Rate**: Watch the flow of espresso as it comes out of the portafilter. It should be a steady, even stream, resembling honey dripping. If the espresso is coming out too fast (like water), the grind might be too coarse. If it's coming out too slowly (like a drip), the grind might be too fine.
+- **Flow Rate**: The 9Barista collects espresso in its portafilter cup rather than producing the exposed stream of a conventional machine. Watch the rise of coffee and time that extraction; uneven flow or channeling can still affect the result.
 
 ## Maintenance
 
@@ -83,6 +85,8 @@ The JX Pro from [1zpresso](https://1zpresso.coffee/) is a great coffee grinder.
 
 Here is a [tutorial](https://1zpresso.coffee/clean-tutorial-for-top-adjustment/) on how to clean and maintain the JX-Pro grinder.
 
+Use a brush and follow the manufacturer's disassembly instructions; do not wash or soak the grinder.
+
 ![JX-Pro](_JX-Pro.webp)
 
 ### 9barista
@@ -91,9 +95,9 @@ Here is a [tutorial](https://1zpresso.coffee/clean-tutorial-for-top-adjustment/)
 
 The [9barista](https://9barista.com/) is a great stove top espresso machine.
 
-The safety valve is the one thing that will damage first if the 9barista overheats. Avoid this by not only turing of the heat once done brewing coffee but actually removing the 9barista from the heat source.
+The safety valve and its safety ring are protective components, not a guarantee that overheating causes no other damage. After brewing, turn off the heat and remove the machine from the heat source using suitable heat protection. Never let it boil dry.
 
-Replacing the safety valve is a simple process. With the right tools it shouldn’t take more than a minute. Use a 13mm wrench to loosen the valve.
+For the Mk1, follow [9Barista's safety-valve replacement instructions](https://9barista.com/a/knowledge-base/instructions/replacing-the-safety-valve). Let the machine cool completely to room temperature before touching the valve. The manufacturer specifies a **1/2-inch spanner/wrench** (12.7 mm), not a loose-fitting 13 mm tool. Use the correct replacement part and never adjust the locking nut that sets the opening pressure. Mk2 owners should use their model's instructions.
 
 ![9barista-safetlyvalve](_9barista-safetlyvalve2.webp)
 
@@ -101,14 +105,14 @@ Replacing the safety valve is a simple process. With the right tools it shouldn�
 
 #### Descaling the 9Barista
 
-Follow this detailed guide to effectively descale your 9Barista espresso machine and ensure it continues to perform at its best.
+The steps below summarize the [Mk1 light-descaling procedure](https://9barista.com/a/knowledge-base/instructions/descaling). Use the [Mk2 guide](https://9barista.com/a/knowledge-base/instructions-9barista-mk2/descaling-mk2) for a Mk2, and the manufacturer's separate deep-descaling procedure for a full strip-down.
 
-- Mix a descaler in a jug with cold water and ensure that the solution is completely dissolved. Do not heat the descaler and avoid citric acid or lactic acid descaler.
-- Remove the O-ring from the boiler.
-- Fill the boiler with the descaling solution up to the 120 gr line.
+- Start with a completely cool machine. Mix a manufacturer-recommended descaler with cold water at the specified concentration. Sulfamic/amidosulfonic acid is preferred; do not use lactic acid or an unknown mixture. The Mk1 guide also permits pure citric acid at **0.5 g per 120 g water**, although it is less effective. Do not heat the descaling solution.
+- Remove the boiler O-ring from the heat exchanger.
+- Fill the boiler with the descaling solution up to the **120 g fill line**.
 - Place the top on the boiler and screw both parts tightly together.
-- Let the "9Barista" stand for 15 minutes at room temperature.
+- Let the 9Barista stand for **15 minutes at room temperature**.
 - Unscrew the top from the boiler and dispose of the descaling solution. Any lime residues can be removed by gently wiping with a non-abrasive cloth (do not scrub the "9Barista" after descaling, as this may damage the coating).
-- If significant lime deposits remain, repeat steps 3 to 5 with fresh descaling solution.
+- If significant lime deposits remain, repeat the fill, assembly and 15-minute soak with fresh descaling solution.
 - Thoroughly rinse the boiler and the top, reinstall the O-ring, fill the machine with clean water, and run a brewing cycle without coffee to flush the internal parts.
 - Dispose of the water and allow the device to dry.
