@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: === "DE"
+description: Zweisprachige Prömpeln-Regeln mit Punktebildern und Spezialzügen.
 tags:
 - Making
 - Games
@@ -17,7 +17,7 @@ tags:
 
     | Prömpeln  | wurde im Film "Werner - Gekotzt wird später" eingeführt und ist ein Spiel, bei dem es darum geht, Bügelflaschenverschlüsse geschickt so zu platzieren, dass die meisten Punkte gesammelt werden.|
     |------------------------------|------------------------------------|
-    | ![_proempeln_bottle.jpg](_proempeln_bottle.webp) | Prömpeln wird mit 0,33 Liter Bügelverschlussflaschen gespielt. Ursprünglich diente das Spiel zur Ermittlung des nächsten Regenten und Königs über die gegenwärtige Gesellschaft. Prömpeln kann allerdings auch als Zeitvertreib und frei von politisch motivierten Hintergründen gespielt werden. Gespielt wird mit 7 Flaschen, wobei pro Flasche in einem regulären Durchlauf maximal 3 Punkte pro Flasche erzielt, werden können. Über 7 Runden müssen gewisse Spezialzüge gespielt werden welche zusätzlichen Punkte einbringen können.|
+    | ![_proempeln_bottle.jpg](_proempeln_bottle.webp) | Prömpeln wird mit 0,33-Liter-Bügelverschlussflaschen gespielt. Ursprünglich diente das Spiel zur Ermittlung des nächsten Regenten und Königs über die gegenwärtige Gesellschaft. Prömpeln kann allerdings auch als Zeitvertreib und frei von politisch motivierten Hintergründen gespielt werden. Gespielt wird mit sieben Flaschen, wobei pro Flasche in einem regulären Durchlauf maximal drei Punkte erzielt werden können. Über sieben Runden müssen bestimmte Spezialzüge gespielt werden, die zusätzliche Punkte einbringen können. |
 
     Lade das [Regelwerk](_proempeln-de.pdf) hier herunter.
 
@@ -27,9 +27,11 @@ tags:
 
     | Prömpeln  | was introduced in the movie "Werner - Gekotzt wird später" and is about placing swing top bottle caps so that the most points are earned.|
     |------------------------------|------------------------------------|
-    | ![_proempeln_bottle.jpg](_proempeln_bottle.webp) | Prömpeln is played with 0.33-liter  swing top bottles. Originally, the game was used to determine the next regent and king over the current society. However, Prömpeln can also be played as a pastime and free from politically motivated backgrounds. The game is played with 7 bottles, whereby a maximum of 3 points per bottle can be scored in a regular round. Over 7 rounds, certain special moves must be played which can earn additional points. |
+    | ![_proempeln_bottle.jpg](_proempeln_bottle.webp) | Prömpeln is played with 0.33-litre swing-top bottles. Originally, the game was used to determine the next regent and king over the current society. However, Prömpeln can also be played as a pastime and free from politically motivated backgrounds. The game uses seven bottles, with up to three points per bottle in a regular round. Over seven rounds, certain special moves must be played which can earn additional points. |
 
     Download the [rule book](_proempeln-en.pdf) here.
+
+See the [laser-engraving tests](build.md) for the score-marking experiment.
 
 ## Grundregeln / Rules
 
@@ -39,11 +41,11 @@ tags:
     Die flache Seite des Prömpels wird gegen die Flasche gelegt und der Nippel zeigt Richtung Spieler.
 
     Gespielt werden sieben Runden. In jeder Runde prömpelt der Spieler alle Flaschen der Reihe nach durch.
-    Dabei berührt der Spieler den Prömpel von unten mit nur einem Finger und bewegt diesem mit einer zugartigen Bewegung nach oben.
+    Dabei berührt der Spieler den Prömpel von unten mit nur einem Finger und bewegt ihn mit einer Zugbewegung nach oben.
     Das Schieben des Prömpels führt zu einem ungültigen Versuch. Die Flaschen selbst dürfen während des Spielzuges nicht berührt werden.
 
     Vor den Runden 1-6 darf ein Spieler einen seiner drei einmalig ausführbaren Spezialzüge ankündigen.
-    Nur wenn dieser Korrekt angekündigt wurde gelten die entsprechenden Spezialregeln.
+    Nur wenn dieser korrekt angekündigt wurde, gelten die entsprechenden Spezialregeln.
     Bei Anspruch auf eventuell erfüllte Passivbedingungen muss der Spieler diese nach seinem Durchlauf direkt erwähnen.
     Anschließend werden die Punkte aus dieser Runde notiert.
 
@@ -51,15 +53,15 @@ tags:
     In der siebten Runde spielen alle Spieler zum Abschluss des Spiels einen Doppellörer.
 
     Gewinner und König ist der Spieler mit der höchsten Punktzahl.
-    Kommt es zu einem Stechen, wird gleichzeitig ein Pröpel geprömpelt.
-    Dies wird so oft wiederholt bis ein Spieler mehr Punkte als der andere erlangt.
+    Bei Gleichstand prömpeln die beteiligten Spieler gleichzeitig je einen Prömpel. Nur die Spieler mit der höchsten Punktzahl dieses Versuchs bleiben im Stechen.
+    Dies wird wiederholt, bis ein einzelner Sieger feststeht.
 
 === "EN"
 
-    The seven swing-top bottles are lined up so that all the bungs face one side.
-    The flat side of the bottle is placed against the bottle and the nipple points towards the player.
+    Line up the seven swing-top bottles with all caps facing the player.
+    Rest the flat side of each cap against its bottle, with the protruding tip pointing towards the player.
 
-    Seven rounds are played. In each round, the player plunges all the bottles in turn.
+    Seven rounds are played. On their turn in each round, each player flicks all seven bottle caps in order.
     The player touches the bottle cap from below with only one finger and moves it upwards in a pulling motion.
     Pushing the bottle cap results in an invalid attempt. The bottles themselves may not be touched during the move.
 
@@ -69,11 +71,11 @@ tags:
     Afterwards, the points from this round are noted.
 
     By the end of round 6, all special moves must have been played.
-    In the seventh round, all players play a double listener to conclude the game.
+    In the seventh round, all players perform a Doppellörer to conclude the game.
 
     The winner and king is the player with the highest score.
-    If a playoff occurs, a pawn is played at the same time.
-    This is repeated until one player gains more points than the other.
+    Tied players simultaneously flick one cap each. Only those with the highest score on that attempt remain in the tie-break.
+    Repeat until there is a single winner.
 
 ## Punkte / Points
 
@@ -101,7 +103,7 @@ tags:
 
     | Points | Prömpel                         | Description                                |
     |--------|---------------------------------|--------------------------------------------|
-    | 0      | ![_proempeln1](_proempeln1.webp) | Bottle cap is not on                       |
+    | 0      | ![_proempeln1](_proempeln1.webp) | Cap is not resting on the bottle mouth    |
     | 1      | ![_proempeln2](_proempeln2.webp) | Bottle cap lies flat side down             |
     | 2      | ![_proempeln3](_proempeln3.webp) | Bottle cap lies diagonally or sideways on  |
     | 3      | ![_proempeln4](_proempeln4.webp) | Bottle cap lies with the big, flat side up |
@@ -111,38 +113,38 @@ tags:
     The points are determined after all the bottle caps in a round have been played.
     If, for example, a borderline 1-point bottle cap slips before the end of the turn, it is recorded as zero points.
     In the case of the special move "Kniffel" it must be pointed out directly which bottle caps do not count.
-    Points are noted immediately after a player's turn by adding up the previous points.
+    Add the turn's points to the player's running total immediately after the turn.
 
 ## Spezialzüge / Special moves
 
 === "DE"
 
     **Aktive Spezialzüge** müssen vor Rundenbeginn vom Spieler angekündigt und anschließend ausgeführt werden.
-    Abgesehen vom Doppellörer in Runde 7 ist kein Spieler verpflichtet Spezialzüge zu spielen.
-    Pro Spiel kann jeder Spezialzug nur ein Mal pro Spieler gespielt werden.
+    Lampenlörer, Kniffel und Pash-7 müssen jeweils einmal bis zum Ende von Runde 6 gespielt werden, höchstens einer pro Runde.
+    Der Doppellörer ist für Runde 7 vorgeschrieben.
 
     - **Lampenlörer** (L) ist einmal in Runde 1-6 spielbar und wird mit „Ich mach jetzt nen Lampenlörer" angekündigt, wobei die Spielhand in die Luft gehoben wird. Bei einem Lampenlörer zählen null-Punkte Prömpel -3 und drei Punkte Prömpel +6 Punkte.
     - **Kniffel** (K) ist einmal in Runde 1-6 spielbar und wird mit „Ich Kniffel jetzt!" angekündigt, gefolgt von breitem Grinsen. Beim Kniffeln darf der Spieler nach der Runde zwei Mal beliebig viele Prömpel erneut spielen. Kommt es zu sieben 3ern gilt in diesem Fall nicht der Königszug.
-    - **Pash-7** (P) ist einmal in Runde 1-6 spielbar und wird mit „Jo, denn … Pash-7 Spezial" in gleichgültiger Stimmlage angekündigt. Bei Pash-7 werden Pärchen belohnt. Pro Pärchen gibt es 10 Punkte. Bei 7 Flaschen können so bis zu 30 Punkte erzielt werden. 4x 1 Punkt ergibt zwei Pärchen und würde mit 20 Punkten bewertet werden.
-    - **Doppellörer** (D) wird verpflichtend in Runde 7 gespielt. Gespielt wird mit beiden Händen parallel von außen nach innen. Der letzte, siebte und in der Mitte befindliche Prömpel bestimmt den Punktemultiplikator. Es muss zu Beginn angesagt werden, ob die mittige Flasche mit links oder rechts gespielt wird: „Doppellorer links" oder „Doppellörer rechts". Der Punktemultiplikator selbst zählt nicht in die Punktzahl ein. Die anderen Prömpel-Punkte werden addiert und mit den Punkten des mittigen Prömpels multipliziert (0-3). Ein Mulitplikator von Null macht diese Runde Punktelos.
+    - **Pash-7** (P) ist einmal in Runde 1-6 spielbar und wird mit „Jo, denn … Pash-7 Spezial" in gleichgültiger Stimmlage angekündigt. Zwei gleiche Ergebnisse von 1, 2 oder 3 Punkten bilden ein Pärchen; Nuller zählen nicht. Jeder Prömpel darf nur in einem Pärchen vorkommen. Pro Pärchen gibt es 10 Punkte anstelle der normalen Punktesumme, höchstens 30 Punkte. Vier 1er ergeben beispielsweise zwei Pärchen und damit 20 Punkte.
+    - **Doppellörer** (D) wird verpflichtend in Runde 7 gespielt. Gespielt wird mit beiden Händen parallel von außen nach innen. Der letzte, siebte und in der Mitte befindliche Prömpel bestimmt den Punktemultiplikator. Es muss zu Beginn angesagt werden, ob die mittige Flasche mit links oder rechts gespielt wird: „Doppellörer links" oder „Doppellörer rechts". Der Punktemultiplikator selbst zählt nicht in die Punktzahl ein. Die anderen Prömpel-Punkte werden addiert und mit den Punkten des mittigen Prömpels multipliziert (0-3). Ein Multiplikator von null ergibt null Punkte für diese Runde.
 
     **Passive Spezialzüge** müssen vor der Punktenotierung erwähnt und nachvollzogen werden können.
 
-    - **Meier** (M) gilt in den Runden 1-7. Mit der Aussprache des Satzes „Es gibt immer noch Meier" wird der Anspruch auf diese Kombination geltend gemacht. Meier ist gültig, wenn eine Mischung aus 1ern und 2ern (keine null Punkte und keine drei Punkte) gespielt wurden. Es können beispielsweise auch nur eine 1 und sechs 2er sein. Ein ist ein Meier wird mit 21 Punkten gewertet. Meier gilt auch bei einem Kniffel. Bei einem Doppellörer muss auch der Punktemultiplikator eine 1 oder 2 sein. In diesem Fall werden 21 Punkte mal 1 oder 2 genommen, je nach Muliplikator.
-    - **Königszug** (König) gilt in den Runden 1-7 und gilt bei einem perfekten Spiel bei dem alle sieben Prömpel geben jeweils drei Punkte ergeben.  Mit der Aussprache von „Ich bin König" wird dieser zum Gewinner des Spiels deklariert und das Spiel ist beendet. Der Königszug gilt nicht beim Kniffeln. Selbst in Runde 7, bei einem Doppellörer, kann der Königszug noch vorzeitig das Spiel entscheiden.
+    - **Meier** (M) gilt in den Runden 1-7. Mit „Es gibt immer noch Meier" wird der Anspruch auf diese Kombination geltend gemacht. Meier ist gültig bei einer Mischung aus 1ern und 2ern, ohne Nuller oder 3er. Es können beispielsweise eine 1 und sechs 2er sein. Ein Meier wird mit 21 Punkten gewertet und gilt auch bei einem Kniffel. Beim Doppellörer muss auch der mittlere Prömpel eine 1 oder 2 zeigen. Je nach dessen Multiplikator ergibt das 21 oder 42 Punkte.
+    - **Königszug** (König) gilt in den Runden 1-7, wenn alle sieben Prömpel jeweils drei Punkte ergeben. Mit „Ich bin König" wird der Spieler zum Gewinner erklärt und das Spiel endet sofort. Der Königszug gilt nicht beim Kniffeln. Auch beim Doppellörer in Runde 7 kann er das Spiel entscheiden.
 
 === "EN"
 
     **Active special moves** must be announced by the player before the start of the round and then executed.
-    Except for the double listener in round 7, no player is obliged to play special moves.
-    Each special move can only be played once per player per game.
+    Each player must perform Lampenlörer, Kniffel and Pash-7 exactly once by the end of round 6, with at most one per round.
+    Doppellörer is mandatory in round 7.
 
-    - **Lampenlörer** (L) is playable once in rounds 1-6 and is announced with "Guys, I'm doing a lamplörer", with the playing hand raised in the air. In a Lamplörer, zero points of Prömpel count -3 and three points of Prömpel count +6 points.
+    - **Lampenlörer** (L) is played once in rounds 1-6 and announced with "Guys, I'm doing a Lampenlörer", with the playing hand raised. Each zero-point cap scores -3 and each three-point cap scores +6. One- and two-point caps retain their normal scores.
     - **Kniffel** (K) is playable once in rounds 1-6 and is announced with "Time to Kniffel!" followed by broad grins. When playing Kniffel, the player may replay any number of Prömpel twice after the round. If there are seven 3s, the king's move does not apply in this case.
-    - **Pash-7** (P) is playable once in rounds 1-6 and is announced with "Yeah... so then this is a Pash-7 special" in indifferent voice pitch. In Pash-7, pairs are rewarded. There are 10 points per pair. With 7 bottles, up to 30 points can be scored. 4x 1 point makes two couples and would be valued at 20 points.
-    - **Doppellörer** (D) is obligatory in round 7. It is played with both hands parallel from outside to inside. The last, seventh, and centered jumper determines the point multiplier. It must be announced at the beginning whether the centered bottle is played with the left or the right hand: "Doppellorer links" or "Doppellörer rechts". The point multiplier itself does not count in the score. The other bottle cap points are added and multiplied by the points of the center bottle cap (0-3). E.g. a multiplicator of zero would make this round count zero points.
+    - **Pash-7** (P) is played once in rounds 1-6 and announced with "Yeah... so then this is a Pash-7 special" in an indifferent voice. Two equal results of 1, 2 or 3 points form a pair; zeros do not count. Each cap can belong to only one pair. Score 10 points per pair instead of the normal total, up to 30 points. Four one-point caps, for example, form two pairs worth 20 points.
+    - **Doppellörer** (D) is mandatory in round 7. Play with both hands in parallel, working from the outside towards the centre. The seventh cap, in the middle, determines the multiplier. Announce beforehand whether the middle cap will be played with the left or right hand: "Doppellörer links" or "Doppellörer rechts". Add the other six caps' points and multiply by the middle cap's score (0-3); do not add the middle cap's score separately. A zero multiplier gives zero points for the round.
 
     **Passive special moves** must be mentioned and able to be traced before points are scored.
 
-    - **Meier** (M) is valid in rounds 1-7. The pronunciation of the phrase "There is still Meier" asserts the claim to this combination. Meier is valid when a mixture of 1s and 2s (no zero points and no three points) have been played. For example, there can be only one 1 and six 2s. A is a Meier is valid with 21 points. Meier is also valid for a Kniffel. In the case of a double Meier, the point multiplier must also be a 1 or 2. In this case, 21 points are taken times 1 or 2, depending on the multiplier.
-    - **King move** (King) applies in rounds 1-7 and applies in a perfect game where all seven bottle caps give three points each.  With the pronunciation of "I am king" this is declared the winner of the game and the game is over. The king move does not apply in Kniffel. Even in round 7, with a double player, the king move can still decide the game early.
+    - **Meier** (M) applies in rounds 1-7. Claim it by saying "There is still Meier". It requires a mixture of 1s and 2s, with no zeros or 3s; one 1 and six 2s qualifies, for example. A Meier scores 21 points and also applies during Kniffel. During Doppellörer, the middle cap must also show 1 or 2. Its multiplier makes the score 21 or 42 points.
+    - **King move** (King) applies in rounds 1-7 when all seven caps score three points each. Announce "I am king" to win the game immediately. The king move does not apply during Kniffel, but it can decide the game during Doppellörer in round 7.

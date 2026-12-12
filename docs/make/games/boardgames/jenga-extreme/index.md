@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2024-02-02
-description: 'How to play:'
+description: A Jenga house variant with engraved action blocks and optional challenges.
 tags:
 - Making
 - Games
@@ -16,49 +16,38 @@ How to play:
 - Place the block you have on top.
 - Pull out a new block and follow those rules on your next turn.
 
+Build the tower in alternating layers of three blocks. Unless an action explicitly changes this, remove blocks only from below the highest completed layer and complete a top layer before starting the next. Whoever makes the tower fall loses.
+
 ## Blocks have rules
 
-Each block has one of the following rules engraved:
+The German engraving texts and action ideas are:
 
-- t-rex mit angewinkelten armen ziehen und legen
-- andere hand
-- zwingend mitte
-- zwingend rand
-- augen zu oben drauf
-- nur daumen und kleiner finger
-- nur ungerade oder gerade reihe
-- einmal ausetzten
-- zweiten stein ziehen
-- von oben nehmen und wieder unten reinstecken
-- richtungswechsel
-- den nächsten wählen der dran ist
-- würfel diesen stein und ziehe soviele steine in der nächsten runde 0-2
-- würfel den stein und setzte so oft aus
-- veto recht bei einem spieler der einen stein
-- blind oben drauf legen
-- im stehen ziehen und legen
-- im sitzen ziehen und legen
-- auf einem bein ziehen und legen
-- Verpasse dein nächstes Spiel
-- Ziehe einen zusätzlichen Block
-- Wähle jemanden aus, der an deiner Stelle zieht
-- Richtungswechsel
-- Blockwahl bestimmen: Wenn ein Spieler diesen Block zieht, kann er einen anderen Spieler dazu auffordern, seinen nächsten Block von einer bestimmten Ebene oder Position (z. B. nur von der linken oder rechten Seite) zu ziehen.
-- Doppeltes Risiko: Wenn ein Spieler diesen Block zieht, muss er seinen nächsten Zug mit zwei Händen durchführen, was die Wahrscheinlichkeit eines Turmeinsturzes erhöht.
-- Block-Zwilling: Bei diesem Zug muss der Spieler einen Block finden und ziehen, der dem gerade gezogenen Block ähnlich sieht (z. B. gleiche Position in einer anderen Ebene).
-- Wiedereinsetzen: Normalerweise wird ein gezogener Block oben auf den Turm gelegt. Diese Regel würde jedoch verlangen, dass der Block wieder an einer anderen Stelle im Turm platziert wird.
-- Nachmachen: Der spieler kann soviele Steine wie er möchte entfernen. Der nächste Spieler muss dieselbe anzahl an steinen entfernen.
+- **T-Rex:** Mit angewinkelten Armen ziehen und legen.
+- **Andere Hand:** Mit der sonst nicht verwendeten Hand ziehen und legen.
+- **Zwingend Mitte:** Einen mittleren Block ziehen.
+- **Zwingend Rand:** Einen äußeren Block ziehen.
+- **Blind ablegen:** Den Block mit geschlossenen Augen oben auflegen.
+- **Nur Daumen und kleiner Finger:** Nur diese beiden Finger zum Ziehen und Legen verwenden.
+- **Gerade oder ungerade Ebene:** Nur aus der auf dem Block angegebenen Ebenenart ziehen; von unten zählen.
+- **Einmal aussetzen:** Einen Zug aussetzen.
+- **Zusätzlicher Block:** Einen zweiten Block ziehen und oben auflegen.
+- **Wiedereinsetzen:** Einen Block von oben nehmen und in eine freie Stelle weiter unten im Turm einsetzen.
+- **Richtungswechsel:** Die Spielrichtung umkehren.
+- **Nächsten Spieler wählen:** Bestimmen, wer als Nächstes dran ist.
+- **Vertretung:** Jemanden wählen, der an der eigenen Stelle zieht.
+- **Block würfeln:** Den mit 0–2 markierten Block würfeln und im nächsten Zug entsprechend viele Blöcke ziehen.
+- **Pause würfeln:** Den markierten Block würfeln und entsprechend viele Züge aussetzen.
+- **Im Stehen:** Im Stehen ziehen und legen.
+- **Im Sitzen:** Im Sitzen ziehen und legen.
+- **Auf einem Bein:** Auf einem Bein ziehen und legen.
+- **Spielpause:** Beim nächsten Spiel aussetzen.
+- **Blockwahl bestimmen:** Für einen anderen Spieler die Ebene oder Position seines nächsten Blocks vorgeben, etwa links oder rechts.
+- **Zwei Hände:** Im nächsten Zug ausdrücklich beide Hände verwenden.
+- **Block-Zwilling:** Einen Block an derselben Position in einer anderen Ebene ziehen.
+- **Nachmachen:** Beliebig viele Blöcke nacheinander ziehen und oben auflegen. Der nächste Spieler muss dieselbe Anzahl bewegen.
 
-## Addtional Rules
+## Additional Rules {#addtional-rules}
 
-- 3 farben nehmen (schwarz rot gold), am rand bemalen. oben müssen immer alle drei farben pro reihe sein
-- Zeitlimit: Jeder Spieler hat ein bestimmtes Zeitlimit (z.B. 10 Sekunden), um einen Block zu ziehen. Wenn er es nicht schafft, verliert er das Spiel oder muss eine Strafe erfüllen.
-- One Hand Rule: In der klassischen Version von Jenga ist es erlaubt, beide Hände zu benutzen. Um das Spiel schwieriger zu machen, könntest du eine Regel einführen, dass nur eine Hand benutzt werden darf.
-
-more:
-
-t-rex, andere hand, zwingend mitte, zwingend rand, augen zu oben drauf, nur daumen und kleiner finger, nur ungerade oder gerade reihe, einmal ausetzten, zweiten stein ziehen, von oben nehmen und wieder unten reinstecken, richtungswechsel, den nächsten wählen der dran ist,
-
-würfel diesen stein und ziehe soviele steine in der nächsten runde 0-2, würfel den stein und setzte so oft aus, veto recht bei einem spieler der einen stein, blind oben drauf legen, im stehen, im sitzen, auf einem bein
-
-3 farben nehmen, am rand bemalen. oben müssen immer alle drei farben pro reihe sein
+- **Drei Farben:** Die Blockenden schwarz, rot und gold bemalen. Jede neue Ebene muss alle drei Farben enthalten.
+- **Zeitlimit:** Vor Spielbeginn ein Limit, etwa zehn Sekunden pro Zug, und die Folge einer Überschreitung vereinbaren.
+- **Eine Hand:** Nach den [klassischen Jenga-Regeln](https://www.hasbro.com/common/instruct/jenga.pdf) darf immer nur eine Hand gleichzeitig benutzt werden; ein Handwechsel ist erlaubt. Die Zwei-Hände-Aktion ist eine bewusste Ausnahme davon.

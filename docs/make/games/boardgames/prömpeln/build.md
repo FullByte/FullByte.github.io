@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: I tested to laser the points you get at a given position on the Prömpel itself.
+description: Testing laser-engraved score markings on Prömpeln bottle caps.
 tags:
 - Making
 - Games
@@ -11,12 +11,12 @@ tags:
 
 ## Tests
 
-I tested to laser the points you get at a given position on the Prömpel itself.
+I tried laser-engraving the score for each position directly onto the Prömpel.
 
-This didn't turn our as expected:
+This didn't turn out as expected:
 
 ![_proempel_laser_test1](_proempel_laser_test1.webp)
 
 ![_proempel_laser_test2](_proempel_laser_test2.webp)
 
-I guess this is not necessary and players can identify the points per prömpel position without labeling numbers on them.
+I don't think the markings are necessary: players can identify the score from the cap's position using the [scoring pictures in the rules](index.md#punkte-points).

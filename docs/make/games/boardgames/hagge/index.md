@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: Halli-Galli-Extreem
+description: Eigene Halli-Galli-Extrem-Regeln mit ungeraden Kartenkombinationen und einem Stein-Schere-Papier-Finale.
 tags:
 - Making
 - Games
@@ -9,7 +9,9 @@ tags:
 
 # Rules
 
-Halli-Galli-Extreem
+Halli-Galli-Extrem: unsere Hausregeln für die Kombination aus Halli Galli und Halli Galli Extreme.
+
+Siehe auch die [Kartenübersicht](details.md) und die [Bauanleitung mit Fotos](build.md).
 
 ## §1 Spielaufbau und -ablauf
 
@@ -19,7 +21,7 @@ Halli-Galli-Extreem
 
     Alle Karten werden unter allen Spielern gleichmäßig verteilt.
 
-    Bleibt eine Karte (bzw. Karten) übrig, wird diese zur Seite gelegt und dem Ersten, der schwimmt, gegeben. (zu „Schwimmen" siehe §4 Absatz 2a)
+    Übrige Karten werden zur Seite gelegt. Der erste Schwimmende erhält sie, sobald er sonst ausscheiden würde (siehe §4 Absatz 3d).
 
 3. Glockenausrichtung
 
@@ -40,18 +42,18 @@ Halli-Galli-Extreem
 
 1. Es wird einhändig gespielt
 
-    Die Geberhand ist auch die Schlaghand; die andere Hand muss sichtlich ruhen bzw. kann für spielferne Tätigkeiten verwendet werden. Die Spielerhand ist entweder auf der Glocke (beim Schlag) oder am eigenen Stapel, um Bereitschaft zu signalisieren, die nächste Karte ausspielen zu können. (Vermerk auf Regel §4 Absatz 1)
+    Die Geberhand ist auch die Schlaghand; die andere Hand muss sichtlich ruhen bzw. kann für spielferne Tätigkeiten verwendet werden. Die Spielerhand ist entweder auf der Glocke (beim Schlag) oder am eigenen Stapel, um Bereitschaft zu signalisieren, die nächste Karte ausspielen zu können.
 
     - 1a. Ist die Hand von Spieler 1 (warum auch immer) in der Nähe der Glocke und ein Schlag von Spieler 2 gegen die Hand von Spieler 1 erwirkt, dass dieser mit seiner Hand einen Glockenton auslöst, so gilt dies als gültiger Glockenschlag von Spieler 1. Die Konsequenzen sind entsprechend von Spieler 1 zu tragen (Siehe §3 Absatz 1)
     - 1b. Kommt es bei der Anwendung dieser Spielregel wiederholt zu Problemen, empfiehlt es sich angepasste, einarmige Zwangsjacken mit Halli Galli Logo einzusetzen.
 
 2. Karten geben
 
-Jede Karte wird so gegeben, dass die Rückseite dem Geber beim Drehen sichtbar ist.
+    Jede Karte wird vom eigenen Körper weg aufgedeckt, sodass der Geber die Vorderseite nicht vor den Mitspielern sieht.
 
-- 2a. Ein schnelles Wenden der Karte wird im eigenen Sinne empfohlen.
-- 2b. Falsches Geben führt zu einer Ermahnung des Spielers.
-- 2c. Die Karten werden beim Geben schnell und sauber übereinander gelegt, um zu vermeiden, dass Symbole vorheriger Karten einen falschen Eindruck über die aktuell gegeben Situation vermitteln.
+    - 2a. Ein schnelles Wenden der Karte wird im eigenen Sinne empfohlen.
+    - 2b. Falsches Geben führt zu einer Ermahnung des Spielers.
+    - 2c. Die Karten werden beim Geben schnell und sauber übereinandergelegt. Nur die oberste Karte jedes offenen Stapels zählt.
 
 3. Reihenfolge: Es wird im Uhrzeigersinn gelegt.
 
@@ -61,7 +63,7 @@ Jede Karte wird so gegeben, dass die Rückseite dem Geber beim Drehen sichtbar i
 
     Liegen gültige Kartenkombinationen, wird auf die Glocke geschlagen. (siehe §3 Absatz 2)
 
-    - a. Wessen Hand/Finger zuerst die Glocke (im Zweifelsfall Nippel der Glocke), zuerst berührt hat, gilt als GewinnerIn der Runde und erhält alle im aktuellen Spieldurchlauf gelegten Karten.
+    - a. Wessen Hand oder Finger zuerst die Glocke (im Zweifelsfall den Nippel der Glocke) berührt hat, gilt als GewinnerIn der Runde und erhält alle im aktuellen Spieldurchlauf gelegten Karten.
     - b. Gewonnene Karten werden unter den eigenen Kartenstapel gelegt.
     - c. Wer einen Spieldurchlauf gewinnt, beginnt die nächste Runde.
     - d. Wenn ein Fehler gemacht wird, führt der vom Fehlermachenden ausgehend im Uhrzeigersinn nächste Spieler die aktuelle Runde fort.
@@ -72,7 +74,7 @@ Jede Karte wird so gegeben, dass die Rückseite dem Geber beim Drehen sichtbar i
 
     oder wann man auf die Glocke schlägt:
 
-    - a. Bei 5 Früchten einer Sorte (10 einer Sorte ist kein gültiges „Doppelpaar" – siehe §4 Absatz 1)
+    - a. Bei genau 5 sichtbaren Früchten einer Sorte. Jede Sorte mit genau 5 Früchten zählt als eine gültige Kombination; 10 Früchte derselben Sorte zählen nicht als zwei Kombinationen.
     - b. Beim Affen UND mindestens einer Fruchtkarte, ABER keinen Limetten. Limetten setzen den Affen außer Kraft, aber nicht umgekehrt (siehe §3, Absatz 2e). Dies lässt sich leicht durch die limettengrüne Hintergrundfarbe der Affenkarte merken.
     - c. Beim Elefanten UND mindestens einer Fruchtkarte, ABER keinen Erdbeeren. Erdbeeren setzen den Elefanten außer Kraft, aber nicht umgekehrt (siehe §3, Absatz 2e). Dies lässt sich leicht durch die erdbeerrote Hintergrundfarbe der Elefantenkarte merken.
     - d. Ein Schwein ist immer gültig; auch bei Doppelpaaren (siehe §4 Absatz 1) und anderen vermeintlich ungültigen Situationen.
@@ -82,15 +84,19 @@ Jede Karte wird so gegeben, dass die Rückseite dem Geber beim Drehen sichtbar i
 
     oder wann nicht auf die Glocke geschlagen werden sollte:
 
-    - a. Wird auf die Glocke geschlagen und zu diesem Zeitpunkt liegen nicht 5 Früchte einer Sorte. (Siehe §2 Absatz 2 a)
-    - b. Liegt nur der Affe bzw. Elefant und keine anderen Karten im Spiel bzw. nur weitere Affen und/oder Elefanten. (Siehe §2 Absatz 2 b und c)
-    - a. Affe(n) UND Limette(n) bzw. Elefant(en) UND Erdbeere(n). (Siehe auch §2 Absatz 2 b und c)
+    Ohne Schwein ist ein Schlag ungültig, wenn keine oder eine gerade Anzahl gültiger Kombinationen liegt (siehe §4 Absatz 1).
+
+    - Ohne genau 5 Früchte einer Sorte kann ein Schlag dennoch durch eine gültige Tierkarte erlaubt sein.
+    - Affen und Elefanten ohne sichtbare Fruchtkarte ergeben keine gültige Kombination.
+    - Limetten blockieren Affen, Erdbeeren blockieren Elefanten. Andere gültige Kombinationen bleiben davon unberührt (siehe §3 Absatz 2e).
 
 ## §4 Zusätzliche Regeln
 
 1. Doppelpaar
 
     Liegen mehrere gültige Paare, so ist zu beachten, dass nur eine ungerade Anzahl an Paaren gültig ist.
+
+    Gezählt wird jede Fruchtsorte mit genau 5 sichtbaren Früchten sowie jede einzelne gültige Affen- oder Elefantenkarte. Zwei gültige Affenkarten zählen also als zwei Kombinationen, nicht als eine. Ein sichtbares Schwein erlaubt den Schlag unabhängig von dieser Anzahl.
 
     - a. Beispiel: Liegen 5 Bananen und der Affe, ist der Affe ein gültiges Paar (weil keine Limetten liegen, aber mind. eine weitere Fruchtkarte), sowie die 5 Bananen. Zwei Paare ergeben insgesamt, dass die Kombination ungültig ist. Bei drei Paaren handelt es sich wiederum um eine gültige Kombination. Vier Paare sind wieder ungültig und so weiter...
 
@@ -113,8 +119,8 @@ Jede Karte wird so gegeben, dass die Rückseite dem Geber beim Drehen sichtbar i
 
 4. Handicap
 
-    Sofern es Absicht sein sollte schwache Spieler in eine starke Gruppe besser zu integrieren, ist es empfehlenswert sich auf ein Handicap für alle starken Spieler zu einigen. Ein erprobter Klassiker wäre, die Hand zunächst gegen die eigene Stirn zu schlagen und dann erst auf die Glocke zu schlagen. Alternativen hierzu sind frei definierbar, sofern alle Spieler zustimmen.
+    Um weniger geübte Spieler in eine starke Gruppe zu integrieren, kann ein Handicap für geübte Spieler vereinbart werden. Ein Klassiker: zunächst mit der Hand die eigene Stirn berühren und dann erst die Glocke. Alternativen sind frei definierbar, sofern alle Spieler zustimmen.
 
 5. Finale
 
-    Verfügen nur noch zwei Spieler über Karten, wird der Sieger durch ein „Stein-Schere-Papier"-Poker ermittelt. Der Spieler mit dem kleineren Stapel beginnt und legt den ersten Einsatz fest. Ein Einsatz besteht aus belieb vielen eigenen Karten. Der andere Spieler zieht nach und legt denselben Einsatz. Mittels „Stein-Schere-Papier" wird dann ermittelt, welcher Spieler den Einsatz gewinnt. Dies wird wiederholt, bis ein Spieler alle Karten besitzt. Dieser wird als Sieger gekürt und beginnt die Karten gemäß §1 Absatz 2 an alle teilnehmenden Spieler (unter Beachtung von §1 Absatz 1 und §1 Absatz 2a) auszuteilen.
+    Verfügen nur noch zwei Spieler über Karten, wird der Sieger durch ein „Stein-Schere-Papier"-Poker ermittelt. Der Spieler mit dem kleineren Stapel beginnt und legt den ersten Einsatz fest: mindestens eine Karte, höchstens so viele, wie beide Spieler besitzen. Der andere Spieler legt denselben Einsatz. Mittels „Stein-Schere-Papier" wird ermittelt, wer beide Einsätze gewinnt; bei Gleichstand wird wiederholt. Dies geht weiter, bis ein Spieler alle Karten besitzt. Dieser wird als Sieger gekürt und teilt die Karten für das nächste Spiel gemäß §1 Absatz 2 aus.

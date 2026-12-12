@@ -1,7 +1,7 @@
 ---
 date: 2025-04-28
 modified: 2025-04-28
-description: Building the game
+description: Anleitung, Kiste und Spielfotos zu Drink Drank Drunk.
 tags:
 - Making
 - Games
@@ -9,7 +9,7 @@ tags:
 
 # Build
 
-Building the game
+Die handgeschriebene Anleitung, die Kiste und das Spiel in Aktion. Die [Spielregeln](index.md) stehen auch als Text zur Verfügung.
 
 ## Anleitung
 

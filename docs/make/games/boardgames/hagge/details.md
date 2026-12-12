@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: Fortgeschritte Halli-Galli-Spieler errechnen parallel zum Spielgeschehen blitzschnell die Wahrscheinlichkeiten für ein gültiges Paar beim nächsten Zug ...
+description: Kartenverteilung unseres kombinierten Halli-Galli-Sets.
 tags:
 - Making
 - Games
@@ -13,7 +13,7 @@ tags:
 
 ### Spielkarten
 
-Fortgeschritte Halli-Galli-Spieler errechnen parallel zum Spielgeschehen blitzschnell die Wahrscheinlichkeiten für ein gültiges Paar beim nächsten Zug. Dies steigert die Reaktionsfähigkeit in brenzligen Situationen. Kenner beziehen hierbei auch die unterschiedlichen Kartenrückseiten der beiden Spiele mit ein. Als Einstieg in die Welt der Stochastik dient diese Übersicht:
+Fortgeschrittene Halli-Galli-Spieler errechnen natürlich parallel zum Spielgeschehen blitzschnell die Wahrscheinlichkeit für ein gültiges Paar beim nächsten Zug. Kenner beziehen auch die unterschiedlichen Kartenrückseiten der beiden Spiele mit ein. Als Einstieg in die Welt der Stochastik dient diese Übersicht unseres kombinierten Sets:
 
 - 8x Sonderkarten:
   - 2x Schwein
@@ -26,17 +26,21 @@ Fortgeschritte Halli-Galli-Spieler errechnen parallel zum Spielgeschehen blitzsc
   - 2x vier Früchte
   - 1x fünf Früchte
 - 48x Fruchtmixkarten:
-  - sechs 2er-Fruchtkarten:
+  - sechs Varianten mit je zwei Fruchtsorten, jeweils vier Karten:
     - 4x Erdbeere & Pflaume
     - 4x Limette & Pflaume
     - 4x Erdbeere & Limette
     - 4x Banane & Pflaume
     - 4x Banane & Erdbeere
     - 4x Banane & Limette
-  - Vier 3er- Fruchtkarten
+  - vier Varianten mit je drei Fruchtsorten, jeweils sechs Karten:
     - 6x Limette & Banane & Pflaume
     - 6x Erdbeere & Banane & Pflaume
     - 6x Erdbeere & Banane & Limette
     - 6x Erdbeere & Limette & Pflaume
 
-*Es empfiehlt sich, 2 dieser Karten pro Sorte (insg. 8) zu entfernen, um bei vier liegenden Früchten die Wahrscheinlichkeit auf ein Paar zu verringern.
+Insgesamt sind das 8 Sonderkarten + 72 reine Fruchtkarten + 48 Fruchtmixkarten = **128 Karten**.
+
+\*Es empfiehlt sich, zwei Einzelfruchtkarten pro Sorte (insgesamt acht) zu entfernen. Dann bleiben je Sorte 16 reine Fruchtkarten und insgesamt **120 Karten**. Der Anteil der Karten, die zu genau vier sichtbaren Früchten eine einzelne Frucht derselben Sorte ergänzen, sinkt.
+
+Die Wahrscheinlichkeit für den nächsten gültigen Glockenschlag hängt zusätzlich von den sichtbaren Karten und den [Hausregeln](index.md) ab; die Kartenanzahlen allein reichen dafür nicht aus.

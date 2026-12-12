@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: Building the game
+description: A storage box, central bell mount and card layout for our Halli-Galli-Extrem game.
 tags:
 - Making
 - Games
@@ -9,7 +9,7 @@ tags:
 
 # Build
 
-Building the game
+The box holds the bell mount and player components for our [Halli-Galli-Extrem rules](index.md). See the [card inventory](details.md) for the combined deck.
 
 ## Box
 
@@ -25,7 +25,7 @@ These are all components created for the game. They fit nicely in the box.
 
 ## Bell
 
-The bell is exactly in the middle and holds everything together. This is the main part and most complicated to create of all the components. Here are few detailed shots.
+The bell sits in the middle and holds everything together. Its mount is the main component and was the most complicated part to make. Here are a few detailed shots.
 
 ### Close Up
 
