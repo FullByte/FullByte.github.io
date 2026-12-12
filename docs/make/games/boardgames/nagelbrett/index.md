@@ -13,9 +13,9 @@ Work in progress :)
 
 ## Ideas
 
-I got inspired to build this game from these sources:
+These games are inspiration for the project:
 
-- SOS game <https://en.wikipedia.org/wiki/SOS_(game)>
-- Number_Scrabble <https://en.wikipedia.org/wiki/Number_Scrabble>
-- Ultimate_tic-tac-toe <https://en.wikipedia.org/wiki/Ultimate_tic-tac-toe>
-- Quantum_tic-tac-toe <https://en.wikipedia.org/wiki/Quantum_tic-tac-toe>
+- SOS <https://en.wikipedia.org/wiki/SOS_(game)>
+- Number Scrabble <https://en.wikipedia.org/wiki/Number_Scrabble>
+- Ultimate Tic-Tac-Toe <https://en.wikipedia.org/wiki/Ultimate_tic-tac-toe>
+- Quantum Tic-Tac-Toe <https://en.wikipedia.org/wiki/Quantum_tic-tac-toe>

@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2025-07-28
-description: Chessacre is a chess variant in which figures may gain abilities and new figures can be recruited for credits. Credits are earned during the game for ...
+description: Chessacre combines chess movement, dice, recruitable pieces and special abilities.
 tags:
 - Making
 - Games
@@ -11,23 +11,25 @@ tags:
 
 Chessacre is a chess variant in which figures may gain abilities and new figures can be recruited for credits.
 Credits are earned during the game for various actions. Each turn a player has 3 actions to recruit or move figures.
-Roll three dice to determine which figures can be moved, select one and move this figure according to regluar chess rules.
+Roll three dice for each move action to determine which figures can be moved, select one and move this figure according to regular chess movement rules.
 Spend credits to recruit new figures and place them at the end of the board in the recruitment zone.
-New figures can only move into their quarter.
+On their first move, recruited figures must enter their spawn quarter.
 Killing an enemy enables the protect ability.
 The explosion and convert abilities are picked up on the marked places on the board.
-Killing the enemy king ends the game.
+Killing or converting the enemy king ends the game.
+
+See the [notation and ability examples](details.md).
 
 ## Chess board
 
-This chess variant requires a 10x8 board and has special zones and fields as follows:
+This chess variant requires eight columns and ten ranks: an 8x8 main board plus a recruitment rank at each end. It has special zones and fields as follows:
 
 ![board-overview](_board-overview.drawio.svg)
 
 There are 4 states a figure can be in: active, recruited, recruitable or killed:
 
 - **Active figures** can move freely across the board according to standard chess rules and their abilities.
-- Figures in the **recruitment area** must move on the board within their spawn quarter.
+- Figures in the **recruitment area** must enter the board within their spawn quarter on their first move.
 - **Recruitable figures** can be recruited as an action if you have enough credits.
 - **Killed figures** can be resurrected as an action. Otherwise these figures can no longer be used.
 
@@ -51,8 +53,8 @@ Players then go turn by turn and can either place or purchase a figure.
 - As an exception, during the setup phase, all figures are placed directly in the setup zone (first 2 lines of the playing field). Note: During the game, recruited figures are placed in the recruitment zone.
 - Once the king is placed he receives the protect ability. Therewith the king withstands one attack.
 
-The setup ends once both players have placed all figures and do not want recruit any further figures.
-It not required to spend all credits.
+The setup ends once both players have placed all figures and do not want to recruit any further figures.
+It is not required to spend all credits.
 If one player is done early the other player can finish all remaining actions at once.
 
 Once the setup is done white starts with the first regular turn.
@@ -81,8 +83,19 @@ The credits earned in this turn can be spent in the next turn.
 
 Roll all 3 dice to determine which figures can be moved in this action.
 
+| Die result | Figure |
+|------------|--------|
+| 1          | Pawn   |
+| 2          | Knight |
+| 3          | Bishop |
+| 4          | Rook   |
+| 5          | Queen  |
+| 6          | King   |
+
+Choose one movable figure whose type matches any of the three results. Only that figure moves; the other dice do not grant extra moves.
+
 - If you can move a figure you must move it.
-- If non of the rolled dice show a figure you can move this action is over.
+- If none of the rolled dice show a figure you can move, this action is over.
 
 A figure can only move once per turn.
 
@@ -94,12 +107,12 @@ Recruited figures must stay within their spawn quarter when initially moving.
 
 - Figures in the recruitment zone may attack enemy figures as a first move if in range (spawn quarter).
 
-A pawn that reaches the enemy line converts into any recruitable figure.
+A pawn that reaches the enemy end rank promotes to a recruitable non-pawn figure of its own colour.
 
-- If e.g. no queen is available resurrecting a queen is no longer an option at this time and another figure must be chosen.
-- If no figures other than pawns are available the pawn dies with no replacement.
+- Killed figures must be resurrected beforehand to become recruitable; resurrection is not part of promotion.
+- If no figures other than pawns are available, the pawn is removed without replacement.
 
-In case the king is in check you can optionally move the king as an action once.
+In case the king is in check, you may use one of your three actions for a dice-free king move, once per turn.
 
 - In this case there is no need to roll the dice.
 - If you moved the king in a prior action through a dice roll you may move the king again.
@@ -107,27 +120,31 @@ In case the king is in check you can optionally move the king as an action once.
 The abilities explode and convert are gained when moving onto a marked field (not just passing it).
 
 - Figures can only pick up abilities on the other half of the board (never on their side!).
-- All figures, except pawns, may gain abilities to enhance their attack.
+- Pawns cannot pick up Explode or Convert.
 - Figures can only have one ability at a time.
-- If a player already has an ability they may choose which one to keep.
-- Each ability is available 3 times + 2 protect for each king. If there are no abilities left, the figure does not gain the ability.
+- If a figure already has an ability, its player chooses which one to keep and returns the other marker to the supply.
+- There are 3 Explode markers, 3 Convert markers and 5 Protect markers in total. One Protect marker starts on each king, leaving 3 in the supply. If there are no markers left for an ability, the figure does not gain it.
 - The ability is gained by equipping the figure with the ability marker.
-- If the ability was gained in this move it can not directly be used.
+- An ability gained during a move cannot be used in that same move.
+
+Explode and Convert affect the eight squares immediately surrounding the attacking figure, including diagonals. At an edge, only squares on the board are affected; recruitment squares within range are included.
+
+Using either ability consumes the attacking figure's ring. Return a used Explode ring to the supply. For Convert, place the ring on the target to mark the pending conversion; if the target escapes, it may keep that ring as its Convert ability.
 
 Moving to a field on which the enemy stands attacks the enemy.
 
 - If the enemy has a protect ability, the attacker stays where it started and the attacked figure loses the protect ability.
 - If the enemy doesn't have the protect ability, the enemy is killed and the attacker gains a protect ability.
-- Killing an enemy with explosion or convert the attacker does not receive the protect ability, however the credits for the kill are still received.
+- Killing an enemy with Explode or converting one with Convert does not grant Protect. Award credits according to the action table above.
 - If the enemy has an explode or convert ability the enemy is killed and the attacker may choose to gain the protect ability or the explode or convert ability from the enemy.
 
 The following abilities are available:
 
 | Ability | Available | Comment                                                                                                                                                                 |
 |---------|-----------|-------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Protect | 5         | If a figure kills another figure it earns the protect ability. This figure now requires 2 hits to get killed. 2 protect abilities are assigned during setup to the kings of each side. Once the king is attacked and the protect ability is lost this protect ability can be re-used. |
-| Explode | 3         | Once activated this will kill all figures (own and enemy) within the radius. Exception are figures with the protect ability. These figures will lose their protect ability.                                                                                                                                                                       |
-| Convert | 3         | Once activated an enemy figure within the radius must be chosen. This figure will receive the convert ability. If this figure does not move out of the radius in the next turn this figure is converted. The figure is then killed and replaced by the same type of figure of the other color from the recruitment zone. In case this figure is not available the figure is killed without replacement. If the figure manages to escape it may keep the convert ability. Enemies with the protect ability can not be converted. If the king has no protection and is converted the game is over. If the king is attacked with conversion the king is in check and the special moving rules apply.                                                                                                                                                                       |
+| Protect | 5         | Absorbs one attack, then returns to the supply. The attacker stays on its starting square. An ordinary capture grants Protect if a marker is available. One marker starts on each king. |
+| Explode | 3         | Hits all friendly and enemy figures on the eight surrounding squares. The attacking figure survives. Protected figures lose Protect; unprotected figures are killed. |
+| Convert | 3         | Choose one unprotected enemy on a surrounding square. If it has not escaped the range by the end of its next turn, remove it and replace it with a recruitable figure of the same type and opposite colour. If no replacement is available, remove it without replacement. Return the Convert marker to the supply on a successful conversion; an escaping target may keep it. A king targeted by Convert is in check and may use the special king move. Converting the king ends the game. |
 
 ### Recruit
 
@@ -141,7 +158,7 @@ Any other figure can be recruited as described below:
 | Bishop   | ![Bishop](_Chess_blt45.svg) | 3             | 4                  |                                                                                                                                                                                                                         |
 | Knight   | ![Knight](_Chess_nlt45.svg) | 3             | 4                  |                                                                                                                                                                                                                         |
 | Pawn     | ![Pawn](_Chess_plt45.svg)   | 1             | 16                 | Pawns can move 2 fields once when leaving the recruitment line.                                                                                                                                                         |
-| Resurect |                             | 2             | All killed figures | Any figure killed can be resurrected. Once resurrected this figure moves from the killed figures to the recruitable figures. Recruiting a figure is an addtional action; so recruiting a killed figure requires 2 actions. |
+| Resurrect |                             | 2             | All killed non-king figures | A killed non-king figure can be resurrected for 2 credits. Move it to the recruitable supply. Recruiting it requires another action and its normal recruitment cost, so bringing a killed figure back onto the board takes 2 actions. |
 
 Recruiting a figure as an action includes:
 

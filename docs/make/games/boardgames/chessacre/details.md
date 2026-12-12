@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: The standard algebraic notation for chess) also works for chessacre.
+description: Chessacre coordinates and examples of Explode, Convert and Protect.
 tags:
 - Making
 - Games
@@ -11,15 +11,15 @@ tags:
 
 ## Notation
 
-The standard [algebraic notation for chess](https://en.wikipedia.org/wiki/Algebraic_notation_(chess)) also works for chessacre.
+Chessacre uses coordinates adapted from [algebraic notation for chess](https://en.wikipedia.org/wiki/Algebraic_notation_(chess)): files a-h and main-board ranks 1-8. This identifies squares without defining full notation for Chessacre's extra actions and abilities.
 
-Addtional chessacre fields are referred to as line 0 and 9 as illustrated below:
+The additional recruitment ranks are 0 and 9, as illustrated below:
 
 ![algebraic-notation](_algebraic-notation.drawio.svg)
 
 ## Explode
 
-Once activated, the explosion will kill all figures (own and enemy) within the radius. Exception are figures with the protect ability. These figures will lose their protect ability.
+Explode hits the eight squares immediately surrounding the attacker, including diagonals and any recruitment squares within range. The attacker survives. Unprotected figures, friendly or enemy, are killed; protected figures lose Protect instead. The Explode ring is consumed and returned to the supply.
 
 ![Explode_Killzone](_example_explode1.drawio.svg)
 
@@ -31,7 +31,9 @@ Although figures can not attack the recruitment area, an explosion will kill all
 
 ## Convert
 
-Once activated an enemy figure within the radius must be chosen. This figure will receive the convert ability. If this figure does not move out of the radius in the next turn this figure is converted. The figure is then killed and replaced by the same typ of figure of the other color from the recruitment area. In case this figure is not available the figure is killed without replacement. If the figure manages to escape it may keep the convert ability. Enemys with the protect ability can not be converted. If the king has no protection and is converted the game is over. If the king is attacked with conversion the king is in check and the special moving rules apply.
+Choose an unprotected enemy on one of the eight surrounding squares and move the attacker's Convert ring onto it. If the target has not escaped the range by the end of its next turn, remove it and replace it with a recruitable figure of the same type and opposite colour. If none is available, remove it without replacement. Return the ring to the supply after a successful conversion; an escaping target may keep it as a Convert ability.
+
+A king targeted by Convert is in check and may use the dice-free king move described in the [rules](index.md#move). Converting the king ends the game.
 
 ![example_convert](_example_convert1.drawio.svg)
 
@@ -39,8 +41,10 @@ Once activated an enemy figure within the radius must be chosen. This figure wil
 
 ## Protect
 
-If a figure kills another figure it earns the protect ability. This figure now requires 2 hits to get killed. 2 protect abilities are assigned during setup to the kings of each side. Once the king is attacked and the protect ability is lost this protect ability can be re-used.
+An ordinary capture grants Protect if a marker is available. Protect absorbs one attack, then returns to the supply; the attacker stays on its starting square. There are five Protect markers in total, with one placed on each king during setup. Explode and Convert do not grant Protect.
 
 ![example_protect](_example_protect1.drawio.svg)
 
 ![example_protect](_example_protect2.drawio.svg)
+
+See the [full rules](index.md) for dice results, recruitment costs and credit rewards.

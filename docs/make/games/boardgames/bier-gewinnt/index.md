@@ -1,7 +1,7 @@
 ---
 date: 2024-04-29
 modified: 2024-04-29
-description: This is an adaption of the game connect 4 (in german known as "vier gewinnt").
+description: A team adaptation of Connect Four using empty 0.5-litre cans.
 tags:
 - Making
 - Games
@@ -9,13 +9,15 @@ tags:
 
 # Rules
 
-This is an adaption of the game connect 4 (in german known as "vier gewinnt").
+This is a team adaptation of Connect Four, known in German as "Vier gewinnt", played with empty 0.5-litre cans.
 
-This version is played with 0,5 Liter cans.
+Two teams use distinguishable cans, for example with different coloured ends. The board has seven columns and six rows.
 
-The game is ideally played turn based with emptied cans as a team coop drinking game.
+Teams take turns placing one can into a column that is not full. The can occupies the lowest free position in that column. The first team to connect four of its own cans horizontally, vertically or diagonally wins. If the board fills without a winning line, the game is a draw.
 
-Winner gets the "Pfand" - looser gets to buy more beer.
+Optional house stake: the winners get the "Pfand" (can deposit), and the losers buy the next beer.
+
+See the [strategy notes](details.md) and [build photos](build.md).
 
 ![Bier Gewinnt](_bier-gewinnt3.webp)
 
