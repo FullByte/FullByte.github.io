@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: create a 2 player game in which both players duel on who can electricute the other player. This involves basic electronic components as cards and uses amp ...
+description: A two-player electronic-component card duel with energy points, storage and attacks.
 tags:
 - Making
 - Games
@@ -9,44 +9,53 @@ tags:
 
 # PowerDuell
 
-create a 2 player game in which both players duel on who can electricute the other player. This involves basic electronic components as cards and uses amp volt watt as well as logic gates and capasitors
+Players: 2.
 
-Sure, I can help you create a 2 player game that involves electronic components as cards and uses amp, volt, watt, logic gates, and capacitors.
+Use electronic-component cards to gain energy points, protect them in storage and attack your opponent's life-point total.
 
-Game Objective: The objective of the game is to electricute the other player by accumulating enough charge through electronic components and releasing it onto the opponent.
+## Equipment and setup
 
-Game Setup:
+Each player has an identical 20-card deck: four Resistors, four Capacitors, four Transistors, four AND Gates and four OR Gates. Each also needs counters for active energy, stored energy, life points and turns.
 
-1.  Each player is given a deck of cards consisting of electronic components.
-2.  The cards will be labeled with their respective amp, volt, and watt ratings, as well as their type (e.g. resistor, capacitor, transistor, logic gate).
-3.  Each player starts with a capacitor card with a certain voltage rating (e.g. 10 volts).
-4.  A game board is set up to keep track of the charge accumulated by each player. It can be a simple chart with columns labeled with the different voltage ratings.
+Shuffle separately and draw three cards each. Both players start with three life points, zero active energy and zero stored energy. Choose the first player randomly.
 
-Gameplay:
+Active energy is limited to 100 points; storage is limited to 40. Excess gained energy is lost. Energy points are game values, separate from the electrical reference ratings.
 
-1.  Players take turns drawing cards from their deck and adding them to their circuit.
-2.  Each card has a certain amp, volt, and watt rating that is added to the total charge of the circuit.
-3.  Players can use logic gates to manipulate the flow of electricity in their circuit.
-4.  Players can use capacitors to store charge and release it later for a stronger attack.
-5.  When a player accumulates enough charge (e.g. 100 volts), they can release it onto the opponent, causing them to lose a life point.
-6.  The game ends when one player loses all their life points.
+## Turn
 
-Example Cards:
+1. Draw one card. If your draw pile is empty, shuffle your discard pile to form a new one.
+2. Either play one card and resolve its effect, or release up to 20 stored points into active energy, subject to the active limit.
+3. If you have at least 50 active points, you may spend 50 to make one attack. Your opponent loses one life point. At most one attack is allowed per turn.
+4. Discard down to five cards if necessary, then pass the turn.
 
-1.  Resistor - 1 amp, 5 volts, 5 watts
-2.  Capacitor - 0.5 amps, 10 volts, 10 watts
-3.  Transistor - 2 amps, 10 volts, 20 watts
-4.  AND Gate - 0.1 amps, 2 volts, 2 watts
-5.  OR Gate - 0.1 amps, 2 volts, 2 watts
+Played cards go to your discard pile. A zero-effect play or a zero-point release is allowed.
 
-Example Gameplay: Player 1 draws a resistor card (1 amp, 5 volts, 5 watts) and adds it to their circuit, bringing their total charge to 1 amp and 5 volts. Player 2 draws a capacitor card (0.5 amps, 10 volts, 10 watts) and adds it to their circuit, bringing their total charge to 0.5 amps and 10 volts.
+| Card | Game effect |
+|---|---|
+| Resistor | Gain 10 active points |
+| Transistor | Gain 20 active points |
+| Capacitor | Move up to 20 active points into storage, subject to the storage limit |
+| AND Gate | Gain 10 active points if you have at least 10 stored points; otherwise gain none |
+| OR Gate | Choose either to gain 10 active points or to steal up to 10 of your opponent's active points |
 
-Player 1 draws an AND gate card (0.1 amps, 2 volts, 2 watts) and uses it to manipulate the flow of electricity in their circuit. They now have 0.9 amps and 5 volts. Player 2 draws a transistor card (2 amps, 10 volts, 20 watts) and adds it to their circuit, bringing their total charge to 2.5 amps and 10 volts.
+Stored points cannot be stolen. A steal is limited by the opponent's available active points and your remaining active capacity. Stored points must be released before they can pay for an attack.
 
-Player 1 draws a capacitor card (0.5 amps, 10 volts, 10 watts) and stores charge. They now have 0.9 amps and 15 volts. Player 2 draws an OR gate card (0.1 amps, 2 volts, 2 watts) and uses it to manipulate the flow of electricity in their circuit. They now have 2.4 amps and 10 volts.
+## Ending the game
 
-Player 1 draws a resistor card (1 amp, 5 volts, 5 watts) and adds it to their circuit, bringing their total charge to 1.9 amps and 15 volts. They release the charge onto Player 2, causing them to lose a life point.
+Reducing your opponent to zero life points wins immediately.
 
-The game continues until one player loses all their life points.
+Otherwise, after both players have taken 20 turns, the player with more life points wins. If life points are equal, compare active plus stored energy; equal totals are a draw.
 
-Note: This game is purely fictional and should not be attempted in real life. Playing with electricity can be dangerous and should only be done by trained professionals in a controlled environment.
+## Electrical reference values
+
+The ratings printed on the cards use amperes (A), volts (V) and watts (W). For these example values, power is `P = V × I`.
+
+| Card | Current | Voltage | Power |
+|---|---:|---:|---:|
+| Resistor | 1 A | 5 V | 5 W |
+| Capacitor | 0.5 A | 10 V | 5 W |
+| Transistor | 2 A | 10 V | 20 W |
+| AND Gate | 0.1 A | 2 V | 0.2 W |
+| OR Gate | 0.1 A | 2 V | 0.2 W |
+
+Electrical charge is measured in coulombs, not volts. For a constant current, `Q = I × t`; a capacitor's stored charge is `Q = C × V`. These formulas do not determine the game's point values.

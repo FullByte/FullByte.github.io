@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2025-07-28
-description: This is my collection of games for dice throne :)
+description: My Dice Throne collection and a three-player dungeon session.
 tags:
 - Making
 - Games
@@ -9,10 +9,10 @@ tags:
 
 # Dice Throne
 
-This is my collection of games for dice throne :)
+This is my Dice Throne collection :)
 
 ![All games](_dicethrone-tower.webp)
 
-We successfully played the dungeon with three players on standard mode.
+We played the dungeon with three players in standard mode.
 
 ![dungeon quest](_dicethrone-dungeon.webp)
