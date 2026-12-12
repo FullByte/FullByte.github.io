@@ -1,6 +1,6 @@
 ---
 date: 2024-12-04
-modified: 2025-07-28
+modified: 2026-12-12
 description: 'In my opinion there is no best TODO list, task organizer or productivity app. Here is why I think that way:'
 tags:
 - Tech
@@ -11,7 +11,7 @@ tags:
 
 In my opinion there is no best TODO list, task organizer or productivity app. Here is why I think that way:
 
-All todos break down in these categories:
+I group my tasks into these overlapping categories:
 
 - Tasks that are done on a given day and time:
   - because they need to be done at that given day and time (due dates, appointments, events, ...)
@@ -25,7 +25,7 @@ All todos break down in these categories:
 Why write down tasks and todos anyway?
 
 - Habit forming
-- Forgetful
+- Avoid forgetting things
 - Feels good to check off things
 - Keep track of what I did
 - Track time spent on task
@@ -34,13 +34,15 @@ For all of the above there is not that one best tool. Of course this is heavily 
 
 - All tasks for a given day are in my (digital) calendar including repeating, regular activities.
 - For habit forming tasks I use an app on my phone (currently streaks).
-- Lists, projects and ideas are either in obsidian (private) or this blog (public)
-- When sharing todos (e.g. groceries) I prefer todoist
+- Lists, projects and ideas are either in Obsidian (private) or this blog (public)
+- When sharing todos (e.g. groceries) I prefer Todoist
 
-It is important to me to keep the process simple, backed up and easy to change the underlying service (mail/calendar, habit tool, markdown-based notes app). It is also important to me that the todos, tasks and ideas are at the right place. Everything in one tool would not work and too many tools is too many. The right amount is 3 :)
+It is important to me to keep the process simple, backed up and easy to change the underlying service (mail/calendar, habit tool, markdown-based notes app). It is also important to me that the todos, tasks and ideas are at the right place. Everything in one tool would not work for me and too many tools is too many. The right amount for me is 3 :)
 
 - Fastmail (paid)
-- Obsidian (paid for sync)
+- Obsidian (free app; I pay for Sync)
 - Todoist (free)
 
 I don't really count Streaks and this could be covered with Todoist but a habit forming tool needs to be super fast and easy to use and for me this needs to be on a mobile device as widget.
+
+Sync is not a separate backup: mistakes and deletions can sync too. I want recoverable exports or versioned backups and a tested restore path. Before changing services, check their current export formats and plan limits rather than assuming everything transfers.

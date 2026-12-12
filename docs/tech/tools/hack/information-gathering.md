@@ -1,13 +1,15 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: (MAN pages and scripts)
+description: Authorized network/web enumeration and isolated setup for repository and cloud assessment tools.
 tags:
 - Tech
 - Tools
 ---
 
 # Information Gathering
+
+Active enumeration requires explicit authorization for the targets, request volume, and time window. Validate findings manually; access-denied or empty results are not proof that a service/resource does not exist.
 
 ## Network
 
@@ -17,65 +19,65 @@ tags:
 
 ([MAN pages](https://nmap.org/book/man.html) and [scripts](https://nmap.org/nsedoc))
 
-Press "v" if you forgot du add "-v" in the scan and need to increase verbosity.
+Press `v` during an interactive scan to increase verbosity.
 
-- Simple IP scan: ```nmap -sC -sV $ip```
-- Enumerate the SMB shares: ```nmap -p 445 --script=smb-enum-shares.nse,smb-enum-users.nse $ip```
+- In Bash, first set `IP="192.0.2.10"` to your authorized lab host (this documentation address is only a placeholder).
+- Service/version detection with default scripts: `nmap -sC -sV "$IP"` (not a simple ping scan; scripts can send active application requests).
+- Enumerate SMB shares/users where permitted: `nmap -p 445 --script=smb-enum-shares,smb-enum-users "$IP"`.
 
-[ncat](https://nmap.org/ncat/): todo
+[Ncat](https://nmap.org/ncat/) is Nmap's connection/listener utility, not a port scanner. Its syntax differs from some `nc` variants.
 
 #### Scan MYSQL users
 
-``` sh
-nmap -sV --script=mysql-info.nse,mysql-users.nse,mysql-enum.nse $IP -p 3306
-```
+`mysql-info` retrieves service metadata; `mysql-users` requires suitable authentication/permissions. `mysql-enum` is an intrusive, version-specific username-guessing script, not a reliable modern user listing. The historical combined example below requires that broader scope:
 
-``` sh
-sudo nmap -sU -sS --script smb-os-discovery.nse -p U:137,T:139 $IP
+```sh
+nmap -sV --script=mysql-info.nse,mysql-users.nse,mysql-enum.nse "$IP" -p 3306
 ```
 
 #### Scan SMB
 
-Determine the operating system, computer name, domain, workgroup, and current time over the SMB protocol (ports 445 or 139). This is done by starting a session with the anonymous account.
+Attempts to obtain OS/host/domain/time information over SMB (TCP 445 or 139). Anonymous sessions may be denied, and reported metadata is not guaranteed to identify the host OS correctly.
 
 ``` sh
-nmap --script smb-os-discovery.nse -p445 $IP
+nmap --script smb-os-discovery -p 139,445 "$IP"
 ```
 
-Enumerate the users on a remote Windows system, through two different techniques (both over MSRPC, which uses port 445 or 139; see smb.lua). The goal of this script is to discover all user accounts that exist on a remote system.
+Attempts user enumeration over SMB/MSRPC; permissions, server version, and protocol configuration limit the results. It does not guarantee discovery of all accounts.
 
 ``` sh
-sudo nmap -sU -sS --script smb-enum-users.nse -p U:137,T:139 $IP
+nmap --script smb-enum-users -p 139,445 "$IP"
 ```
 
 #### SSH Auth
 
-Returns authentication methods that a SSH server supports.
+Probes the authentication methods offered for the supplied username; this can be logged as an authentication attempt and may vary by account.
 
 ``` sh
-nmap -p 22 --script ssh-auth-methods --script-args="ssh.user=<username>" $IP
+nmap -p 22 --script ssh-auth-methods --script-args="ssh.user=<username>" "$IP"
 ```
 
 ### Dnscan
 
-wordlist-based DNS subdomain scanner
+Wordlist-based DNS subdomain scanner. Zone-transfer attempts and recursive lookups are active enumeration, even when they do not contact the discovered web services.
 
 ``` sh
-sudo apt install python3-dnspython 
-sudo git clone https://github.com/rbsec/dnscan /opt/dnscan
-sudo pip install -r /opt/dnscan/requirements.txt
-sudo ln -s /opt/dnscan/dnscan.py /usr/local/bin/dnscan.py
+git clone https://github.com/rbsec/dnscan "$HOME/dnscan"
+python3 -m venv "$HOME/dnscan/.venv"
+"$HOME/dnscan/.venv/bin/python" -m pip install -r "$HOME/dnscan/requirements.txt"
 ```
 
 Run example:
 
 ``` sh
-./dnscan.py -d dev-%%.example.org
+"$HOME/dnscan/.venv/bin/python" "$HOME/dnscan/dnscan.py" -d dev-%%.example.org
 ```
+
+`%%` is this tool's supported insertion point, not a shell variable. Use a domain in scope; the virtual environment isolates `dnspython`/`netaddr` without `sudo pip`.
 
 ## Website
 
-Always check the robots.txt :)
+Always check `robots.txt` :) It can reveal paths, but is advisory crawler guidance, not access control or permission to test those paths.
 
 ### GoBuster
 
@@ -87,67 +89,89 @@ Find dirs that work
 Example:
 
 ``` sh
-gobuster dir -w /usr/share/dirbuster/wordlists/directory-list-2.3-medium.txt -u 10.10.112.131
-gobuster dir -w /usr/share/SecLists/Discovery/Web-Content/big.txt -u 10.10.225.77
-gobuster dir -w /usr/share/wordlists/dirb/common.txt -u 10.10.225.77
+gobuster dir -w /usr/share/dirbuster/wordlists/directory-list-2.3-medium.txt -u http://10.10.112.131
+gobuster dir -w /usr/share/seclists/Discovery/Web-Content/big.txt -u http://10.10.225.77
+gobuster dir -w /usr/share/wordlists/dirb/common.txt -u http://10.10.225.77
 ```
+
+These are historical private lab hosts. Verify the wordlist exists, include the URL scheme, and limit concurrency/rate appropriately. Wildcard responses and redirects can produce misleading results; do not disable TLS verification merely to hide certificate errors.
 
 ### Dirbuster
 
 [dirbuster](https://gitlab.com/kalilinux/packages/dirbuster)
 
-When running dirbuster command, you can provide the "-r" option to tell dirbuster to not be recursive, resulting in a faster search.
+Historical Java directory-enumeration tool. Its `-r` option disables recursion in supported builds; check your installed help. Current alternatives include Gobuster. Less recursion reduces coverage as well as runtime.
 
 ## Database
 
+Database metadata enumeration and injection testing have different effects; an exposed service is not permission to access its data.
+
 ## SQLMap
 
-SQLMap
+[sqlmap](https://sqlmap.org/) automates SQL-injection testing; it is not a generic database inventory tool. Use only explicitly approved parameters/targets and avoid data extraction or modifying checks unless the assessment permits them.
 
 ## Social
 
 ### Reposcanner
 
 ``` sh
-sudo apt install python3-git
-sudo git clone https://github.com/dionach/reposcanner /opt/reposcanner
-ln -s /opt/reposcanner/reposcanner.py /usr/local/bin/reposcanner.py
+git clone https://github.com/dionach/reposcanner "$HOME/reposcanner"
+python3 -m venv "$HOME/reposcanner/.venv"
+"$HOME/reposcanner/.venv/bin/python" -m pip install GitPython
 ```
 
 Run example:
 
 ``` sh
-reposcanner.py -r https://github.com/FullByte/FullByte.github.io
+"$HOME/reposcanner/.venv/bin/python" "$HOME/reposcanner/reposcanner.py" -r https://github.com/FullByte/FullByte.github.io
 ```
+
+Historical repository-secret scanner; check its current runtime/dependencies before use. Scan only authorized repositories and protect findings. A secret removed from the latest file can remain in Git history and may require revocation.
 
 ### Photon (web crawler)
 
 <https://github.com/s0md3v/Photon>
 
-TODO
+Crawler/OSINT project; review its module behavior, URL scope, and external-service use before running. Crawling is active traffic, not an assurance that every collected URL may be security-tested.
 
 ## Cloud
 
 ### ScoutSuite (AWS, Azure, GCP)
 
-``` sh
-git clone https://github.com/nccgroup/ScoutSuite /opt/scoutsuite
-cd /opt/scoutsuite
-virtualenv -p python3 venv
-. venv/bin/activate
-pip3 install -r requirements.txt
-pip3 install azure-cli
-cat <<EOT > /usr/local/bin/scout.sh
+See the [supported-runtime setup](https://github.com/nccgroup/ScoutSuite/wiki/Setup). This example assumes a compatible `python3.11` interpreter is installed and creates a user-local environment/wrapper:
+
+```bash
+(
+set -euo pipefail
+for target in "$HOME/.local/share/scoutsuite-venv" "$HOME/.local/bin/scout.sh"; do
+    if [[ -e "$target" || -L "$target" ]]; then
+        printf 'Refusing to replace existing path: %s\n' "$target" >&2
+        exit 1
+    fi
+done
+python3.11 -m venv "$HOME/.local/share/scoutsuite-venv"
+"$HOME/.local/share/scoutsuite-venv/bin/python" -m pip install scoutsuite
+mkdir -p "$HOME/.local/bin"
+set -C # Refuse to replace an existing wrapper.
+cat <<'EOT' > "$HOME/.local/bin/scout.sh"
 #!/bin/sh
-. /opt/scoutsuite/venv/bin/activate > /dev/null 2>&1 && /opt/scoutsuite/scout.py $@
+exec "$HOME/.local/share/scoutsuite-venv/bin/scout" "$@"
 EOT
-chmod +x /usr/local/bin/scout.sh
-exit
+chmod +x "$HOME/.local/bin/scout.sh"
+)
 ```
+
+The quoted heredoc preserves `"$@"` for invocation time; no activation or unconditional Azure CLI installation is needed. Invoke `"$HOME/.local/bin/scout.sh" --help`, or add that directory to your user PATH deliberately. Use a least-privilege authorized identity for the selected provider. Reports contain cloud configuration and can expose sensitive identifiers/settings; store them privately.
 
 ### Prowler (AWS)
 
-``` sh
-pip3 install ansi2html detect-secrets
-git clone https://github.com/toniblyx/prowler /opt/prowler
+Prowler is no longer AWS-only; the maintained project supports additional providers including Azure and GCP. Use [current installation/provider guidance](https://github.com/prowler-cloud/prowler), not the old Bash-era clone plus unrelated global packages.
+
+For a release supporting Python 3.12, with that interpreter and `pipx` already installed:
+
+```sh
+pipx install --python python3.12 prowler
+prowler --help
 ```
+
+Provider credentials/permissions must be configured separately. An audit report is not a certification and remediation commands can change resources; do not run them implicitly.

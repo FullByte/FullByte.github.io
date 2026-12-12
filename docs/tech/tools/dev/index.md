@@ -1,6 +1,7 @@
 ---
 date: 2025-01-27
 modified: 2025-01-27
+description: Common development and operations practices, including DevOps, GitOps, and model operations.
 tags:
 - Tech
 - Tools
@@ -12,14 +13,16 @@ tags:
 
 | OPs       | Description                                                                                                                                                                                                                     |
 |-----------|---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| DevOps    | Integrates development and IT operations to enhance efficiency, reliability, and security.                                                                                                                                      |
-| MLOps     | Streamlines testing and deployment of machine learning models for data scientists and engineers.                                                                                                                                |
-| DataOps   | Optimizes data pipelines to connect diverse data sources and enable scalable workflows.                                                                                                                                         |
-| AIOps     | Applies AI within IT operations to improve processes and outcomes.                                                                                                                                                              |
-| ModelOps  | Manages and governs models in production for IT or business operations teams.                                                                                                                                                   |
-| NoOps     | Automates IT infrastructure to eliminate the need for manual intervention.                                                                                                                                                      |
-| DevSecOps | Integrates security checks and testing into the DevOps workflow from the start.                                                                                                                                                 |
-| GitOps    | Uses Git to automate the continuous delivery pipeline, serving as the single source of truth.                                                                                                                                   |
-| ITOps     | Prioritizes stability and long-term reliability over speed and agility. (Opposite: CloudOps)                                                                                                                                    |
-| CloudOps  | Emphasizes distribution, statelessness, and scalability. (Opposite: ITOps)                                                                                                                                                      |
-| CIOps     | Manages continuous integration systems to run builds, tests, and deployments, requiring infrastructure configuration by CI operators or administrators.                                                                         |
+| DevOps    | Collaboration, shared ownership, automation, and feedback across development and operations to deliver software reliably. |
+| MLOps     | Manages the machine-learning lifecycle: data/model versioning, training, validation, deployment, and production monitoring. |
+| DataOps   | Applies collaboration, automation, testing, and observability to data pipelines and data quality. |
+| AIOps     | Uses AI/ML to assist IT operations, for example by correlating events, detecting anomalies, and supporting incident response. |
+| ModelOps  | Governs and operates models in production, including lifecycle controls, monitoring, and compliance; overlaps with MLOps. |
+| NoOps     | A goal of reducing manual infrastructure work through automation and managed services, not eliminating operational responsibility. |
+| DevSecOps | Integrates security responsibilities and controls throughout development and operations, not just a final security check. |
+| GitOps    | Manages declarative, versioned desired state through automated pull and continuous reconciliation; more than running CI from Git. |
+| ITOps     | Operates IT services and infrastructure, including availability, incident response, capacity, and change management. |
+| CloudOps  | Applies operational practices to cloud infrastructure and services, including reliability, security, scaling, and cost control. |
+| CIOps     | An informal/context-dependent term, sometimes contrasting CI-driven, push-based deployments with GitOps reconciliation. Define it when using it. |
+
+These are overlapping practices, not mutually exclusive roles or products. CloudOps is not the opposite of ITOps, and cloud workloads are not necessarily stateless. See the [OpenGitOps principles](https://opengitops.dev/) for the specific meaning of GitOps.

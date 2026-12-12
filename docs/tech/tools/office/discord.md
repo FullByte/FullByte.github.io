@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
-modified: 2025-07-28
-description: '"Clyde" is Discord''s new (2023) AI Chatbot.'
+modified: 2026-12-12
+description: Discord and a historical example of its Clyde AI chatbot.
 tags:
 - Tech
 - Tools
@@ -17,7 +17,7 @@ tags:
 
 ## AI
 
-"Clyde" is Discord's new (2023) AI Chatbot.
+"Clyde" was Discord's experimental AI chatbot in 2023. Discord [discontinued it by December 1, 2023](https://www.engadget.com/discord-is-already-killing-clyde-its-experimental-openai-chatbot-155231238.html); the following screenshots and comments document that experiment, not a currently available feature.
 
 Mine serves butter and does this very well.
 

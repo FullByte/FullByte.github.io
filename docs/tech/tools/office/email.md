@@ -1,6 +1,6 @@
 ---
 date: 2023-12-22
-modified: 2023-12-22
+modified: 2026-12-12
 description: Services I use and like are listed here.
 tags:
 - Tech
@@ -20,47 +20,57 @@ Services I use and like are listed here.
 Links to relevant Fastmail help pages:
 
 - [Custom Domains with Fastmail](https://www.fastmail.help/hc/en-us/articles/360058753394)
-- [Manual DNS settings](https://www.fastmail.help/hc/en-us/articles/360060591113-Manual-DNS-settings)
+- [General DNS information](https://www.fastmail.help/hc/en-us/articles/360060591113)
 - [Setting up your domain: NS/MX](https://www.fastmail.help/hc/en-us/articles/1500000278002-Setting-up-your-domain-NS-MX)
 - [Domain set up: MX only](https://www.fastmail.help/hc/en-us/articles/1500000280261-Domain-set-up-MX-only)
-- [Domains: Advanced configuration](https://www.fastmail.help/hc/en-us/articles/360060591153-Domains-Advanced-configuration)
+- [Manual DNS configuration](https://www.fastmail.help/hc/en-us/articles/360060591153)
 
 ### SendGrid
 
 [SendGrid](https://sendgrid.com/) is an email API service.
 
-PowerShell example showing how to use the SendGrid API to send an email:
+Use a SendGrid API key with **Mail Send** permission, supplied through `SENDGRID_API_KEY` by your secret-management workflow. Do not put a real key in this page, source control or shell history. Replace the example addresses with a verified sender and an intended recipient before sending.
+
+PowerShell 5.1/7 example using the [Mail Send API](https://www.twilio.com/docs/sendgrid/api-reference/mail-send/mail-send):
 
 ```ps1
-$From = "email@address"
-$To = "email@address"
-$Cc = ""
-$Bcc = ""
-$APIKEY = "MY_API_KEY"
+if ([string]::IsNullOrWhiteSpace($env:SENDGRID_API_KEY)) {
+    throw "Set SENDGRID_API_KEY before sending."
+}
+$From = "verified-sender@example.com"
+$To = "recipient@example.com"
 $Subject = "TEST"
-$Body ="SENDGRID 123"
-
-$headers = @{}
-$headers.Add("Authorization","Bearer $apiKey")
-$headers.Add("Content-Type", "application/json")
+$Body = "Hello from SendGrid."
+$headers = @{ Authorization = "Bearer $env:SENDGRID_API_KEY" }
 
 $jsonRequest = [ordered]@{
-    personalizations= @(@{ to = @(@{email = "$To"}) subject = "$SubJect" })
-    from = @{email = "$From"}
-    content = @( @{ type = "text/plain"
-    value = "$Body" })
+    personalizations = @(@{ to = @(@{ email = $To }) })
+    from = @{ email = $From }
+    subject = $Subject
+    content = @(@{ type = "text/plain"; value = $Body })
 } | ConvertTo-Json -Depth 10
 
-Invoke-RestMethod -Uri "https://api.sendgrid.com/v3/mail/send" -Method Post -Headers $headers -Body $jsonRequest 
+$response = Invoke-WebRequest -UseBasicParsing -Uri "https://api.sendgrid.com/v3/mail/send" -Method Post -Headers $headers -ContentType "application/json; charset=utf-8" -Body ([System.Text.Encoding]::UTF8.GetBytes($jsonRequest)) -ErrorAction Stop
+if ($response.StatusCode -ne 202) {
+    throw "Unexpected SendGrid response: HTTP $($response.StatusCode)."
+}
+"Accepted by SendGrid (HTTP 202); delivery is not confirmed."
 ```
 
-Curl example on how to use the SendGrid API to send an email:
+Bash/curl example (requires curl 7.76+ for `--fail-with-body`):
 
 ``` sh
-export SENDGRID_API_KEY='something'
+: "${SENDGRID_API_KEY:?Set SENDGRID_API_KEY before sending}"
 
-curl --request POST --url https://api.sendgrid.com/v3/mail/send --header "Authorization: Bearer $SENDGRID_API_KEY" --header 'Content-Type: application/json' --data '{"personalizations": [{"to": [{"email": "mail@to.you"}]}],"from": {"email": "bot@0xfab1.net"},"subject": "Hello world","content": [{"type": "text/plain", "value": "Nice, mailing with cURL :D"}]}'
+curl --fail-with-body --show-error --request POST \
+  --url https://api.sendgrid.com/v3/mail/send \
+  --header "Authorization: Bearer $SENDGRID_API_KEY" \
+  --header 'Content-Type: application/json' \
+  --write-out '\nHTTP %{http_code}\n' \
+  --data '{"personalizations":[{"to":[{"email":"recipient@example.com"}]}],"from":{"email":"verified-sender@example.com"},"subject":"Hello world","content":[{"type":"text/plain","value":"Hello from curl."}]}'
 ```
+
+HTTP **202** means accepted for processing, not delivered. Use SendGrid's activity/events to check delivery; do not blindly retry after an uncertain response, since a previously accepted request can create duplicate mail. Optional `cc`/`bcc` recipients belong in the relevant `personalizations` entry.
 
 ## DNS
 
@@ -73,19 +83,20 @@ Further helpful tools to check DNS settings
 
 ### Mail
 
-Nobody wants to find out their email got sent to the addressed persons SPAM folder. Here are some DNS configurations that can be done to prevent that from happening.
+Correct DNS and authentication reduce spoofing and delivery problems, but do not guarantee inbox placement. The `0xfab1.net` records below are illustrative: use your provider's current instructions and actual sending/receiving domains, and create any report mailboxes before publishing records.
 
 #### Basic Settings
 
-IMAP and POP3: Allows email clients to automatically find the correct settings for your account.
+These SRV records allow compatible clients to discover Fastmail settings; they do not route incoming mail or authenticate senders. Incoming delivery uses the domain's MX records. A target of `.` with port 0 announces that the indicated service is unavailable.
 
 ``` txt
-SRV _submission._tcp.0xfab1.net 0 1 587 smtp.fastmail.com
+SRV _submission._tcp.0xfab1.net 0 0 0 .
+SRV _submissions._tcp.0xfab1.net 0 1 465 smtp.fastmail.com
 SRV _imap._tcp.0xfab1.net 0 0 0 .
 SRV _imaps._tcp.0xfab1.net 0 1 993 imap.fastmail.com
 SRV _pop3._tcp.0xfab1.net 0 0 0 .
 SRV _pop3s._tcp.0xfab1.net 10 1 995 pop.fastmail.com
-SRV _jmap._tcp.0xfab1.net 0 1 443 jmap.fastmail.com
+SRV _jmap._tcp.0xfab1.net 0 1 443 api.fastmail.com
 ```
 
 CardDAV auto-discovery: Allows CardDAV clients to automatically find the correct settings for your account.
@@ -106,7 +117,9 @@ SRV _caldavs._tcp.0xfab1.net 0 1 443 caldav.fastmail.com
 
 ##### BIMI (logo)
 
-A BIMI (Brand Indicators for Message Identification) Record is a type of DNS Record that is used to display a company logo inside an email inbox if the email is legitimate. Using BIMI requires ensuring DMARC authentication is set up on the domain. In fact, the BIMI concept is viewed as an extension of DMARC. Both protocols are highly beneficial to ensuring a domain’s messages are delivered and to help crack down on phishing and spoofing attempts.
+BIMI (Brand Indicators for Message Identification) can display a domain's logo in supporting mail clients. It requires aligned DMARC authentication with an enforcing `quarantine` or `reject` policy, a compliant SVG Tiny PS logo served over HTTPS, and any receiver-specific certification requirements. Gmail, for example, requires a [Verified Mark Certificate or Common Mark Certificate](https://support.google.com/a/answer/10911320). A TXT record alone does not guarantee a logo or inbox delivery.
+
+Some receiver checklists still reference the legacy `pct=100` requirement; `pct` is historical in the current DMARC specification below. Check the target receiver's interoperability requirements.
 
 DNS Settings:
 
@@ -118,96 +131,111 @@ Value: v=BIMI1;l=https://0xfab1.net/logo.svg;
 
 ##### DMARC (validate email)
 
-Domain-based Message Authentication, Reporting and Conformance ([DMARC](https://datatracker.ietf.org/doc/html/rfc7489)) extends SPF and DKIM validation by adding a third validation known as alignment. Besides alignment validation, DMARC can also be used to request reporting from receiving email systems, mainly Aggregate Report (RUA) address and Forensic Report (RUF) address.
+Domain-based Message Authentication, Reporting and Conformance ([DMARC, RFC 9989](https://datatracker.ietf.org/doc/html/rfc9989), which obsoletes RFC 7489) ties SPF/DKIM authentication to the visible `From` domain through alignment. DMARC passes when **at least one** authenticated SPF or DKIM identifier aligns; both do not have to pass. It also allows domain owners to request aggregate (`rua`) and message-specific failure (`ruf`) reports.
 
 DNS Settings:
 
 ``` txt
 Record Type: TXT
 Host : _dmarc 
-Value: v=DMARC1; p=none; rua=mailto:aggregat@0xfab1.net; ruf=mailto:forensic@0xfab1.net;
+Value: v=DMARC1; p=none; rua=mailto:aggregate@0xfab1.net;
 ```
 
 **Version** (v tag):
 
-- Version of DMARC (v=DMARC1)
+- `v=DMARC1` identifies a DMARC record and must be the first tag.
 
 **Email information** (rua/ruf tag):
 
-- Forensic feedback email: With the ruf tag you can decide where the DMARC forensic reports are sent to.
-- Aggregate report email: With the rua tag you can decide where the DMARC aggregate reports are sent to.
+- `rua` requests aggregate reports; reporting is not guaranteed.
+- Optional `ruf=mailto:forensic@0xfab1.net` requests detailed failure reports, which many receivers do not send. These can expose message data; assess privacy and retention before enabling them.
+
+Report addresses outside the policy domain can require authorization records at the receiving report domain. Publishing an address alone does not set up a report collector.
 
 **DMARC policy** (p tag):
 
-- Monitor (p=none): With the DMARC policy none, Internet Service Providers who've DMARC will not do anything with email that fails the DMARC check. The email just goes into the inbox / folder of the receiver. This DMARC policy can be used to simply start analyzing who is sending emails on behalf of a domain.
-- Quarantine (p=quarantine): With the DMARC policy quarantine, Internet Service Providers who've DMARC will put emails failing the DMARC check in special ‘quarantine' folders like the junk or spam folder. This DMARC policy influences the way email is handled, however failing emails will still arrive.
-- Reject (p=reject): With the DMARC reject policy, Internet Service Providers who've DMARC will reject all emails that fail the DMARC check. All these email will bounce and will not end up in any folder of the receiver. This DMARC policy makes sure emails failing the DMARC check will not arrive. Be aware that everything should be in place otherwise legitimate email might be blocked.
-- Policy percentage (pct=90 for 90%): The percentage tag instructs ISPs to only apply the DMARC policy to a percentage of failing emails. 'pct=50' will instruct receivers to only apply the policy for 50% of the emails that fail the DMARC check. NOTE: this will not work for the 'none' policy, but only for the 'quarantine' or 'reject' policies. E.g. for "100%" -> 100% of the messages will be filtered. The policy percentage can be a number form 1 to 100. Default is 100 which is all messages.
+- Monitor (`p=none`): requests no DMARC-specific handling preference. Use reports to inventory legitimate senders; receivers can still reject or classify mail as spam under their own rules.
+- Quarantine (`p=quarantine`): expresses that failing mail is suspicious, commonly resulting in spam-folder placement.
+- Reject (`p=reject`): expresses that failing mail is unauthorized, commonly resulting in SMTP rejection. Audit legitimate services and forwarding before enforcing it.
+
+Receivers apply their own handling policies; none of these settings guarantees a particular delivery result.
+
+**Historical percentage / current test mode**:
+
+RFC 7489 allowed `pct=0` through `pct=100` (default 100), but operational behavior was inconsistent. RFC 9989 removes `pct` and introduces `t` (default `n`). Under the new specification, `t=y` requests a one-level reduction in handling: quarantine becomes none, and reject becomes quarantine. Older receivers may ignore `t`; it is not a portable percentage-based rollout. Start with `p=none` when you need broadly compatible monitoring.
 
 **Alignment mode** (adkim/aspf tag):
 
-Since alignment is a key part of the DMARC implementation (without alignment you can't enforce your policy), it is possible to choose how alignment should be handled for DKIM signatures and your SPF setup. The chosen alignment mode influences when alignment is achieved. You can choose to set the alignment mode to 'r' (Relaxed) or 's' (Strict).
+`adkim` and `aspf` independently select relaxed (`r`, the default) or strict (`s`) alignment. Relaxed alignment compares organizational domains determined during DMARC policy discovery; strict alignment requires an exact domain match.
 
-- DKIM alignment mode (adkim=s): For DKIM this means that the domain used to create the signature (and provided through the d= parameter), should match the ‘From' header. In Relaxed mode authenticated DKIM signing domains (d=) that share an organizational domain with an emails ‘From' domain will pass the DMARC check. In strict mode an exact match is required in order to achieve alignment.
-- SPF alignment mode (aspf=s): For SPF this means that the ‘Return-Path' header should match the ‘From' header. In Relaxed mode authenticated SPF domains that share an organizational domain with an emails ‘From' domain will pass the DMARC check. In strict mode an exact match is required in order to achieve alignment.
+- DKIM: compares the authenticated signature's `d=` domain with the visible `From` domain, not entire email addresses.
+- SPF: compares the authenticated SMTP envelope-sender (`MAIL FROM`) domain with the visible `From` domain; for an empty envelope sender, SPF uses the HELO identity. `Return-Path` often reflects the envelope sender but is not the identity to trust as an arbitrary supplied header.
 
 **Forensic options** (fo tag)
 
-Determines in which case you want to receive forensic reports:
+Requests conditions for failure reports when `ruf` is present; receivers may decline to send them:
 
-- Report failures if all alignment and authentication fails
-- Report failures if DKIM or SPF does not align and authentication fails (fo=1)
-- Report failures if DKIM fails (fo=d)
-- Report failures if SPF fails (fo=s)
+- `fo=0` (default): all underlying mechanisms fail to produce an aligned pass.
+- `fo=1`: any underlying mechanism fails to produce an aligned pass.
+- `fo=d`: a DKIM signature fails verification, regardless of alignment.
+- `fo=s`: SPF fails authentication, regardless of alignment.
 
 ##### MTA-STS (mitigates MitM Attacks)
 
-Mail Transfer Agent Strict Transport Security is an email security standard which lets senders know that your email server accepts secure email delivery using SMTP over TLS (STARTTLS), and that email should not be delivered over an insecure SMTP connection. MTA-STS mitigates Man-In-The-Middle DNS and SMTP downgrade attacks that would allow an attacker to read or manipulate email in transit.
+[MTA-STS](https://datatracker.ietf.org/doc/html/rfc8461) lets supporting senders require authenticated TLS and approved MX hosts for delivery to your domain. It reduces SMTP downgrade and man-in-the-middle risks after successful policy discovery/caching; it is not end-to-end message encryption.
 
-DMS emtry
+DNS entry at `_mta-sts.0xfab1.net`, not `_dmarc`:
 
 ``` txt
 Record Type: TXT
-Host : _dmarc 
+Host : _mta-sts
 Value: v=STSv1; id=20220202T000000;
 ```
 
-File name `mta-sts.txt` reachable over <https://mta-sts.0xfab1.net/mta-sts.txt>
+Serve the policy at the exact path <https://mta-sts.0xfab1.net/.well-known/mta-sts.txt> with a valid publicly trusted HTTPS certificate:
 
 ``` txt
 version: STSv1
-mode: enforce
+mode: testing
 mx: in1-smtp.messagingengine.com
 mx: in2-smtp.messagingengine.com
 max_age: 604800
 ```
 
+Use MX names matching your actual published records, including any provider-specific regional configuration. Start with `testing`, inspect reports, and change to `enforce` only after verifying delivery and certificates. Change the DNS `id` whenever the policy changes. Policies can remain cached for `max_age`, so plan rollback before enforcement.
+
 ##### TLS-RPT (secure email delivery)
 
 [SMTP TLS Reporting](https://datatracker.ietf.org/doc/html/rfc8460) (sometimes abbreviated as TLS-RPT) is a reporting standard for secure email delivery. SMTP TLS reporting is especially valuable in combination with MTA-STS, as enforced mode in MTA-STS will result in undeliverable email if there is a problem with TLS.
 
+TLS-RPT requests reports from supporting senders; it does not enforce TLS by itself. Configure a working report mailbox or collector:
+
 ``` txt
 Record Type: TXT
 Host : _smtp._tls
-Value: v=TLSRPTv1; rua=mailto:tlsrpt@0xfab1.net,https://tlsrpt.0xfab1.net/v1;
+Value: v=TLSRPTv1; rua=mailto:tlsrpt@0xfab1.net;
 ```
 
 ##### SPF (prevent spoofing)
 
-The Sender Policy Framework (SPF) allows domain owners to publish a policy about which senders are allowed to send email for that domain. Receivers use SPF as one of the methods for spam detection.
+SPF authorizes sending IP addresses for the SMTP envelope-sender domain (or HELO for an empty envelope sender), not directly the visible `From` address. Example for a domain sending exclusively through Fastmail:
 
 ``` txt
 Record Type : TXT
 Host : @
-Value: v=spf1 mx a ip4:66.111.4.54 mx:in1-smtp.messagingengine.com -all
+Value: v=spf1 include:spf.messagingengine.com -all
 ```
+
+Publish only one SPF TXT record at each name. Add all legitimate sending services before using `-all`; Fastmail's general documentation uses `?all` (neutral) instead. Avoid unnecessary `a`/`mx` authorizations and stay within SPF's ten DNS-querying mechanism/modifier limit. If you also use SendGrid, configure its generated domain-authentication records rather than assuming Fastmail's include authorizes it.
 
 ##### DKIM (validate email)
 
-[DKIM](https://datatracker.ietf.org/doc/html/rfc6376) ([DomainKeys Identified Mail](https://dkim.org/)) helps confirm the legitimacy of the message by adding a signature on each message that verifies the email sender is who they say they are.
+[DKIM](https://datatracker.ietf.org/doc/html/rfc6376) ([DomainKeys Identified Mail](https://dkim.org/)) authenticates a signing domain and checks the integrity of selected headers and the signed body content. It does not prove the identity of the human sender or guarantee that a message is trustworthy.
 
 DKIM is set with a private/public key pairing.
 
-- You set a public key in your DNS records (usually a CNAME or TXT record)
-- Each email you send includes a DKIM signature
-- When an inbox receives your message, it compares the signature with the public record to confirm a pair
+- Your provider signs outgoing mail with a private key.
+- The `DKIM-Signature` supplies a signing domain (`d=`) and selector (`s=`).
+- Receivers retrieve the public key from `selector._domainkey.domain` and cryptographically verify the signature and body hash. A provider may use a CNAME to its managed TXT key record.
+
+For Fastmail, use the three provider-prescribed `fm1`, `fm2` and `fm3` selector CNAMEs from its domain setup page; do not copy another domain's key or invent a single fixed selector.

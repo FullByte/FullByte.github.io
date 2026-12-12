@@ -13,6 +13,8 @@ tags:
 
 James Stanley showed a cool way to [hide messages in chess games](https://incoherency.co.uk/blog/stories/chess-steg.html). View the code [here](https://github.com/jes/chess-steg).
 
+The payload is encoded in the **choice/order of legal moves**, not merely in PGN comments. This is steganography, not encryption or authenticated messaging: anyone with the compatible decoder can recover it. The unusual play can also make an encoded game conspicuous.
+
 ### Example 1
 
 Here is an example using [this implementation](https://incoherency.co.uk/chess-steg/)
@@ -33,6 +35,8 @@ Chess notation
 
 Here is another implementation example using [this implementation](https://github.com/carpetscheme/scalachess-steg/)
 
+Different implementations may order moves/encode bytes differently; do not assume cross-decoder compatibility. Preserve the move sequence and verify a local decode/round trip with the implementation that produced it.
+
 Clear text
 
 ``` txt
@@ -45,6 +49,8 @@ Chess notation
 Nc3 b5 a3 g5 d4 Nc6 Qd2 Bg7 Kd1 d6 Qe3 b4 Rb1 Nf6 Nb5 Be6 Qh3 Nxd4 f3 O-O Nxa7 Ne4 fxe4 Rxa7 Qxh7+ Kxh7 axb4 Kg8 e5 Ra2 Bd2 Nxe2 b3 Bh6 Bc3 Nxg1 h4 Ra3 b5 gxh4 Bd4 Bg4+ Ke1 e6 c3 Ne2 c4 Qc8 Bc5 Kg7 Rh3 Qb7 b4 Qb8 b6 Bh5 Be3 f6 Rc1 Rb3 Kd2 cxb6 Rf3 Rxe3 Kd1 Bf7 Rc2 Bh5
 ```
 
-The game ([download as lichess file](_lichess-stego-game.pgn)):
+The game ([download the PGN used by this example](_lichess-stego-game.pgn)):
 
 ![chess-stego](_chess-stego.gif)
+
+PGN is a chess interchange format, not a Lichess-specific file type. Keep private messages out of public encoders/analysis websites; edits that alter moves can destroy or change the payload.

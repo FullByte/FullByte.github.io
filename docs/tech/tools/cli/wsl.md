@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: 'Some helpful commands:'
+description: WSL commands, safe disk attachment and offline VHD compaction, and per-distribution/global configuration.
 tags:
 - Tech
 - Tools
@@ -15,85 +15,116 @@ tags:
 
 ## Commands
 
-Some helpful [commands](https://docs.microsoft.com/en-us/windows/wsl/basic-commands):
+Some helpful [commands](https://learn.microsoft.com/windows/wsl/basic-commands), run from Windows PowerShell or CMD. Replace distribution and user names with those installed on your machine; Ubuntu 22.10 is end-of-life, so the examples use Ubuntu 24.04 LTS:
 
-- Check for updates: ```wsl --update```
+- Update WSL: ```wsl --update```
+- Check installed components: ```wsl --version``` and ```wsl --status```
 - List all available WSL distributions: ```wsl --list --online```
 - List locally installed distros: ```wsl --list --verbose```
-- Install a distribution: ```wsl --install -d Ubuntu-22.10```
-- Delete Distro: ```wsl --unregister Ubuntu-22.10```
-- Set default distro: ```wsl --set-default Ubuntu-22.10```
-- Open WSL in pwsh: ```wsl --distribution Ubuntu-22.10 --user fab1```
-- Restart WSL: ```Get-Service LxssManager | Restart-Service``` or```wsl --shutdown```
-- Change distro to version 2: ```wsl --set-version kali-linux 2```*
+- Install a distribution: ```wsl --install -d Ubuntu-24.04```
+- Set default distro: ```wsl --set-default Ubuntu-24.04```
+- Open WSL from PowerShell as an existing Linux user: ```wsl --distribution Ubuntu-24.04 --user fab1```
+- Stop one distribution: ```wsl --terminate Ubuntu-24.04```
+- Stop all distributions and the WSL 2 VM: ```wsl --shutdown```; the next launch starts it again.
+- Change an installed distro to WSL 2: ```wsl --set-version kali-linux 2``` (back up first).
 
-Note that the root password is set random and needs to be updated using ```sudo passwd```
+Save work before termination or shutdown, including work in Docker/other WSL-backed applications. Do not rely on the old `LxssManager` service name to restart modern Store WSL.
 
-*This may require installing the following
+The Linux root account typically has no usable password, not a random password you must change. `sudo` normally asks for your regular Linux user's password. To reset that user's password, launch your own distribution with `wsl --distribution Ubuntu-24.04 --user root` and run `passwd fab1` inside it; enabling root-password login is unnecessary.
 
-``` ps1
-(New-Object System.Net.WebClient).DownloadFile("https://wslstorestorage.blob.core.windows.net/wslblob/wsl_update_x64.msi", "wsl_update_x64.msi") 
-Start-Process msiexec.exe -Wait -ArgumentList '/I wsl_update_x64.msi /quiet'
-```
-
-[Mount Linux File System](https://docs.microsoft.com/de-de/windows/wsl/wsl2-mount-disk)
-
-List devices (choose the drive you want to mount) ```wmic diskdrive list brief```, then mount partition 1 of "PHYSICALDRIVE3" and open it:
+Export a backup before conversion or deletion. Save and close applications first, then stop the distribution so files are not changing during export:
 
 ``` ps1
-wsl --mount \\.\PHYSICALDRIVE3 --partition 1
-wsl
-cd /mnt/wsl/PHYSICALDRIVE3p1/
+wsl --terminate Ubuntu-24.04
+wsl --export Ubuntu-24.04 "D:\Backups\Ubuntu-24.04.tar"
 ```
+
+Choose an existing backup directory with sufficient space and verify the export succeeded; back up bind-mounted Windows data separately. **`wsl --unregister DISTRIBUTION_TO_DELETE` permanently deletes that distribution's data, settings, and software**, not just its registration.
+
+Current Store WSL includes the kernel and is updated with `wsl --update`. The architecture-specific kernel MSI is for older inbox/manual installations; follow the [manual installation guide](https://learn.microsoft.com/windows/wsl/install-manual) rather than forcing an old x64 installer on every machine.
+
+[Mount Linux File System](https://learn.microsoft.com/windows/wsl/wsl2-mount-disk)
+
+Physical disk mounting requires WSL 2 and administrator privileges. Inventory disks with `Get-CimInstance Win32_DiskDrive | Select-Object Index, Model, Size, DeviceID` (`wmic` is deprecated). Confirm the exact disk and partition before mounting: the whole disk must be available to WSL, so you cannot mount the Windows system disk or a disk in use by Windows. USB flash drives are not directly supported by this command; see [usbipd](usbipd.md) for USB-device sharing.
+
+This example mounts partition 1 of a verified ext4 disk numbered **3** read/write. Replace the number/type with your actual disk; do not copy the example blindly:
+
+``` ps1
+wsl --mount '\\.\PHYSICALDRIVE3' --partition 1 --type ext4
+wsl --distribution Ubuntu-24.04 -- lsblk -f
+```
+
+Use the mount location reported by WSL/`findmnt`, rather than assuming a fixed path. When finished, close files on that disk and run from Windows:
+
+``` ps1
+wsl --unmount '\\.\PHYSICALDRIVE3'
+```
+
+Omitting the disk path unmounts all disks attached with `wsl --mount`.
 
 ## Reclaim storage space
 
-Get the name of your WSL distribution. In this example the chosen distribution will be "Ubuntu-22.04".
+This is an advanced **offline** operation for a dynamically expanding WSL 2 VHDX. Make a verified backup first, save all work, and close Docker Desktop or other applications that might restart WSL. Do not compact a live disk, truncate the VHDX, or use DiskPart `clean`/`format`.
+
+Choose the exact installed distribution:
 
 ``` ps1
-wsl -l
+wsl --list --verbose
+$Distro = 'Ubuntu-24.04'
 ```
 
-Stop the distribution
+Measure guest filesystem usage and trim freed blocks **before** shutting down:
 
 ``` ps1
-wsl -t Ubuntu-22.04
+wsl --distribution $Distro -- df -h /
+wsl --distribution $Distro -- sudo fstrim -v /
 ```
 
-Find out how much space this distribution is currently using this command:
+`df` reports filesystem capacity/used space inside Linux, not the host VHDX file size. Deleting files alone does not necessarily shrink that file. Stop if trim reports an error rather than assuming space was reclaimed.
+
+Locate the standard `ext4.vhdx` for your chosen distribution, rejecting missing or ambiguous registrations:
 
 ``` ps1
-wsl.exe --system -d Ubuntu-22.04 df -h /mnt/wslg/distro
+$registrations = @(Get-ChildItem -LiteralPath HKCU:\Software\Microsoft\Windows\CurrentVersion\Lxss -ErrorAction Stop |
+    Where-Object { $_.GetValue('DistributionName') -eq $Distro })
+if ($registrations.Count -ne 1) {
+    throw "Expected exactly one WSL registration for $Distro; found $($registrations.Count)."
+}
+$vhdx = Join-Path ($registrations[0].GetValue('BasePath')) 'ext4.vhdx'
+Get-Item -LiteralPath $vhdx -ErrorAction Stop | Select-Object FullName, Length
 ```
 
-Get the location of the vhdx file of Ubuntu-22.04:
+For custom/import-in-place distributions, the filename may differ; use their actual registered VHDX and confirm it belongs to the chosen distribution. `Length` is the file's logical size; for sparse files, Windows "Size on disk" can be smaller.
+
+Now stop **all** WSL instances:
 
 ``` ps1
-(Get-ChildItem -Path HKCU:\Software\Microsoft\Windows\CurrentVersion\Lxss | Where-Object { $_.GetValue("DistributionName") -eq 'Ubuntu-22.04' }).GetValue("BasePath") + "\ext4.vhdx"
+wsl --shutdown
 ```
 
-Open diskpart with ```diskpart``` and select the vhdx file in diskpart using the path provided and run the following commands:
+Do not run another Linux command before compaction: even `wsl ... df` starts WSL again. Open `diskpart` in an administrator terminal and replace the placeholder below with the verified full `$vhdx` path. Check `detail vdisk` before proceeding:
 
 ``` cmd
-select vdisk file="C:\Users\user\AppData\Local\Packages\CanonicalGroupLimited.Ubuntu22.04LTS_79rhkp2fndgsc\LocalState\ext4.vhdx"
+select vdisk file="PASTE_THE_VERIFIED_VHDX_PATH"
+detail vdisk
 attach vdisk readonly
 compact vdisk
 detach vdisk
 exit
 ```
 
-Check the path of the vhdx or run the wsl command to check for used space again to see the changes made.
+Check the VHDX's host file size again after detaching. Compaction reduces host allocation, not the filesystem capacity shown by `df`, and may reclaim less than expected. If DiskPart reports the disk is in use or cannot compact its storage type (including sparse VHD restrictions), stop and consult the current [WSL disk-space guidance](https://learn.microsoft.com/windows/wsl/disk-space) and [DiskPart requirements](https://learn.microsoft.com/windows-server/administration/windows-commands/compact-vdisk); do not force attachment or disable storage features blindly. `wsl --manage ... --resize` expands capacity on supported versions; it is not a compaction command.
 
 ## Configurations
 
-To configure WSL there are [2 main config files](https://docs.microsoft.com/en-us/windows/wsl/wsl-config): `.wslconfig` and `wsl.conf`
+To configure WSL there are [2 main config files](https://learn.microsoft.com/windows/wsl/wsl-config): `.wslconfig` and `wsl.conf`
 
-- `.wslconfig` located in the Windows %UserProfile% directory to configure settings globally across all installed distributions.
+- `.wslconfig` located in the Windows `%UserProfile%` directory to configure settings globally across all **WSL 2** distributions; it does not affect WSL 1.
 - `wsl.conf` located in the /etc directory of the WSL distro to configure settings per-distribution.
 
-In this `wsl.conf` example, the distribution is `Ubuntu-22.10` and the file path is `\\wsl.localhost\Ubuntu-22.10\etc\wsl.conf`.
+These are **customization examples**, not recommended defaults to paste wholesale. Merge only needed settings and preserve existing configuration. For `Ubuntu-24.04`, `wsl.conf` can be accessed at `\\wsl.localhost\Ubuntu-24.04\etc\wsl.conf`; editing normally requires Linux root privileges.
 
-``` ps1
+``` ini
 # Automatically mount Windows drive when the distribution is launched
 [automount]
 
@@ -104,60 +135,67 @@ enabled = true
 root = /
 
 # DrvFs-specific options can be specified.  
-options = "metadata,uid=1003,gid=1003,umask=077,fmask=11,case=off"
+options = "metadata,umask=077,fmask=011,case=off"
 
 # Sets the `/etc/fstab` file to be processed when a WSL distribution is launched.
 mountFsTab = true
 
-# Network host settings that enable the DNS server used by WSL 2. This example changes the hostname, sets generateHosts to false, preventing WSL from the default behavior of auto-generating /etc/hosts, and sets generateResolvConf to false, preventing WSL from auto-generating /etc/resolv.conf, so that you can create your own (ie. nameserver 1.1.1.1).
+# Keep generated hosts and DNS configuration unless you manage them yourself.
 [network]
 hostname = wslvm
-generateHosts = false
-generateResolvConf = false
+generateHosts = true
+generateResolvConf = true
 
 # Set whether WSL supports interop process like launching Windows apps and adding path variables. Setting these to false will block the launch of Windows processes and block adding $PATH environment variables.
 [interop]
-enabled = false
-appendWindowsPath = false
+enabled = true
+appendWindowsPath = true
 
 # Set the user when launching a distribution with WSL.
 [user]
-default = 0xfab1
+default = fab1
 
-# Set a command to run when a new WSL instance launches. This example starts the Docker container service.
+# Enable systemd on a supported WSL 2 installation if it is not already enabled.
 [boot]
-command = service docker start
+systemd = true
+# Legacy non-systemd alternative, only with Docker Engine already installed:
+# command = service docker start
 ```
+
+Replace `fab1` with an existing account. DrvFs defaults to that account's UID/GID; if overriding them, get the real values with `id -u` / `id -g`, not a copied `1003`. `umask` combines with `fmask`/`dmask` using bitwise OR: `077` and `011` still give an effective file mask of `077`, which does **not** remove owner execute permission. These metadata settings do not override Windows access controls.
+
+Setting `generateResolvConf=false` requires managing DNS yourself and can prevent DNS tunneling from working; disabling interop prevents launching Windows executables. With systemd, manage an installed Docker Engine through its systemd service instead of also adding a boot command (Docker Desktop integration is a different setup).
 
 By default `.wslconfig` is located here: `C:\Users\<UserName>\.wslconfig`.
 
-``` ps1
+``` ini
 # Settings apply across all Linux distros running on WSL 2
 [wsl2]
 
 # Limits VM memory to use no more than 4 GB, this can be set as whole numbers using GB or MB
-memory=4GB 
+memory=4GB
 
 # Sets the VM to use two virtual processors
 processors=2
 
 # Specify a custom Linux kernel to use with your installed distros. The default kernel used can be found at https://github.com/microsoft/WSL2-Linux-Kernel
-kernel=C:\\temp\\myCustomKernel
+# kernel=C:\\temp\\myCustomKernel
 
-# Sets additional kernel parameters, in this case enabling older Linux base images such as Centos 6
-kernelCommandLine = vsyscall=emulate
+# Legacy compatibility only; this does not make end-of-life images supported.
+# kernelCommandLine=vsyscall=emulate
 
 # Sets amount of swap storage space to 8GB, default is 25% of available RAM
 swap=8GB
 
 # Sets swapfile path location, default is %USERPROFILE%\AppData\Local\Temp\swap.vhdx
-swapfile=C:\\temp\\wsl-swap.vhdx
+# swapfile=C:\\temp\\wsl-swap.vhdx
 
-# Disable page reporting so WSL retains all allocated memory claimed from Windows and releases none back when free
+# Disables free-page reporting to Windows; may increase host memory pressure.
+# This does not disable every mechanism that returns memory.
 pageReporting=false
 
-# Turn off default connection to bind WSL 2 localhost to Windows localhost
-localhostforwarding=true
+# Enables forwarding Windows localhost connections to WSL 2 under NAT networking.
+localhostForwarding=true
 
 # Disables nested virtualization
 nestedVirtualization=false
@@ -165,3 +203,7 @@ nestedVirtualization=false
 # Turns on output console showing contents of dmesg when opening a WSL 2 distro for debugging
 debugConsole=true
 ```
+
+Custom kernel/swap paths are commented out because nonexistent paths can prevent startup; use an existing kernel and writable swap directory if enabling them. Memory, processor, swap, nested-virtualization, page-reporting, and debug-console values are deliberate overrides, not universal performance improvements. Normally leave defaults unless diagnosing a specific problem.
+
+After saving per-distribution settings, save work and run `wsl --terminate <distribution>` from Windows, then relaunch. For global `.wslconfig` changes, use `wsl --shutdown` and relaunch; this stops every running distribution and WSL-backed workload.
