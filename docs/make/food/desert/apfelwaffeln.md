@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: === "Zutaten"
+description: Apfelwaffeln mit Dinkelmehl, Joghurt und steif geschlagenem Eiweiß.
 tags:
 - Making
 - Food
@@ -13,7 +13,7 @@ tags:
 
 | Was   | Wert        |
 |-------|-------------|
-| Zeit  | 30 Min      |
+| Zeit  | ca. 30 Min; abhängig vom Waffeleisen |
 | Menge | 4 Personen |
 
 ## Rezept
@@ -21,24 +21,25 @@ tags:
 === "Zutaten"
 
     - [ ] 150 g Margarine
-    - [ ] 3-4 EBI. Zucker
+    - [ ] 3-4 EL Zucker
     - [ ] 6 Eigelb
     - [ ] 500 g Dinkelmehl
-    - [ ] ca. 200 ml Mandelmilch Ziegenmilch,
-    - [ ] Schafsmilch oder Mineralwasser
+    - [ ] ca. 200 ml Mandelmilch, Ziegenmilch, Schafsmilch oder Mineralwasser (eine dieser Alternativen)
     - [ ] 1 Packung Vanillezucker
-    - [ ] 1Prise Zimt
+    - [ ] 1 Prise Zimt
     - [ ] 1 Prise Salz
-    - [ ] 500 g Schafsjogurt Natur
-    - [ ] 6 Eiweiß geschlagen, eventuell etwas Wasser
+    - [ ] 500 g Natur-Schafsjoghurt
+    - [ ] 6 Eiweiß, steif geschlagen
     - [ ] 3-4 kleingeschnittene Äpfel
     - [ ] geschälte Mandeln nach Belieben
+    - [ ] Puderzucker zum Bestreuen, nach Belieben
 
 === "Zubereitung"
 
     - [ ] Die Eier trennen, das Eiweiß mit dem Mixer steif schlagen und kalt stellen.
     - [ ] In einer Schüssel Margarine, Zucker und Eigelb verrühren.
-    - [ ] Nach und nach das Mehl und die Mandelmich, den Vanillezucker, das Salz, den Jogurt hinzufügen und zum Schluß das Eiweiß unterheben.
-    - [ ] Mit Zimt abschmecken und die kleingeschnittenen Äpfel zugeben. Im heißen, gefetteten Waffeleisen nacheinander goldbraun backen.
-    - [ ] Mit Puderzucker bestreuen und noch warm genießen.
+    - [ ] Nach und nach Mehl, die gewählte Flüssigkeit, Vanillezucker, Salz und Joghurt einrühren. Bei Bedarf mit etwas Wasser die Konsistenz anpassen.
+    - [ ] Zimt und die klein geschnittenen Äpfel zugeben, zum Schluss das steif geschlagene Eiweiß vorsichtig unterheben.
+    - [ ] Im heißen, gefetteten Waffeleisen nacheinander goldbraun und durchgebacken backen.
+    - [ ] Nach Belieben mit Puderzucker und den Mandeln servieren und noch warm genießen.
 

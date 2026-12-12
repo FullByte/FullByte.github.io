@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: === "Zutaten"
+description: Bananenbrot mit braunem Zucker, Vanille und Zimt.
 tags:
 - Making
 - Food
@@ -13,7 +13,7 @@ tags:
 
 | Was   | Wert        |
 |-------|-------------|
-| Zeit  | 20 Min      |
+| Zeit  | ca. 20 Min Vorbereitung + 55 Min Backzeit, zusätzlich Abkühlen |
 | Menge | 4 Personen |
 
 ## Rezept
@@ -35,12 +35,14 @@ tags:
 
     - [ ] Ofen auf 160 Grad Umluft vorheizen.
     - [ ] Bananen mit einer Gabel in einer Schüssel zerdrücken.
-    - [ ] Vanilleschote mit einem Messer der Länge nach einritzen und mit dem Messerrücken auskratzen. 
-    - [ ] Öl mit braunem Zucker und Eier verquirlen.
-    - [ ] Mehl, Backpulver, Salz, Zimt und Vanilleschote vermischen, mit der Öl-Eiermasse verrühren und Bananen-Püree einrühren.
+    - [ ] Vanilleschote mit einem Messer der Länge nach einritzen und das Mark mit dem Messerrücken auskratzen.
+    - [ ] Öl mit braunem Zucker und den Eiern verquirlen.
+    - [ ] Mehl, Backpulver, Salz, Zimt und Vanillemark vermischen, mit der Öl-Eier-Masse verrühren und das Bananenpüree einrühren. Die ausgekratzte Schote nicht in den Teig geben.
     - [ ] Kastenform gut einfetten und Teig in die Form geben.
-    - [ ] Backform in den vorgeheizten Ofen etwa 55 Minuten backen.
+    - [ ] Das Bananenbrot im vorgeheizten Ofen etwa 55 Minuten backen und mit einer Stäbchenprobe prüfen.
     - [ ] Das Bananenbrot nach dem Backen vollständig auskühlen lassen, erst dann aus der Form nehmen.
+
+Die Größe der Kastenform ist nicht notiert; sie beeinflusst die Backzeit.
 
 ## Foto
 

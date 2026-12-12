@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: === "Zutaten"
+description: Dinkelmuffins mit Früchten oder anderen Zutaten nach Geschmack.
 tags:
 - Making
 - Food
@@ -13,8 +13,7 @@ tags:
 
 | Was   | Wert        |
 |-------|-------------|
-| Zeit  | xx Min      |
-| Menge | xx Personen |
+| Zeit  | ca. 20 Min Backzeit, zusätzlich Vorbereitung und Abkühlen |
 
 ## Rezept
 
@@ -25,18 +24,20 @@ tags:
     - [ ] 175 g Zucker
     - [ ] 200 g Dinkelmehl
     - [ ] 2 Teel. Backpulver
-    - [ ] 1 Vanillezucker
+    - [ ] 1 Päckchen Vanillezucker
     - [ ] 4-6 Essl. Mineralwasser
-    - [ ] nach Geschmack: Sauerkirschen, Blaubeeren, Apfelstücke, Kakao, Schokoladenguss, Zitonenguss, Rosinen usw.
+    - [ ] nach Geschmack: Sauerkirschen, Blaubeeren, Apfelstücke, Kakao, Schokoladenguss, Zitronenguss, Rosinen usw.
 
 === "Zubereitung"
 
     - [ ] Eier und Zucker in eine Schüssel geben und mit dem Mixer schaumig schlagen, Margarine dazugeben und ebenfalls schlagen.
-    - [ ] Mehl, Backpulver, Vanillezucker und eventuell etwas Wasser zufügen und verrühren.
+    - [ ] Mehl, Backpulver und Vanillezucker zufügen und verrühren. Die 4-6 EL Mineralwasser nach Bedarf für die Teigkonsistenz verwenden.
     - [ ] Den Teig in Muffinförmchen (oder auf ein gut gefettetes Muffinblech) verteilen.
     - [ ] Jetzt je nach Jahreszeit und Geschmack Früchte (können auch gefroren sein) auf die Teighäufchen geben.
     - [ ] Lecker sind auch Muffins, die mit Kakaopulver verfeinert wurden, und dazu noch Früchte wie z. B. Sauerkirschen obendrauf.
     - [ ] Auch Rosinen und Apfelstücke mit etwas Zimt schmecken lecker. Mit etwas Geduld kann man bei einem Backen mehrere Sorten gleichzeitig herstellen.
-    - [ ] Die "belegten" Muffins in den Backofen schieben und bei 150° C ca. 20 Min. goldbraun backen. Mit einer Stricknadel testen, ob der Teig noch klebt.
-    - [ ] Jetzt kann je nach Lust und Laune auf die Muffins ein Schokoladen-, ein Zitronen oder Zuckerguss gestrichen werden, einfacher und mindestens genauso lecker ist das Bestäuben mit Puderzucker.
+    - [ ] Die Muffins im vorgeheizten Backofen bei 150 °C ca. 20 Min. goldbraun backen. Mit einem sauberen Holzstäbchen abseits der Früchte prüfen, ob noch roher Teig anhaftet.
+    - [ ] Vor dem Glasieren abkühlen lassen. Nach Lust und Laune Schokoladen-, Zitronen- oder Zuckerguss auftragen; einfacher und mindestens genauso lecker ist das Bestäuben mit Puderzucker.
+
+Heizart und Anzahl beziehungsweise Größe der Förmchen sind nicht notiert; sie beeinflussen Backzeit und Stückzahl.
 
