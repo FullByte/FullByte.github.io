@@ -34,23 +34,23 @@ tags:
     - [ ] 1x Zwiebel
     - [ ] 100 g Käse (Emmentaler oder Gouda)
     - [ ] 10 g Öl (für die Form)
-    - [ ] Zusätzlich etwas Öl zum Anbraten (Menge nicht notiert)
+    - [ ] Zusätzlich etwas Öl zum Anbraten
 
     Gewürze:
 
-    - [ ] 8 g Salz (Originalnotiz; nach Geschmack dosieren)
-    - [ ] 8 g Pfeffer (Originalnotiz; zunächst deutlich sparsamer dosieren)
-    - [ ] 8 g Muskat (Originalnotiz; nur sparsam verwenden)
+    - [ ] 8 g Salz
+    - [ ] 8 g Pfeffer
+    - [ ] 8 g Muskat
 
 === "Zubereitung"
 
     - [ ] Kartoffeln schälen, in Scheiben schneiden und 10 min in Salzwasser kochen.
-    - [ ] Parallel den Tiefkühlbrokkoli nach Packungsangabe vorgaren, dann gut abgießen. Die notierten 8 Minuten sind ein Richtwert; er gart im Ofen weiter.
+    - [ ] Parallel den Tiefkühlbrokkoli nach Packungsangabe vorgaren (etwa 8 Minuten), dann gut abgießen.
     - [ ] Backofen auf 200 °C Ober-/Unterhitze vorheizen.
     - [ ] Zwiebel und Schinken klein schneiden und in einer Pfanne mit etwas zusätzlichem Öl anbraten.
     - [ ] Mehl einrühren und kurz anschwitzen. Sahne und Milch nach und nach unter Rühren zugeben, damit keine Klümpchen entstehen. Aufkochen lassen und mit zunächst wenig Salz, Pfeffer und Muskat abschmecken.
     - [ ] Kartoffeln und Brokkoli in eine mit Öl ausgepinselte Auflaufform geben, die Schinken-Zwiebel-Sahne-Soße darüber gießen und den geriebenen Käse darauf verteilen.
-    - [ ] Im heißen Backofen ca. 20 Minuten überbacken, bis die Kartoffeln gar sind und der Käse gebräunt ist. Die Größe der Auflaufform ist nicht notiert.
+    - [ ] Im heißen Backofen ca. 20 Minuten überbacken, bis die Kartoffeln gar sind und der Käse gebräunt ist.
 
 ## Foto
 

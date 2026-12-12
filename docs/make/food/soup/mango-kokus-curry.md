@@ -41,8 +41,8 @@ tags:
     - [ ] 6x Pimentkörner
     - [ ] 20 g Currypulver
     - [ ] 15 g brauner Zucker
-    - [ ] 15 g Salz (Originalnotiz; nach Geschmack dosieren)
-    - [ ] 15 g Pfeffer (Originalnotiz; zunächst deutlich sparsamer dosieren)
+    - [ ] 15 g Salz
+    - [ ] 15 g Pfeffer
 
 === "Zubereitung"
 
@@ -50,8 +50,8 @@ tags:
     - [ ] Butterschmalz in einem Topf erhitzen und zunächst die Zwiebeln andünsten. Knoblauch, Chili, Ingwer und Curry kurz mitdünsten, ohne sie zu verbrennen.
     - [ ] Mit der Gemüsebrühe ablöschen und Pimentkörner, Lorbeerblätter und das klein geschnittene Mangofruchtfleisch zugeben.
     - [ ] Kokosmilch zugießen und 20 Minuten köcheln lassen.
-    - [ ] Alle sechs Pimentkörner und beide Lorbeerblätter wieder entfernen. Den Topf vom Herd nehmen und die heiße Suppe vorsichtig pürieren.
-    - [ ] Mit Salz, Pfeffer, Zucker und Limettensaft abschmecken; die notierten Salz- und Pfeffermengen nicht ungeprüft vollständig zugeben.
+    - [ ] Alle sechs Pimentkörner und beide Lorbeerblätter wieder entfernen. Den Topf vom Herd nehmen und die Suppe pürieren.
+    - [ ] Mit Salz, Pfeffer, Zucker und Limettensaft abschmecken.
 
 ## Foto
 

@@ -40,14 +40,14 @@ tags:
     
     - [ ] 10 g Majoran
     - [ ] 20 g Petersilie
-    - [ ] 10 g Chili (Form nicht notiert; Schärfe beachten)
-    - [ ] 10 g Salz (Originalnotiz; nach Geschmack dosieren)
-    - [ ] 10 g Pfeffer (Originalnotiz; nach Geschmack dosieren)
+    - [ ] 10 g Chili
+    - [ ] 10 g Salz
+    - [ ] 10 g Pfeffer
 
 === "Zubereitung"
 
     - [ ] Kartoffeln waschen und im Ganzen vorkochen, bis sie fast gar, aber noch schnittfest sind.
-    - [ ] Kartoffeln abgießen, ausdampfen und abkühlen lassen. Nach Wunsch pellen und in etwa 2 cm dicke Stücke schneiden. Bereits vorgekochte Kartoffeln nicht erneut wässern; trockene Oberflächen fördern das Bräunen.
+    - [ ] Kartoffeln abgießen, ausdampfen und abkühlen lassen. Nach Wunsch pellen, in etwa 2 cm dicke Stücke schneiden und gut abtrocknen.
     - [ ] Griebenschmalz in einer großen Pfanne erhitzen, ohne es rauchen zu lassen. Kartoffeln möglichst in einer Lage bei mittlerer bis mittelhoher Hitze braten; bei Bedarf portionsweise arbeiten. Erst wenden, wenn die Unterseite gebräunt ist, und vollständig garen.
     - [ ] Schnittlauch und Petersilie waschen und klein schneiden. Kurz vor Ende die Kartoffeln mit Salz, Pfeffer, Majoran, Petersilie und Schnittlauch abschmecken.
     - [ ] Zwiebeln, Zucchini und Peperoni vorbereiten und klein schneiden. Parallel Speck, Zwiebeln und Zucchini in einer zweiten Pfanne mit den angegebenen 25 g Öl anbraten.

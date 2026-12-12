@@ -11,7 +11,7 @@ tags:
 
 Die Schale eines gewaschenen Hokkaidokürbisses kann mitgekocht werden. Kerne, faseriges Inneres und beschädigte Stellen entfernen.
 
-Optional vollständig gegarte Garnelen als Einlage hinzufügen; die Menge ist nicht notiert.
+Optional gegarte Garnelen als Einlage hinzufügen.
 
 ## Stats
 
@@ -50,7 +50,7 @@ Optional vollständig gegarte Garnelen als Einlage hinzufügen; die Menge ist ni
 
     - [ ] Kürbis waschen, entkernen und würfeln. Möhren, Ingwer und Zwiebeln schälen und würfeln. Alles in der Butter andünsten.
     - [ ] Mit der Brühe aufgießen und etwa 20 Minuten köcheln lassen, bis Kürbis und Möhren weich sind.
-    - [ ] Den Topf vom Herd nehmen und die Suppe vorsichtig fein pürieren; heiße Flüssigkeit kann spritzen. Eventuell durch ein Sieb streichen.
+    - [ ] Den Topf vom Herd nehmen und die Suppe fein pürieren. Eventuell durch ein Sieb streichen.
     - [ ] Die Kokosmilch unterrühren, mit Salz, Pfeffer, Sojasauce und Zitronensaft abschmecken und noch mal erwärmen.
     - [ ] Mit Korianderblättchen garniert servieren.
 

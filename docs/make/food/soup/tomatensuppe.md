@@ -16,7 +16,6 @@ tags:
 | Zeit  | Rezept 1: ca. 30 Min Kochzeit plus Vorbereitung; Varianten nicht notiert |
 | Menge | Nicht notiert |
 
-
 ## Rezept
 
 === "Zutaten"
@@ -40,9 +39,8 @@ tags:
     Gewürze:
 
     - [ ] 5 g Thymian
-    - [ ] 20 g Salz (erste Originalangabe; nach Geschmack dosieren)
-    - [ ] 10 g Salz (zweite Originalangabe; nicht automatisch zusätzlich zugeben)
-    - [ ] 20 g Pfeffer (Originalangabe; zunächst deutlich sparsamer dosieren)
+    - [ ] 30 g Salz
+    - [ ] 20 g Pfeffer
 
 === "Zubereitung"
 
@@ -64,7 +62,7 @@ Tomatensuppe mit Möhren
 
     - [ ] 1 kg geschälte Tomaten
     - [ ] 4x Möhren
-    - [ ] Zwiebel (Menge nicht notiert)
+    - [ ] Zwiebel
 
     Ggf. schon vorhanden:
 
@@ -87,8 +85,8 @@ Tomatensuppe mit Möhren
 
     - [ ] Zwiebel, Knoblauch und Möhren schälen und klein schneiden.
     - [ ] Mit den geschälten Tomaten und der nach Packungsangabe angerührten Gemüsebrühe in einen Topf geben. Zum Kochen bringen und köcheln lassen, bis die Möhren weich sind.
-    - [ ] Den Topf vom Herd nehmen und die Suppe vorsichtig pürieren.
-    - [ ] Mit den gehackten Kräutern und Gewürzen abschmecken. Salz erst nach dem Probieren zugeben, da die Brühwürfel bereits Salz enthalten.
+    - [ ] Den Topf vom Herd nehmen und die Suppe pürieren.
+    - [ ] Mit den gehackten Kräutern und Gewürzen abschmecken.
     - [ ] Nach Wunsch mit warmem Brot servieren.
 
 ## Rezept 3

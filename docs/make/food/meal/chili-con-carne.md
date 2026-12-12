@@ -9,8 +9,6 @@ tags:
 
 # Chili Con Carne
 
-Für den beschriebenen Ablauf bereits gegarte Kidneybohnen und Mais verwenden.
-
 ## Stats
 
 | Was   | Wert        |
@@ -35,7 +33,7 @@ Für den beschriebenen Ablauf bereits gegarte Kidneybohnen und Mais verwenden.
 
     - [ ] 3x Zwiebeln
     - [ ] 2x Knoblauchzehen
-    - [ ] Etwas Öl zum Anbraten (Menge nicht notiert)
+    - [ ] Etwas Öl zum Anbraten
 
     Gewürze:
 
@@ -54,4 +52,3 @@ Für den beschriebenen Ablauf bereits gegarte Kidneybohnen und Mais verwenden.
     - [ ] Tomaten waschen, die Stielansätze entfernen und im Mixer zerkleinern. Mit Paprika und Chilis in den Topf geben.
     - [ ] Gegarte Kidneybohnen und Mais dazugeben und mit Pfeffer, Salz und gegebenenfalls Chilipulver abschmecken.
     - [ ] Etwa 20 Minuten unter gelegentlichem Rühren köcheln lassen, bis das Gemüse weich und das Hackfleisch vollständig durchgegart ist. Reis separat nach Packungsangabe zubereiten oder Baguette dazu reichen.
-    - [ ] Bei längerem Heißhalten mindestens 60 °C an allen Stellen einhalten; Reste zügig abkühlen und im Kühlschrank lagern, nicht lauwarm stehen lassen ([BfR zur Küchenhygiene](https://www.bfr.bund.de/presse/infografiken/kuechenhygiene/)).
