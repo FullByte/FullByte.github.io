@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: I built a dosengitarre based on a kit.
+description: My Dosengitarre kit build.
 tags:
 - Making
 - Music
@@ -11,8 +11,6 @@ tags:
 
 ## Dosengitarre
 
-I built a [dosengitarre](https://dosengitarre.de) based on a kit.
-
-
+I built a [Dosengitarre](https://dosengitarre.de) from a kit.
 
 Here are some [other designs](https://dosengitarre.de/pages/gallerie) published by the creator.

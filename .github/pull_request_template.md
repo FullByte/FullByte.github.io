@@ -6,8 +6,8 @@ Thanks for your pull request!
 
 Let's have an agreement :)
 
-- [ ] I've read the [contribution guidelines](https://github.com/FullByte/FullByte.github.io/blob/master/CONTRIBUTING.md) and agree with them!
-- [ ] I've tested my change, [built it](https://github.com/FullByte/FullByte.github.io#build) and everything works!
+- [ ] I've read the [contribution guidelines](https://github.com/FullByte/FullByte.github.io/blob/main/CONTRIBUTING.md) and agree with them!
+- [ ] I've checked my change using the [build and review steps](https://github.com/FullByte/FullByte.github.io/blob/main/CONTRIBUTING.md#checking-changes) and recorded the results below (or explained what I couldn't check).
 
 ## PR Content
 
@@ -20,3 +20,7 @@ This PR is about
 - [ ] Something else (see below)
 
 ## Comments
+
+<!-- Describe the change and its reason. Link any related issue and add screenshots if useful. -->
+
+<!-- List the exact validation commands you ran and their results. Explain anything not run. -->
