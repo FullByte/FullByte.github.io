@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: Life Counter are helpful in many games.
+description: Handmade life counters for board and card games.
 tags:
 - Making
 - Games
@@ -9,8 +9,6 @@ tags:
 
 # Life Counter
 
-Life Counter are helpful in many games.
-
-here are some I made:
+Life counters help track remaining lives or health in board and card games. Here are some I made:
 
 ![Life Counter](_life_counter.webp)

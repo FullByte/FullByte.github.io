@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: 'Maps: <https://noclip.website/>'
+description: SNES emulation, Super Mario World widescreen setup and ROM-hacking tools.
 tags:
 - Making
 - Games
@@ -15,20 +15,20 @@ Maps: <https://noclip.website/>
 
 ## Super Mario World Widescreen HD
 
-To play "Super Mario World" on SNES in Widescreen (16:9) do the following:
+To play the SNES game Super Mario World in widescreen using bsnes-hd:
 
-- Get ROM "Super Mario World (USA)"
-- Get Vitor's Super Mario World widescreen [patch](https://github.com/VitorVilela7/wide-snes#download)
-- Run [FLIPS](https://sneslab.net/tools/floating.zip) and click "Apply patch".
-  - Pick Vitor's Super Mario World widescreen patch.
-  - Select the "Super Mario World (USA)" ROM and give the new ROM a name e.g. "smw-widescreen.sfc".
-  - Note that .bso and .smc must have the same name and are in the same folder!
-- Run [bsnes-hd](https://github.com/DerKoun/bsnes-hd) and open the pathed ROM.
-  - Use settings menu to optimize image quality.
+- Start with your own dump of Super Mario World (USA), matching the patch's required ROM version.
+- Download Vitor's Super Mario World widescreen [patch](https://github.com/VitorVilela7/wide-snes#download), including the matching `.bps` patch and `.bso` configuration for your chosen aspect ratio.
+- Open [Floating IPS (FLIPS)](https://github.com/Alcaro/Flips/releases) and choose "Apply Patch". Select the `.bps` file, then the original ROM, and save the result as `smw-widescreen.sfc`. The [SnesLab FLIPS download](https://sneslab.net/tools/floating.zip) is another download source.
+- Place the matching configuration beside the patched ROM and name it `smw-widescreen.bso`. The filenames must have the same base name; the ROM extension can be `.sfc` or `.smc`.
+- Keep the `.bps` patch outside the folder from which you load the patched ROM, so the emulator does not try to patch it again.
+- Open the patched ROM in [bsnes-hd](https://github.com/DerKoun/bsnes-hd), or use the `bsnes-hd beta` core in RetroArch. Adjust image-quality settings in the emulator.
+
+The expanded view depends on bsnes-hd's widescreen support, rather than original SNES hardware.
 
 ## ROM Hacks
 
-To futher mod the ROM you can use these tools:
+Tools for further ROM modifications:
 
 - Lunar Magic: <https://fusoya.eludevisibility.org/lm/program.html>
 - ROMPatcher: <https://github.com/marcrobledo/RomPatcher.js/>

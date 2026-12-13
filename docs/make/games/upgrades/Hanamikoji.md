@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: 'Size: 83x123x23 mm (LBH inside)'
+description: A Hanamikoji organizer with internal dimensions of 83 x 123 x 23 mm.
 tags:
 - Making
 - Games
@@ -9,6 +9,6 @@ tags:
 
 # Hanamikoji
 
-Size: 83x123x23 mm (LBH inside)
+Organizer internal dimensions (length x width x height): **83 x 123 x 23 mm**.
 
-[File](_Organizer_Hanamikoji.svg)
+[Download the SVG cutting file](_Organizer_Hanamikoji.svg).

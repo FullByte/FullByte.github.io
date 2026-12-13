@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: These are the settings I used in boxes.py.
+description: A modified laser-cut card organizer for Dixit.
 tags:
 - Making
 - Games
@@ -13,8 +13,8 @@ These are the settings I used in [boxes.py](https://www.festi.info/boxes.py/Card
 
 ![_dixit](_dixit.webp)
 
-I changed the original design to be less prune to break during assembly and also removed the lid as I require 2 of these boxes and will but them in a bigger box with a lid.
+I modified the design to make it less prone to breaking during assembly. I also removed the lid because I need two of these organizers and will put them inside a larger box with its own lid.
 
-Download the [SVG](_dixit.svg), [afdesign](_dixit.afdesign) and [CDR](_dixit.cdr) file.
+Download the design as [SVG](_dixit.svg), [Affinity Designer](_dixit.afdesign) or [CDR](_dixit.cdr).
 
 ![dixit_box](_dixit.svg)

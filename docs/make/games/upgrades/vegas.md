@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: 'Details on the original game can be found here: "Vegas"'
+description: A homemade Las Vegas set with card money, neutral dice and optional bonus rules.
 tags:
 - Making
 - Games
@@ -15,11 +15,17 @@ Details on the original game can be found here: "[Vegas](https://boardgamegeek.c
 
 ## Dice
 
-For the game, you'll require a set of 40 dice, with eight dice in each of five distinct colors. Economically, it's often more sensible to buy a bulk set of 100 dice that come in 10 different colors. Opt for smaller-sized dice; not only are they more cost-effective, but they also enhance gameplay.
+This version is for four players. Each receives eight dice in their own colour plus two neutral white dice: **40 dice total**, comprising four player colours and eight white dice.
+
+Each player rolls their remaining dice, chooses one rolled value and places all dice showing that value, including any white dice, at the matching casino. All white dice at a casino count together as one neutral competitor. Equal dice counts cancel each other; rank the remaining colours by dice count for payouts. Discard any card money won by white.
+
+I prefer smaller dice that fit the casino trays. Bulk packs can be useful, provided they include enough dice in each required colour.
 
 ## Cards instead of dollars
 
-In this variation of the original game, playing cards substitute for currency. Two decks of cards are required to play. Cards numbered 2 through 10 represent increments of $2000, starting at $2000 for the 2 card and reaching $10000 for the 10 card. As there are no cards to represent $1000, and the ace is not used, the minimum stake for each casino is raised from $5000 to $6000.
+In this variation, playing cards substitute for currency. Use number cards from two standard decks, with aces and face cards removed. A card's value represents thousands of dollars: 2 means $2,000, 3 means $3,000, up to 10 for $10,000.
+
+Deal cards to each casino until their total reaches at least **$6,000**. There is no $1,000 card.
 
 This also changes the distribution of cards as follows:
 
@@ -32,6 +38,8 @@ This also changes the distribution of cards as follows:
 - 5x number 8
 - 5x number 9
 - 5x number 10
+
+That makes **54 cards**. For final scoring, add the face values of won cards as points: a 7 is worth 7 points, equivalent to $7,000. Add any bonus points from the optional rules below to that total.
 
 ## Builds
 
@@ -55,10 +63,19 @@ This is the second version I made:
 
 ## Additional Rules
 
-### Extra Role
+### Extra Roll {#extra-role}
 
-Each player receives one poker chip, which can be utilized to re-roll an entire group of numbers. Prior to dealing the cards, a single chip is assigned to each casino through a random dice roll to determine its placement. Any chips that remain unused by the game's end will each contribute one point to the player's final score.
+Each player starts with one poker chip. After rolling, spend a chip to re-roll all dice of one chosen value once, before choosing which value to place. Return spent chips to the supply.
+
+Before dealing cards, place one additional chip at each of the six casinos. The highest-ranked untied player colour at that casino wins its chip; if white wins it or no colour qualifies, return it to the supply. Unused chips held by a player at the end of the game are worth one point each.
 
 ### Predict Wins
 
-Place an extra die of your color, concealed, beside each bay to secretly forecast your finishing position, ranging from first (1) to fourth (4), with a prediction of non-involvement marked as six (6). Other players will simultaneously make their hidden predictions. For every prediction you make accurately, you will be awarded three bonus points.
+Before play begins for a payout round, each player secretly sets one extra die beside each casino to predict their own colour's finishing position. Reveal predictions when resolving that casino.
+
+- Values 1-5 predict the position after tied dice counts have been excluded. White counts as a competitor.
+- A 6 predicts that none of your own-colour dice will be placed at that casino.
+- A colour eliminated by a tie has no finishing position; that is not the same as placing no dice.
+- Each correct prediction earns three bonus points.
+
+This option needs six additional prediction dice per player, kept separate from the 40 playing dice.

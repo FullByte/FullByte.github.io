@@ -1,16 +1,16 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: 'Size: 50x50x122 mm (LBH inside)'
+description: An Odin's Ravens organizer with internal dimensions of 50 x 50 x 122 mm.
 tags:
 - Making
 - Games
 ---
 
-# Odins Ravens
+# Odin's Ravens {#odins-ravens}
 
-Size: 50x50x122 mm (LBH inside)
+Organizer internal dimensions (length x width x height): **50 x 50 x 122 mm**.
 
-+2 innere Trennplatte 80x49
+Additional panels: two internal dividers, **80 x 49 mm** each.
 
-[File](_Organizer_OdinsRavens.svg)
+[Download the SVG cutting file](_Organizer_OdinsRavens.svg).

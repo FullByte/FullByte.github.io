@@ -1,7 +1,7 @@
 ---
 date: 2024-05-20
 modified: 2024-05-20
-description: My steam deck :)
+description: My Steam Deck :)
 tags:
 - Making
 - Games
@@ -9,6 +9,6 @@ tags:
 
 # Steam Deck
 
-My steam deck :)
+My Steam Deck :)
 
 ![Steam Deck](_steamdeck1.webp)

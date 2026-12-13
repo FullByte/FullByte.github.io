@@ -1,12 +1,15 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
+description: Painting miniatures for my Teenage Mutant Ninja Turtles board game.
 tags:
 - Making
 - Games
 ---
 
 # TMNT Game
+
+Miniatures from my Teenage Mutant Ninja Turtles board game, with photos from the painting process.
 
 ![TMNT](_tnmt01.webp)
 

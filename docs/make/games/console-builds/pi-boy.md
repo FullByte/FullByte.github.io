@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: 'Here is a picture of my PiBoy with a Raspberry Pi 4, Model B running Doom Eternal over Steam Link:'
+description: Streaming Doom Eternal from a gaming PC to my Raspberry Pi 4-based PiBoy over Steam Link.
 tags:
 - Making
 - Games
@@ -9,6 +9,6 @@ tags:
 
 # PiBoy
 
-Here is a picture of my [PiBoy](https://www.experimentalpi.com/PiBoy-DMG--Kit_p_18.html) with a [Raspberry Pi 4, Model B](https://www.raspberrypi.org/products/raspberry-pi-4-model-b/) running [Doom Eternal](https://bethesda.net/de/game/doom) over [Steam Link](https://store.steampowered.com/app/353380/Steam_Link/):
+My [PiBoy](https://www.experimentalpi.com/PiBoy-DMG--Kit_p_18.html) uses a [Raspberry Pi 4 Model B](https://www.raspberrypi.org/products/raspberry-pi-4-model-b/). Here it is streaming [Doom Eternal](https://bethesda.net/de/game/doom) from a host PC over [Steam Link](https://store.steampowered.com/app/353380/Steam_Link/); the PC runs the game and the PiBoy handles the video stream and controls.
 
 ![PiBoy_Doom](_PiBoy_Doom_SteamLink.webp)

@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: This is a new box for the game lost cities duell.
+description: A replacement box for Lost Cities Duell with internal dimensions of 152 x 192 x 17 mm.
 tags:
 - Making
 - Games
@@ -9,10 +9,10 @@ tags:
 
 # Lost Cities Duell
 
-This is a new box for the game lost cities duell.
+This is a replacement box for Lost Cities Duell.
 
 ![Lost Cities Duell](_lost-cities1.webp)
 
-Size: 152x192x17 mm (LBH inside)
+Internal dimensions (length x width x height): **152 x 192 x 17 mm**.
 
-[File](_Organizer_LostCitiesDuell.svg)
+[Download the SVG cutting file](_Organizer_LostCitiesDuell.svg).

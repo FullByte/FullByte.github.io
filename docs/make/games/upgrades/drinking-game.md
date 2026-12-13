@@ -1,7 +1,7 @@
 ---
 date: 2024-05-20
 modified: 2024-05-20
-description: I lasered a drinking game I found online.
+description: A laser-engraved drinking-game board sized for shot glasses.
 tags:
 - Making
 - Games
@@ -9,9 +9,9 @@ tags:
 
 # Drinking Game
 
-I lasered a drinking game I found online.
+I laser-engraved a drinking-game board using a design I found online.
 
-The size is chosen to fit shots perfectly on each field.
+I sized the spaces to fit my shot glasses.
 
 ![Drinking Game](_drinking_game1.webp)
 

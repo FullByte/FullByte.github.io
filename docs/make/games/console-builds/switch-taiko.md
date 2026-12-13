@@ -1,7 +1,7 @@
 ---
 date: 2023-12-22
 modified: 2023-12-22
-description: 'I built a hardware case for the original hori taiko drum controller for Nintendo Switch which is a great addition to play the game Taiko no Tatsujin: Drum ...'
+description: A custom enclosure for my HORI Taiko drum controller, Nintendo Switch dock and speakers.
 tags:
 - Making
 - Games
@@ -9,14 +9,14 @@ tags:
 
 # Switch Taiko
 
-I built a hardware case for the original [hori taiko drum controller](https://hori.jp/products/nsw/taiko_tb/) for [Nintendo Switch](https://www.nintendo.com/switch/) which is a great addition to play the game [Taiko no Tatsujin: Drum 'n' Fun!](https://www.nintendo.com/games/detail/taiko-no-tatsujin-drum-n-fun-switch/).
+I built an enclosure for the [HORI Taiko drum controller](https://hori.jp/products/nsw/taiko_tb/), speakers and a [Nintendo Switch](https://www.nintendo.com/switch/) dock to play [Taiko no Tatsujin: Drum 'n' Fun!](https://www.nintendo.com/games/detail/taiko-no-tatsujin-drum-n-fun-switch/).
 
 ## Components
 
-- [Hori taiko drum controller](https://hori.jp/products/nsw/taiko_tb/)
-- [Amazon basic speakers](https://www.amazon.de/AmazonBasics-USB-Powered-Computer-Speakers-Dynamic/dp/B07DDK3W5D)
+- [HORI Taiko drum controller](https://hori.jp/products/nsw/taiko_tb/)
+- [AmazonBasics USB-powered speakers](https://www.amazon.de/AmazonBasics-USB-Powered-Computer-Speakers-Dynamic/dp/B07DDK3W5D)
 - [Anker Ultra Slim 4 Port USB 3.0 Hub](https://us.anker.com/products/a7516)
-- [Switch Docking station](https://www.amazon.de/gp/product/B08CKFYPHF)
+- [Switch docking station](https://www.amazon.de/gp/product/B08CKFYPHF)
 
 ## In Progress
 
@@ -24,7 +24,7 @@ I built a hardware case for the original [hori taiko drum controller](https://ho
 
 ![switch-taiko](_switch-taiko2.webp)
 
-## Finshed but without paint
+## Finished but without paint {#finshed-but-without-paint}
 
 ![switch-taiko](_switch-taiko3.webp)
 

@@ -11,11 +11,11 @@ tags:
 
 ## Organizer
 
-I used the [regular box template](https://festi.info/boxes.py/RegularBox) to create seven equal hexagon boxes.
+I used the [regular box template](https://festi.info/boxes.py/RegularBox) to create seven identical hexagonal boxes.
 
-Here are the files as [cdr](_catan_box.cdr), [dxf](_catan_box.dxf) and [svg](_catan_box.svg) file.
+Download the cutting files as [CDR](_catan_box.cdr), [DXF](_catan_box.dxf) or [SVG](_catan_box.svg).
 
-And this is how the result looks like if you glue it all together:
+Here are the assembled boxes:
 
 ![catan](_catan_box.webp)
 
